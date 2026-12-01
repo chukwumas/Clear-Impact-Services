@@ -4,561 +4,436 @@
  */
 
 import React, { useState } from 'react';
-import { 
-  Briefcase, 
-  GraduationCap, 
-  Globe, 
-  Shield, 
-  Palette, 
-  Calendar, 
-  ArrowUpRight, 
+import {
+  Briefcase,
+  GraduationCap,
+  Globe,
+  Shield,
+  Palette,
+  Hotel,
   HelpCircle,
-  Award,
-  BookOpen,
-  CheckSquare,
-  BarChart3,
-  Lock,
-  ShieldCheck,
-  ChevronRight,
-  Clock,
-  Users,
-  Target
+  CheckCircle2,
+  ArrowRight
 } from 'lucide-react';
 import { CORE_SERVICES, TRAINING_PROGRAMS, PROJECTS_EVENTS } from '../data';
 import { WaecEStudyLogo, WaecVerifyLogo } from '../components/PartnerLogos';
+import { PageId } from '../types';
 
 type ServicesTab = 'pillars' | 'waec' | 'training' | 'projects';
-type ProjectCategory = 'all' | 'cultural' | 'sports' | 'youth' | 'academic' | 'corporate';
+type ProjectCategory = 'all' | 'hospitality' | 'academic' | 'corporate' | 'youth';
 
 interface ServicesViewProps {
-  onOpenInquiry: (service: string) => void;
-  theme?: 'light' | 'dark';
+  onOpenInquiry: (service?: string) => void;
+  setActivePage?: (page: PageId) => void;
+  initialTab?: ServicesTab;
 }
 
-export default function ServicesView({ onOpenInquiry, theme = 'light' }: ServicesViewProps) {
-  const [activeTab, setActiveTab] = useState<ServicesTab>('pillars');
-  const [waecMode, setWaecMode] = useState<'study' | 'verify'>('study');
+export default function ServicesView({
+  onOpenInquiry,
+  setActivePage,
+  initialTab = 'pillars'
+}: ServicesViewProps) {
+  const [activeTab, setActiveTab] = useState<ServicesTab>(initialTab);
   const [projectCat, setProjectCat] = useState<ProjectCategory>('all');
 
-  const mainBgClass = theme === 'dark' ? 'bg-[#11151F] text-[#E2E8F0]' : 'bg-[#FAF8F5] text-[#1D242E]';
-  const cardBgClass = theme === 'dark' ? 'bg-[#191F2D] border-white/5' : 'bg-white border-[#E2E8F0]';
-  const subBgClass = theme === 'dark' ? 'bg-[#21293B]' : 'bg-[#F4F6F9]';
+  const navigate = (page: PageId) => {
+    if (setActivePage) {
+      setActivePage(page);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
-  // Icon selector helper
   const getIcon = (id: string) => {
     switch (id) {
       case 'consulting':
-        return <Briefcase className="w-8 h-8 text-[#D4AF37]" />;
+        return <Briefcase className="w-5 h-5 text-[#EF5A3F]" />;
       case 'digital-learning':
-        return <GraduationCap className="w-8 h-8 text-[#D4AF37]" />;
+        return <GraduationCap className="w-5 h-5 text-[#087A55]" />;
+      case 'hospitality':
+        return <Hotel className="w-5 h-5 text-[#EF5A3F]" />;
       case 'international-exams':
-        return <Globe className="w-8 h-8 text-[#D4AF37]" />;
+        return <Globe className="w-5 h-5 text-[#0B2545]" />;
       case 'cybersecurity':
-        return <Shield className="w-8 h-8 text-[#D4AF37]" />;
+        return <Shield className="w-5 h-5 text-[#087A55]" />;
       case 'branding':
-        return <Palette className="w-8 h-8 text-[#D4AF37]" />;
-      case 'events-youth':
-        return <Calendar className="w-8 h-8 text-[#D4AF37]" />;
+        return <Palette className="w-5 h-5 text-[#0B2545]" />;
       default:
-        return <HelpCircle className="w-8 h-8 text-[#D4AF37]" />;
+        return <HelpCircle className="w-5 h-5 text-[#EF5A3F]" />;
     }
+  };
+
+  const getModuleTarget = (id: string): PageId => {
+    if (id === 'hospitality') return 'hospitality';
+    if (id === 'digital-learning' || id === 'international-exams') return 'education';
+    return 'advisory';
   };
 
   const waecPlans = [
     {
-      title: "Individual Students",
-      desc: "Instant revision diagnostics, standard mocks, and answers for active candidates.",
-      price: "Enquire for rates",
+      title: 'Students & Private Candidates',
+      desc: 'Structured revision diagnostics, syllabus-aligned practice, and computerized mock tests.',
+      tierLabel: 'Individual Access',
       features: [
-        "Full WAEC Syllabus coverage",
-        "Diagnostic feedback on weaknesses",
-        "Step-by-step resolution logic",
-        "Time management tracker"
+        'West African Senior School syllabus coverage',
+        'Topic-level diagnostic feedback',
+        'Worked step-by-step explanations',
+        'Timed computer-based test practice'
       ]
     },
     {
-      title: "Private & Public Schools",
-      desc: "Complete academic infrastructure for classrooms, mock planning, and comparative scoring dashboards.",
-      price: "Custom Institutional Plans",
+      title: 'Secondary Schools & CBT Centres',
+      desc: 'Institutional provisioning paired with teacher oversight and assessment lab setup.',
+      tierLabel: 'Institutional License',
       features: [
-        "Teacher-monitored dashboard",
-        "Bulk students key deployment",
-        "Configurable CBT mocks",
-        "Comparative diagnostics maps",
-        "TKT support integration for teachers"
+        'School administrator & teacher monitoring dashboard',
+        'Bulk student access provisioning',
+        'Configurable mock continuous assessments',
+        'Cambridge TKT teacher support option'
       ]
     },
     {
-      title: "Government & Sponsors",
-      desc: "District-wide deployment for municipal secondary school groups and developmental sponsors.",
-      price: "Corporate SLA terms",
+      title: 'State Ministries & Sponsors',
+      desc: 'Coordinated district deployment for public school networks and sponsored CSR education initiatives.',
+      tierLabel: 'Multi-School Framework',
       features: [
-        "District-level administration logs",
-        "Secure verification capabilities",
-        "Bulk system provisioning",
-        "Gold Partner technical integration"
+        'Regional coordination & school onboarding',
+        'Electronic result verification integration',
+        'CBT centre readiness assessment',
+        'Educator capacity workshops'
       ]
     }
   ];
 
-  // Projects calculations 
-  const filteredProjects = projectCat === 'all'
-    ? PROJECTS_EVENTS
-    : PROJECTS_EVENTS.filter(p => p.category === projectCat);
-
-  const categoryLabels: { id: ProjectCategory; label: string }[] = [
-    { id: 'all', label: 'All Projects' },
-    { id: 'cultural', label: 'Cultural Festivals' },
-    { id: 'sports', label: 'Sports Leagues' },
-    { id: 'youth', label: 'Youth Programs' },
-    { id: 'academic', label: 'Academic Challenges' },
-    { id: 'corporate', label: 'Civil Capacity' }
-  ];
-
-  const tabsConfig: { id: ServicesTab; label: string }[] = [
-    { id: 'pillars', label: 'Operational Divisions' },
-    { id: 'waec', label: 'WAEC E-Study Suite' },
-    { id: 'training', label: 'Training Registry' },
-    { id: 'projects', label: 'Impact & Delivered Events' }
-  ];
+  const filteredProjects = PROJECTS_EVENTS.filter((p) =>
+    projectCat === 'all' ? true : p.category === projectCat
+  );
 
   return (
-    <div className={`animate-fade-in py-10 transition-colors duration-300 min-h-screen ${mainBgClass}`}>
-      <div className="max-w-7xl mx-auto px-4 md:px-6 space-y-12">
-        
-        {/* Page Title Block */}
-        <div className="border-b border-gray-300/20 pb-6 text-center md:text-left">
-          <span className="font-mono text-xs text-[#D4AF37] font-bold uppercase tracking-widest block mb-1">
-            Solutions Matrix
+    <div className="animate-fade-in font-sans text-[#0B2545]">
+      {/* Header Band */}
+      <section className="bg-[#0B2545] text-white py-16 sm:py-20 border-b border-[#183862]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-5">
+          <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+            Complete Capability Directory
           </span>
-          <h1 className={`font-sans font-extrabold text-3xl md:text-5xl tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-            Our Services & delivered Outcomes
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+            Solutions Matrix
           </h1>
-          <p className="text-xs text-gray-400 mt-2 max-w-2xl font-mono uppercase tracking-wider">
-            Delivering modern corporate learning, tech consulting, and athletic/cultural project coordination.
+          <p className="text-base text-slate-300 max-w-2xl leading-relaxed">
+            Explore all six service pillars across Education &amp; Assessment, Corporate Advisory, Youth Initiatives, and Hospitality Solutions, or jump directly to any division&apos;s dedicated page.
           </p>
-        </div>
 
-        {/* Sub page Tab Selector bar */}
-        <div className={`flex flex-wrap p-1.5 rounded-xl border max-w-3xl mx-auto ${
-          theme === 'dark' ? 'bg-[#191F2D] border-white/10' : 'bg-white border-gray-300/50 shadow-sm'
-        }`}>
-          {tabsConfig.map((tb) => (
-            <button
-              key={tb.id}
-              onClick={() => setActiveTab(tb.id)}
-              className={`flex-1 text-center py-3 px-2 rounded-lg text-[10px] sm:text-xs font-semibold tracking-wide uppercase transition-all cursor-pointer ${
-                activeTab === tb.id
-                  ? 'bg-[#0B2545] text-white shadow'
-                  : theme === 'dark' 
-                    ? 'text-gray-400 hover:text-[#D4AF37]' 
-                    : 'text-gray-500 hover:text-[#0B2545]'
-              }`}
-            >
-              {tb.label}
-            </button>
-          ))}
+          <div className="flex flex-wrap gap-2 pt-2">
+            {[
+              { id: 'pillars', label: 'All Service Pillars' },
+              { id: 'waec', label: 'WAEC & Sidmach Suite' },
+              { id: 'training', label: 'Training Programmes' },
+              { id: 'projects', label: 'Selected Projects' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as ServicesTab)}
+                className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-[#EF5A3F] text-white'
+                    : 'bg-[#13335C] text-slate-200 hover:bg-[#1A4275]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
+      </section>
 
-        {/* TAB Content Rendering */}
-        <div className="mt-8">
-          
-          {/* TAB 1: OPERATIONAL DIVISIONS */}
+      <div className="bg-[#FAF8F4] py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
           {activeTab === 'pillars' && (
-            <div className="space-y-12 animate-fade-in mb-10">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                {CORE_SERVICES.map((service) => (
-                  <div 
-                    key={service.id}
-                    className={`${cardBgClass} border rounded-xl p-8 shadow-sm flex flex-col justify-between transition-all hover:shadow-lg hover:border-[#134074]/30`}
-                  >
-                    <div className="space-y-6">
-                      {/* Card Title & Icon */}
-                      <div className="flex items-center gap-4 border-b border-gray-300/10 pb-4">
-                        <div className="w-14 h-14 bg-[#0B2545] rounded-xl flex items-center justify-center shrink-0 border border-[#D4AF37]/35">
-                          {getIcon(service.id)}
-                        </div>
-                        <div>
-                          <h3 className={`font-sans font-extrabold text-base md:text-lg tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                            {service.title}
-                          </h3>
-                          <p className="font-mono text-[9px] tracking-widest text-gray-400 uppercase">
-                            Division Capabilities
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Subheading Short Description */}
-                      <p className={`text-xs sm:text-sm leading-relaxed font-sans font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-600'}`}>
-                        {service.shortDescription}
-                      </p>
-
-                      {/* Detailed Service List */}
-                      <div className="space-y-2.5">
-                        <p className="text-[10px] font-bold font-mono uppercase text-gray-400 tracking-wider">
-                          Core Operational Tasks:
-                        </p>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-gray-400">
-                          {service.details.map((detail, index) => (
-                            <li key={index} className="flex items-start gap-1.5 text-xs text-gray-500">
-                              <span className="text-[#D4AF37] font-bold shrink-0">✓</span>
-                              <span className="leading-tight">{detail}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-
-                    {/* Action Trigger */}
-                    <div className="pt-6 border-t border-gray-300/10 mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <span className="text-[10px] text-gray-500 font-mono">
-                        Standard regulatory compliance assured
-                      </span>
-                      <button
-                        onClick={() => onOpenInquiry(service.title)}
-                        className="bg-[#0B2545] hover:bg-[#134074] border border-[#D4AF37]/20 text-white font-bold text-xs py-2.5 px-5 rounded flex items-center gap-1.5 transition-all shadow cursor-pointer uppercase tracking-wider"
-                      >
-                        Request Consultation <ArrowUpRight className="w-3.5 h-3.5 text-[#D4AF37]" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Multi-sector request box */}
-              <div className={`${cardBgClass} border p-8 rounded-xl text-center space-y-4 max-w-2xl mx-auto`}>
-                <HelpCircle className="w-10 h-10 text-[#D4AF37] mx-auto animate-pulse" />
-                <h4 className={`font-sans font-bold text-lg tracking-tight ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>
-                  Need a Joint Multi-Sector Corporate Setup?
-                </h4>
-                <p className="text-xs text-gray-400 leading-relaxed max-w-lg mx-auto">
-                  Many government capacity workshops and secondary high-school initiatives require a combined SLA of technology, sports logistics, and curriculum provisioning. We configure custom team operations under one contract.
-                </p>
-                <div className="pt-2">
+            <div className="space-y-10 animate-fade-in">
+              {/* Quick Links to Dedicated Practices */}
+              {setActivePage && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-6 border-b border-[#E4DDD1]">
                   <button
-                    onClick={() => onOpenInquiry('General Inquiry')}
-                    className="text-white hover:text-[#D4AF37] bg-[#0B2545] hover:bg-[#134074] border border-[#D4AF37]/35 text-[10px] font-bold py-2.5 px-6 rounded transition-colors inline-block font-mono uppercase tracking-wider cursor-pointer"
+                    type="button"
+                    onClick={() => navigate('education')}
+                    className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
                   >
-                    Contact Solutions Desk
+                    <div>
+                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Academic &amp; STEM</span>
+                      <span className="font-display font-bold text-sm text-[#0B2545]">Education &amp; Assessment</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('advisory')}
+                    className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <div>
+                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Corporate &amp; Public Sector</span>
+                      <span className="font-display font-bold text-sm text-[#0B2545]">Corporate Advisory</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('projects')}
+                    className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <div>
+                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Youth Initiatives</span>
+                      <span className="font-display font-bold text-sm text-[#0B2545]">Youth Development</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('hospitality')}
+                    className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <div>
+                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Hotel Technology</span>
+                      <span className="font-display font-bold text-sm text-[#0B2545]">Hospitality Solutions</span>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
                   </button>
                 </div>
-              </div>
-            </div>
-          )}
+              )}
 
-          {/* TAB 2: WAEC SPOTLIGHT */}
-          {activeTab === 'waec' && (
-            <div className="space-y-12 animate-fade-in mb-10">
-              
-              {/* Flagship Header Banner */}
-              <div className="bg-[#0B2545] text-white p-8 md:p-12 rounded-xl relative overflow-hidden border border-[#D4AF37]/20 shadow-xl">
-                <div className="absolute right-0 bottom-0 w-80 h-80 bg-[#134074]/40 rounded-full blur-3xl"></div>
-                <div className="relative z-10 max-w-3xl space-y-4">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#134074] border border-[#D4AF37]/30 rounded text-xs font-semibold text-[#D4AF37] uppercase tracking-wider font-mono">
-                    <Award className="w-4 h-4 text-[#D4AF37]" /> Sidmach Gold Partner Strategic Collaboration
-                  </span>
-                  <h2 className="font-sans font-extrabold text-2xl sm:text-4xl tracking-tight leading-tight text-white mb-2">
-                    WAEC E-Study & Verification Systems
-                  </h2>
-                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-2xl">
-                    Deploy standard educational diagnostic utilities, practice mocks, and automated credential check setup. In official alliance to uplift secondary high-schools outcomes across Rivers State.
-                  </p>
-                </div>
-              </div>
-
-              {/* Study vs Verify vs PortalAcademy inside WAEC Solutions Grid */}
-              <div className="space-y-8">
-                <div className="flex flex-col sm:flex-row justify-center border-b border-gray-300/10 gap-2 sm:gap-0">
-                  <button
-                    onClick={() => setWaecMode('verify')}
-                    className={`pb-4 px-6 font-sans font-bold text-xs tracking-wide border-b-2 transition-colors cursor-pointer ${
-                      waecMode === 'verify'
-                        ? 'border-[#D4AF37] text-[#D4AF37]'
-                        : 'border-transparent text-gray-400 hover:text-gray-300'
-                    }`}
-                  >
-                    1. WAEC VERIFY GATEWAY (FLAGSHIP)
-                  </button>
-                  <button
-                    onClick={() => setWaecMode('study')}
-                    className={`pb-4 px-6 font-sans font-bold text-xs tracking-wide border-b-2 transition-colors cursor-pointer ${
-                      waecMode === 'study'
-                        ? 'border-[#D4AF37] text-[#D4AF37]'
-                        : 'border-transparent text-gray-400 hover:text-gray-300'
-                    }`}
-                  >
-                    2. WAEC E-STUDY EXAM PREP
-                  </button>
-                  <button
-                    onClick={() => setWaecMode('portalacademy' as any)}
-                    className={`pb-4 px-6 font-sans font-bold text-xs tracking-wide border-b-2 transition-colors cursor-pointer ${
-                      (waecMode as string) === 'portalacademy'
-                        ? 'border-[#D4AF37] text-[#D4AF37]'
-                        : 'border-transparent text-gray-400 hover:text-gray-300'
-                    }`}
-                  >
-                    3. PORTALACADEMY SCHOOL PORTAL
-                  </button>
-                </div>
-
-                {waecMode === 'verify' && (
-                  <div className="grid md:grid-cols-2 gap-10 items-center">
-                    <div className="space-y-6">
-                      <div className="flex flex-col gap-3">
-                        <div className="inline-flex self-start">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-[#D4AF37]/10 text-[#D4AF37] text-[10px] font-mono font-bold tracking-wider uppercase">
-                            ★ FLAGSHIP ADVISORY SOLUTION
-                          </span>
-                        </div>
-                        <WaecVerifyLogo className="h-16 self-start" />
-                      </div>
-                      <h3 className={`font-sans font-extrabold text-xl tracking-tight mt-2 ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                        WAEC Verify Result Confirmation Gateway
-                      </h3>
-                      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        Authorized digital verification gateway allowing universities, government recruitment commissions, and international credential evaluation boards to confirm WASSCE outcomes instantly.
-                      </p>
-
-                      <div className="space-y-4 text-xs text-gray-500">
-                        <div className="flex gap-3">
-                          <ShieldCheck className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                          <div>
-                            <p className={`font-bold ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Eliminate Forgery Risk</p>
-                            <p className="text-[11px] text-gray-450">Secure, encrypted direct link-way straight to the West African Examinations Council core archives.</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <Clock className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                          <div>
-                            <p className={`font-bold ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Instant Processing Speed</p>
-                            <p className="text-[11px] text-gray-450">Bypasses long processing queues and postage delays. Confirms results online inside 5 seconds.</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={`${cardBgClass} border rounded-xl p-8 text-center space-y-6 shadow-sm flex flex-col items-center justify-center`}>
-                      <WaecVerifyLogo className="h-16 shadow-inner p-2 bg-white/5 rounded-lg border border-[rgba(212,175,55,0.15)]" />
-                      <div className="space-y-2">
-                        <h4 className={`font-sans font-bold text-base ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                          Activate Verification Service
-                        </h4>
-                        <p className="text-xs text-gray-400 max-w-sm mx-auto">
-                          Authorize your school or agency department list to confirm candidate credentials online securely.
-                        </p>
-                      </div>
-                      <button 
-                        onClick={() => onOpenInquiry('WAEC Verify Gateway setup')}
-                        className="bg-[#0B2545] hover:bg-[#134074] border border-[#D4AF37]/35 text-white font-bold text-xs py-3.5 px-6 rounded uppercase tracking-wider font-mono cursor-pointer transition-colors"
-                      >
-                        Request Setup Terms
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {waecMode === 'study' && (
-                  <div className="grid md:grid-cols-2 gap-10 items-center">
-                    <div className="space-y-6">
-                      <div className="flex flex-col gap-3">
-                        <WaecEStudyLogo className="h-16 self-start" />
-                      </div>
-                      <h3 className={`font-sans font-extrabold text-xl tracking-tight mt-2 ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                        High-School Diagnostic Prep & e-Study Suite
-                      </h3>
-                      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        The fully computerized revision software by Sidmach provides exhaustive syllabus mappings, thousands of exam practice simulations, and instant continuous diagnostic feedback matrices.
-                      </p>
-
-                      <div className="space-y-4 text-xs text-gray-500">
-                        <div className="flex gap-3">
-                          <BookOpen className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                          <div>
-                            <p className={`font-bold ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Syllabus Revision books</p>
-                            <p className="text-[11px] text-gray-450">Interactive flashcards and lessons aligned exactly with final authorized curricula guidelines.</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <CheckSquare className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                          <div>
-                            <p className={`font-bold ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Mock CBT Simulation</p>
-                            <p className="text-[11px] text-gray-450">Familiarizes students with computer-based layouts aligned with authentic final examinations centers setup.</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={`${cardBgClass} border rounded-xl p-6 space-y-4 shadow-sm`}>
-                      <span className="font-mono text-[9px] bg-[#0B2545] border border-[#D4AF37]/20 text-white rounded px-2 py-0.5 uppercase tracking-wider block w-max">
-                        CBT Evaluation Grid Instance
-                      </span>
-                      <div className="space-y-3 font-mono text-xs text-gray-400">
-                        <div className={`p-4 rounded border ${theme === 'dark' ? 'bg-[#21293B] border-white/5' : 'bg-gray-50 border-gray-150'}`}>
-                          <div className="flex justify-between items-center mb-1 font-sans">
-                            <span className="font-bold">General Mathematics Mock</span>
-                            <span className="text-green-500 font-bold">85% Correct</span>
-                          </div>
-                          <div className="w-full bg-gray-300/30 h-1.5 rounded overflow-hidden">
-                            <div className="bg-green-500 h-full" style={{ width: '85%' }}></div>
-                          </div>
-                        </div>
-                        
-                        <div className={`p-4 rounded border ${theme === 'dark' ? 'bg-[#21293B] border-white/5' : 'bg-gray-50 border-gray-150'}`}>
-                          <div className="flex justify-between items-center mb-1 font-sans">
-                            <span className="font-bold">English Language Section B</span>
-                            <span className="text-[#D4AF37] font-bold">Weak Sector: Lexis Structure</span>
-                          </div>
-                          <p className="text-[10px] text-red-400 mt-1">Recommended Action: Review Chapter 4 of Sidmach E-Study.</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {((waecMode as string) === 'portalacademy') && (
-                  <div className="grid md:grid-cols-2 gap-10 items-center">
-                    <div className="space-y-6">
-                      <h3 className={`font-sans font-extrabold text-xl tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                        PortalAcademy School Management Portal
-                      </h3>
-                      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        Sidmach's premium cloud-native School Management System (SMS) built to completely automate student records databases, tuition billing rosters, grading matrices, and stakeholder text notification lists.
-                      </p>
-
-                      <div className="space-y-4 text-xs text-gray-500">
-                        <div className="flex gap-3">
-                          <Users className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                          <div>
-                            <p className={`font-bold ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Unified School Records</p>
-                            <p className="text-[11px] text-gray-450">Paperless student folders, centralized attendance lists, grading sheets, and automatic report cards.</p>
-                          </div>
-                        </div>
-                        <div className="flex gap-3">
-                          <Briefcase className="w-5 h-5 text-[#D4AF37] shrink-0 mt-0.5" />
-                          <div>
-                            <p className={`font-bold ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Automated Tuition Collection</p>
-                            <p className="text-[11px] text-gray-450">Secured digital invoicing pipelines. Allows parents to settle fees online with real-time financial logs for school bursars.</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={`${cardBgClass} border rounded-xl p-6 text-center space-y-4 shadow-sm`}>
-                      <div className="w-12 h-12 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mx-auto border border-[#D4AF37]/20">
-                        <GraduationCap className="w-6 h-6 text-[#D4AF37]" />
-                      </div>
-                      <h4 className={`font-sans font-bold text-base ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                        Activate School Portal Demo
-                      </h4>
-                      <p className="text-xs text-gray-400">
-                        Deploy PortalAcademy cloud dashboard key to reorganize your institution's records.
-                      </p>
-                      <button 
-                        onClick={() => onOpenInquiry('PortalAcademy cloud SMS deployment')}
-                        className="bg-[#0B2545] hover:bg-[#134074] border border-[#D4AF37]/35 text-white font-bold text-xs py-3 px-6 rounded uppercase tracking-wider font-mono cursor-pointer transition-colors"
-                      >
-                        Request Demo Installation
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Pricing Cards Grid */}
-              <div className="space-y-6 pt-6 border-t border-gray-300/10">
-                <h3 className={`text-center font-sans font-extrabold text-xl ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                  Deployment Licensing Plans
-                </h3>
-                
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  {waecPlans.map((plan, i) => (
-                    <div 
-                      key={i}
-                      className={`${cardBgClass} border rounded-xl p-6 flex flex-col justify-between shadow-sm hover:border-[#D4AF37]/45 transition-all`}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {CORE_SERVICES.map((pillar) => {
+                  const targetPage = getModuleTarget(pillar.id);
+                  return (
+                    <div
+                      key={pillar.id}
+                      className="bg-white border border-[#E4DDD1] rounded-lg p-6 sm:p-7 flex flex-col justify-between space-y-6"
                     >
                       <div className="space-y-4">
-                        <div>
-                          <h4 className={`font-sans font-bold text-base ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>
-                            {plan.title}
-                          </h4>
-                          <span className="font-mono text-[9px] text-gray-400 uppercase tracking-widest block mt-0.5">
-                            {plan.price}
-                          </span>
+                        <div className="w-11 h-11 rounded-md bg-[#FAF8F4] border border-[#E4DDD1] flex items-center justify-center">
+                          {getIcon(pillar.id)}
                         </div>
-                        <p className="text-xs text-gray-400 leading-relaxed min-h-[50px]">
-                          {plan.desc}
-                        </p>
-                        <ul className="space-y-2 text-xs text-gray-500">
-                          {plan.features.map((feat, k) => (
-                            <li key={k} className="flex gap-2 items-start text-xs text-gray-500">
-                              <span className="text-green-500 font-bold shrink-0">✓</span>
-                              <span className="leading-tight">{feat}</span>
-                            </li>
+                        <div>
+                          <h2 className="font-display text-xl font-bold text-[#0B2545]">
+                            {pillar.title}
+                          </h2>
+                          <p className="text-sm text-[#4A5A70] mt-2 leading-relaxed">
+                            {pillar.shortDescription}
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-[#EEE8DE] space-y-2">
+                          <span className="font-mono text-[11px] uppercase tracking-wider text-[#4A5A70] block">
+                            Core Capabilities
+                          </span>
+                          {pillar.details.slice(0, 5).map((detail) => (
+                            <div key={detail} className="flex items-start gap-2 text-xs text-[#334660]">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#087A55] shrink-0 mt-0.5" />
+                              <span>{detail}</span>
+                            </div>
                           ))}
-                        </ul>
+                        </div>
                       </div>
-                      <div className="pt-6 border-t border-gray-300/10 mt-6">
+
+                      <div className="pt-4 border-t border-[#EEE8DE] flex items-center justify-between text-xs font-semibold">
                         <button
-                          onClick={() => onOpenInquiry(`WAEC Licensing: ${plan.title}`)}
-                          className="w-full bg-[#0B2545] hover:bg-[#134074] text-white font-bold text-xs py-2.5 rounded transition-all uppercase tracking-wider font-mono cursor-pointer"
+                          type="button"
+                          onClick={() => navigate(targetPage)}
+                          className="text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1 cursor-pointer"
                         >
-                          Request Setup Terms
+                          <span>View module</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenInquiry(pillar.title)}
+                          className="text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                        >
+                          Enquire
                         </button>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             </div>
           )}
 
-          {/* TAB 3: TRAINING REGISTRY */}
-          {activeTab === 'training' && (
-            <div className="space-y-12 animate-fade-in mb-10">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {TRAINING_PROGRAMS.map((prog) => (
-                  <div 
-                    key={prog.id}
-                    className={`${cardBgClass} border rounded-xl p-6 flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-300`}
+          {activeTab === 'waec' && (
+            <div className="space-y-10 animate-fade-in">
+              <div className="bg-white border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-8 space-y-3">
+                  <span className="font-mono text-xs uppercase tracking-wider text-[#087A55] font-semibold block">
+                    Sidmach Technologies Partnership
+                  </span>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                    WAEC E-Study &amp; Verification Suite
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#334660] leading-relaxed max-w-2xl">
+                    Clear Impact Services Limited helps secondary schools, learning centres, and candidates deploy WAEC E-Study digital preparation software and electronic result verification tools.
+                  </p>
+                </div>
+                <div className="lg:col-span-4 flex flex-wrap gap-3 justify-start lg:justify-end">
+                  <div className="p-3 rounded-md bg-[#FAF8F4] border border-[#E4DDD1]">
+                    <WaecEStudyLogo className="h-9" />
+                  </div>
+                  <div className="p-3 rounded-md bg-[#FAF8F4] border border-[#E4DDD1]">
+                    <WaecVerifyLogo className="h-9" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {waecPlans.map((plan) => (
+                  <div
+                    key={plan.title}
+                    className="bg-white border border-[#E4DDD1] rounded-lg p-6 sm:p-7 flex flex-col justify-between space-y-6"
                   >
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center text-[10px] uppercase font-mono text-[#D4AF37] border-b border-gray-300/10 pb-2">
-                        <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {prog.duration}</span>
-                        <span>OFFICIAL CERTIFICATE</span>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <h3 className={`font-sans font-bold text-sm md:text-base tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                          {prog.title}
-                        </h3>
-                        <p className="text-xs text-gray-400 leading-relaxed min-h-[60px]">
-                          {prog.description}
-                        </p>
-                      </div>
-
-                      <div className="p-3 bg-[#E5E2D9]/10 rounded border border-gray-500/10 text-[11px] text-gray-400 space-y-1">
-                        <span className="font-extrabold uppercase text-[9px] tracking-wider block text-gray-400">
-                          Target Core Curriculum:
-                        </span>
-                        {prog.curriculum.map((curr, idx) => (
-                          <div key={idx} className="flex gap-2 items-start">
-                            <span className="text-[#D4AF37] font-mono shrink-0">•</span>
-                            <span className="leading-tight text-gray-500">{curr}</span>
+                    <div className="space-y-3">
+                      <span className="font-mono text-xs uppercase tracking-wider text-[#087A55] font-semibold block">
+                        {plan.tierLabel}
+                      </span>
+                      <h3 className="font-display text-xl font-bold text-[#0B2545]">
+                        {plan.title}
+                      </h3>
+                      <p className="text-sm text-[#4A5A70] leading-relaxed">{plan.desc}</p>
+                      <div className="pt-3 border-t border-[#EEE8DE] space-y-2">
+                        {plan.features.map((feat) => (
+                          <div key={feat} className="flex items-start gap-2 text-xs text-[#334660]">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#087A55] shrink-0 mt-0.5" />
+                            <span>{feat}</span>
                           </div>
                         ))}
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenInquiry(`WAEC Suite — ${plan.title}`)}
+                      className="w-full bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-xs py-3 rounded-md transition-colors cursor-pointer"
+                    >
+                      Request Onboarding Information
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
-                    <div className="pt-6 border-t border-gray-300/10 mt-6 flex flex-col gap-3">
-                      <div className="flex justify-between text-[11px] font-mono text-gray-500">
-                        <span>Audiences:</span>
-                        <span className="text-right truncate max-w-[130px]">{prog.targetAudience}</span>
+          {activeTab === 'training' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
+              {TRAINING_PROGRAMS.map((prog) => (
+                <div
+                  key={prog.id}
+                  className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="aspect-[16/9] bg-[#EFE9DD] border-b border-[#E4DDD1] overflow-hidden">
+                      <img
+                        src={prog.imageUrl}
+                        alt={prog.title}
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </div>
+                    <div className="p-6 space-y-3">
+                      <span className="font-mono text-xs uppercase text-[#EF5A3F] font-semibold block">
+                        {prog.duration}
+                      </span>
+                      <h3 className="font-display text-lg font-bold text-[#0B2545]">
+                        {prog.title}
+                      </h3>
+                      <p className="text-xs text-[#4A5A70] leading-relaxed">
+                        {prog.description}
+                      </p>
+                      <div className="pt-3 border-t border-[#EEE8DE] space-y-1.5">
+                        {prog.curriculum.map((c) => (
+                          <div key={c} className="flex items-start gap-2 text-xs text-[#334660]">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#087A55] shrink-0 mt-0.5" />
+                            <span>{c}</span>
+                          </div>
+                        ))}
                       </div>
+                    </div>
+                  </div>
+                  <div className="px-6 pb-6">
+                    <button
+                      type="button"
+                      onClick={() => onOpenInquiry(`Training Programme — ${prog.title}`)}
+                      className="w-full bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-xs py-2.5 rounded-md transition-colors cursor-pointer"
+                    >
+                      Request Training Proposal
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'projects' && (
+            <div className="space-y-8 animate-fade-in">
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { id: 'all', label: 'All Projects' },
+                  { id: 'academic', label: 'Academic & STEM' },
+                  { id: 'corporate', label: 'Corporate & Public Sector' },
+                  { id: 'youth', label: 'Youth Development' },
+                  { id: 'hospitality', label: 'Hospitality Technology' }
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setProjectCat(cat.id as ProjectCategory)}
+                    className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer border ${
+                      projectCat === cat.id
+                        ? 'bg-[#0B2545] text-white border-[#0B2545]'
+                        : 'bg-white text-[#334660] border-[#D7CFC2] hover:border-[#0B2545]'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {filteredProjects.map((project) => (
+                  <div
+                    key={project.id}
+                    className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="aspect-[16/9] bg-[#EFE9DD] border-b border-[#E4DDD1] overflow-hidden">
+                        <img
+                          src={project.imageUrl}
+                          alt={project.title}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                      <div className="p-6 space-y-2">
+                        <div className="flex items-center justify-between text-xs font-mono text-[#4A5A70]">
+                          <span>{project.location}</span>
+                          <span>{project.year}</span>
+                        </div>
+                        <h3 className="font-display text-lg font-bold text-[#0B2545]">
+                          {project.title}
+                        </h3>
+                        <p className="text-sm text-[#4A5A70] leading-relaxed">
+                          {project.description}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 pb-6">
                       <button
-                        onClick={() => onOpenInquiry(`Training Cohort: ${prog.title}`)}
-                        className="w-full bg-[#0B2545] hover:bg-[#134074] text-white text-xs font-bold py-2.5 rounded transition-all uppercase tracking-wider font-mono cursor-pointer"
+                        type="button"
+                        onClick={() => onOpenInquiry(`Project Enquiry — ${project.title}`)}
+                        className="text-xs font-semibold text-[#EF5A3F] hover:text-[#D9482E] inline-flex items-center gap-1 cursor-pointer"
                       >
-                        Register Group Spot
+                        <span>Enquire on this programme</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -566,65 +441,7 @@ export default function ServicesView({ onOpenInquiry, theme = 'light' }: Service
               </div>
             </div>
           )}
-
-          {/* TAB 4: DELIVERED PROJECTS */}
-          {activeTab === 'projects' && (
-            <div className="space-y-10 animate-fade-in mb-10">
-              
-              {/* Category selector */}
-              <div className="flex flex-wrap gap-2 justify-center md:justify-start">
-                {categoryLabels.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setProjectCat(tab.id)}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-all cursor-pointer ${
-                      projectCat === tab.id
-                        ? 'bg-[#0B2545] border-[#0B2545] text-white shadow'
-                        : theme === 'dark'
-                          ? 'bg-[#191F2D] border-white/10 text-gray-300 hover:border-[#D4AF37]'
-                          : 'bg-white border-gray-200 text-[#0B2545] hover:border-gray-300/70 hover:bg-gray-100'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* Grid content output */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredProjects.map((proj) => (
-                  <div 
-                    key={proj.id}
-                    className={`${cardBgClass} border rounded-xl p-6 flex flex-col justify-between hover:shadow-lg transition-all`}
-                  >
-                    <div className="space-y-4">
-                      <div className="flex justify-between items-center text-[10px] font-mono uppercase text-[#D4AF37] border-b border-gray-300/10 pb-2">
-                        <span>Category: {proj.category}</span>
-                        <span>YEAR {proj.year}</span>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <h4 className={`font-sans font-bold text-base tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                          {proj.title}
-                        </h4>
-                        <p className="text-xs text-gray-400 leading-relaxed min-h-[50px]">
-                          {proj.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="pt-6 border-t border-gray-300/10 mt-6 flex justify-between items-center text-xs font-mono">
-                      <span className="text-gray-500">Location: {proj.location}</span>
-                      <span className="text-green-500 font-bold">OUTCOME ACHIEVED</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
         </div>
-
       </div>
     </div>
   );

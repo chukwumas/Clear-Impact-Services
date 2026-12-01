@@ -5,24 +5,38 @@
 
 export type PageId =
   | 'home'
-  | 'about'
   | 'services'
-  | 'waec'
-  | 'training'
+  | 'hospitality'
+  | 'education'
+  | 'advisory'
+  | 'about'
   | 'projects'
-  | 'partners'
   | 'gallery'
   | 'blog'
-  | 'downloads'
   | 'contact'
-  | 'admin';
+  | 'admin'
+  | 'waec'
+  | 'training'
+  | 'partners'
+  | 'downloads';
 
 export interface ServicePillar {
   id: string;
   title: string;
   shortDescription: string;
   iconName: string;
+  imageUrl?: string;
   details: string[];
+}
+
+export interface HospitalityService {
+  id: string;
+  title: string;
+  tagline: string;
+  description: string;
+  features: string[];
+  specs: string[];
+  imageUrl: string;
 }
 
 export interface TrainingProgram {
@@ -32,15 +46,17 @@ export interface TrainingProgram {
   duration: string;
   targetAudience: string;
   curriculum: string[];
+  imageUrl?: string;
 }
 
 export interface ProjectEvent {
   id: string;
   title: string;
-  category: 'cultural' | 'sports' | 'youth' | 'academic' | 'corporate';
+  category: 'hospitality' | 'academic' | 'corporate' | 'youth' | 'technology';
   location: string;
   description: string;
   year: string;
+  imageUrl?: string;
 }
 
 export interface Partnership {
@@ -54,25 +70,29 @@ export interface Partnership {
 export interface GalleryItem {
   id: string;
   title: string;
-  category: 'training' | 'festivals' | 'youth' | 'school';
+  category: 'training' | 'hospitality' | 'youth' | 'school';
   location: string;
   description: string;
+  imageUrl?: string;
+  galleryImages?: string[];
 }
 
 export interface BlogArticle {
   id: string;
   title: string;
-  category: 'Ed-Tech' | 'Cybersecurity' | 'Corporate Leadership' | 'Cultural Heritage';
+  category: 'Ed-Tech' | 'Cybersecurity' | 'Corporate Leadership' | 'Hospitality Tech';
   author: string;
   date: string;
   summary: string;
   content: string;
+  imageUrl?: string;
+  galleryImages?: string[];
 }
 
 export interface DownloadItem {
   id: string;
   title: string;
-  category: 'Corporate' | 'Educational' | 'Schedules';
+  category: 'Corporate' | 'Educational' | 'Hospitality' | 'Schedules';
   fileSize: string;
   description: string;
   filePath: string;
@@ -88,4 +108,14 @@ export interface InquirySubmission {
   serviceCategory: string;
   message: string;
   status: 'New' | 'Contacted' | 'Closed';
+}
+
+export interface TeamMember {
+  id: string;
+  department: string;
+  name: string;
+  role: string;
+  bio: string;
+  imageUrl?: string;
+  tier: 'directorate' | 'team';
 }

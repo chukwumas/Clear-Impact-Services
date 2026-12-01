@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -11,31 +11,120 @@ import InquiryForm from './components/InquiryForm';
 import LiveChat from './components/LiveChat';
 import { PageId } from './types';
 
-// Importing all modular Views
+// Modular Views
 import HomeView from './views/HomeView';
 import AboutView from './views/AboutView';
 import ServicesView from './views/ServicesView';
+import HospitalityView from './views/HospitalityView';
+import EducationView from './views/EducationView';
+import AdvisoryView from './views/AdvisoryView';
+import ProjectsView from './views/ProjectsView';
+import GalleryView from './views/GalleryView';
 import BlogView from './views/BlogView';
 import ContactView from './views/ContactView';
 import AdminView from './views/AdminView';
+import { getStoredArticles, getStoredPortfolio, getStoredTeamMembers } from './utils/contentStore';
+
+const PAGE_TO_PATH: Record<PageId, string> = {
+  home: '/',
+  services: '/services',
+  hospitality: '/hospitality',
+  education: '/education',
+  advisory: '/advisory',
+  about: '/about',
+  partners: '/partners',
+  downloads: '/downloads',
+  projects: '/projects',
+  gallery: '/gallery',
+  blog: '/insights',
+  waec: '/waec',
+  training: '/training',
+  contact: '/contact',
+  admin: '/admin'
+};
+
+const getPageFromPathname = (pathname: string): PageId => {
+  const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
+  switch (clean) {
+    case '/':
+      return 'home';
+    case '/services':
+      return 'services';
+    case '/hospitality':
+      return 'hospitality';
+    case '/education':
+      return 'education';
+    case '/advisory':
+      return 'advisory';
+    case '/about':
+      return 'about';
+    case '/partners':
+      return 'partners';
+    case '/downloads':
+      return 'downloads';
+    case '/projects':
+      return 'projects';
+    case '/gallery':
+      return 'gallery';
+    case '/insights':
+    case '/blog':
+      return 'blog';
+    case '/waec':
+      return 'waec';
+    case '/training':
+      return 'training';
+    case '/contact':
+      return 'contact';
+    case '/admin':
+      return 'admin';
+    default:
+      return 'home';
+  }
+};
 
 export default function App() {
-  const [activePage, setActivePage] = useState<PageId>('home');
+  const [activePage, setActivePage] = useState<PageId>(() =>
+    typeof window !== 'undefined' ? getPageFromPathname(window.location.pathname) : 'home'
+  );
   const [isInquiryOpen, setIsInquiryOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState('');
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return (localStorage.getItem('clear_impact_theme') as 'light' | 'dark') || 'light';
-  });
+  const [galleryItems, setGalleryItems] = useState(() => getStoredPortfolio());
+  const [teamMembers, setTeamMembers] = useState(() => getStoredTeamMembers());
+  const [articles, setArticles] = useState(() => getStoredArticles());
 
-  // Track and synchronize class list for nested components representation
+  // Ensure light editorial root class state
   useEffect(() => {
-    localStorage.setItem('clear_impact_theme', theme);
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    document.documentElement.classList.remove('dark');
+    localStorage.removeItem('clear_impact_theme');
+  }, []);
+
+  // Synchronize URL pathname on browser Back/Forward
+  useEffect(() => {
+    const handlePopState = () => {
+      setActivePage(getPageFromPathname(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateToPage = useCallback((page: PageId) => {
+    setActivePage(page);
+    const targetPath = PAGE_TO_PATH[page] || '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ page }, '', targetPath);
     }
-  }, [theme]);
+  }, []);
+
+  // Keep Gallery, Team Directory, and News state synchronized across views
+  useEffect(() => {
+    const syncContent = () => {
+      setGalleryItems(getStoredPortfolio());
+      setTeamMembers(getStoredTeamMembers());
+      setArticles(getStoredArticles());
+    };
+    window.addEventListener('cisl-content-updated', syncContent);
+    return () => window.removeEventListener('cisl-content-updated', syncContent);
+  }, []);
 
   // Scroll to top on page switches
   useEffect(() => {
@@ -50,75 +139,134 @@ export default function App() {
   const renderActiveView = () => {
     switch (activePage) {
       case 'home':
-        return <HomeView setActivePage={setActivePage} onOpenInquiry={openInquiryPortal} theme={theme} />;
-      case 'about':
-      case 'partners':
-      case 'gallery':
-      case 'downloads':
-        return <AboutView theme={theme} />;
-      case 'services':
+        return (
+          <HomeView
+            setActivePage={navigateToPage}
+            onOpenInquiry={openInquiryPortal}
+            galleryItems={galleryItems}
+            articles={articles}
+          />
+        );
+      case 'hospitality':
+        return (
+          <HospitalityView
+            onOpenInquiry={openInquiryPortal}
+            setActivePage={navigateToPage}
+          />
+        );
+      case 'education':
       case 'waec':
+        return (
+          <EducationView
+            onOpenInquiry={openInquiryPortal}
+            setActivePage={navigateToPage}
+          />
+        );
+      case 'advisory':
       case 'training':
+        return (
+          <AdvisoryView
+            onOpenInquiry={openInquiryPortal}
+            setActivePage={navigateToPage}
+          />
+        );
+      case 'services':
+        return (
+          <ServicesView
+            onOpenInquiry={openInquiryPortal}
+            setActivePage={navigateToPage}
+          />
+        );
       case 'projects':
-        return <ServicesView onOpenInquiry={openInquiryPortal} theme={theme} />;
+        return (
+          <ProjectsView
+            onOpenInquiry={openInquiryPortal}
+            setActivePage={navigateToPage}
+          />
+        );
+      case 'about':
+        return (
+          <AboutView
+            initialTab="profile"
+            galleryItems={galleryItems}
+            teamMembers={teamMembers}
+          />
+        );
+      case 'partners':
+        return (
+          <AboutView
+            initialTab="partners"
+            galleryItems={galleryItems}
+            teamMembers={teamMembers}
+          />
+        );
+      case 'downloads':
+        return (
+          <AboutView
+            initialTab="downloads"
+            galleryItems={galleryItems}
+            teamMembers={teamMembers}
+          />
+        );
+      case 'gallery':
+        return <GalleryView galleryItems={galleryItems} />;
       case 'blog':
-        return <BlogView theme={theme} />;
+        return <BlogView articles={articles} />;
       case 'contact':
-        return <ContactView theme={theme} />;
+        return <ContactView />;
       case 'admin':
-        return <AdminView theme={theme} />;
+        return <AdminView setActivePage={navigateToPage} />;
       default:
-        return <HomeView setActivePage={setActivePage} onOpenInquiry={openInquiryPortal} theme={theme} />;
+        return (
+          <HomeView
+            setActivePage={navigateToPage}
+            onOpenInquiry={openInquiryPortal}
+            galleryItems={galleryItems}
+            articles={articles}
+          />
+        );
     }
   };
 
-  const bgClass = theme === 'dark' 
-    ? 'bg-[#11151F] text-[#E2E8F0]' 
-    : 'bg-[#FAF8F5] text-[#1D242E]';
-
   return (
-    <div className={`min-h-screen ${bgClass} flex flex-col justify-between font-sans selection:bg-[#D4AF37] selection:text-[#0B2545] transition-colors duration-300`}>
-      
+    <div className="min-h-screen bg-[#FAF8F4] text-[#0B2545] flex flex-col justify-between font-sans selection:bg-[#EF5A3F]/20 selection:text-[#0B2545]">
       {/* Sticky Header Navigation Component */}
-      <Header 
-        activePage={activePage} 
-        setActivePage={setActivePage} 
-        onOpenInquiry={() => openInquiryPortal('')} 
-        theme={theme}
-        setTheme={setTheme}
+      <Header
+        activePage={activePage}
+        setActivePage={navigateToPage}
+        onOpenInquiry={openInquiryPortal}
       />
 
-      {/* Main Main Stage Area */}
+      {/* Main Stage Area */}
       <main id="app-main-stage" className="flex-grow overflow-x-hidden">
         <AnimatePresence mode="wait">
           <motion.div
             key={activePage}
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
           >
             {renderActiveView()}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      {/* Corporate Footnote Section */}
-      <Footer 
-        setActivePage={setActivePage} 
-        onOpenInquiry={() => openInquiryPortal('')} 
+      {/* Corporate Footer */}
+      <Footer
+        setActivePage={navigateToPage}
+        onOpenInquiry={openInquiryPortal}
       />
 
       {/* Modal Intake Component */}
-      <InquiryForm 
-        isOpen={isInquiryOpen} 
-        onClose={() => setIsInquiryOpen(false)} 
+      <InquiryForm
+        isOpen={isInquiryOpen}
+        onClose={() => setIsInquiryOpen(false)}
         initialService={preselectedService}
       />
 
       {/* Global Interactive Live Support Advisor Desk */}
       <LiveChat />
-
     </div>
   );
 }

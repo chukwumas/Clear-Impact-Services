@@ -3,15 +3,31 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import heroEnterpriseImg from './assets/images/hero_cisl_enterprise_1794651471540.jpg';
+import hospitalityLockImg from './assets/images/module_hospitality_lock_1794651472546.jpg';
+import educationCbtImg from './assets/images/module_education_cbt_1794651472097.jpg';
+import corporateAdvisoryImg from './assets/images/module_corporate_advisory_1794651472476.jpg';
+import projectTeenTalentImg from './assets/images/project_teen_talent_1794651472770.jpg';
+
 import {
   ServicePillar,
+  HospitalityService,
   TrainingProgram,
   ProjectEvent,
   Partnership,
   GalleryItem,
   BlogArticle,
-  DownloadItem
+  DownloadItem,
+  TeamMember
 } from './types';
+
+export const EDITORIAL_MEDIA = {
+  heroEnterprise: heroEnterpriseImg,
+  hospitalityLock: hospitalityLockImg,
+  educationCbt: educationCbtImg,
+  corporateAdvisory: corporateAdvisoryImg,
+  teenTalent: projectTeenTalentImg,
+};
 
 export const CONTACT_INFO = {
   companyName: "Clear Impact Services Limited",
@@ -32,10 +48,42 @@ export const CONTACT_INFO = {
 
 export const CORE_SERVICES: ServicePillar[] = [
   {
+    id: "digital-learning",
+    title: "Educational & Digital Learning Services",
+    shortDescription: "Deploying high-impact learning systems, teacher capacity curriculum, CBT examination setup, and STEM innovation challenges.",
+    iconName: "GraduationCap",
+    imageUrl: educationCbtImg,
+    details: [
+      "WAEC E-Study Platform Integration",
+      "WAEC Verification Solutions",
+      "Secondary STEM Enterprise Challenge",
+      "CBT Examination Systems Setup",
+      "Digital Learning Platforms",
+      "Teacher Development Programmes (TKT)",
+      "School Technology Deployment",
+      "Secondary School Academic Competitions"
+    ]
+  },
+  {
+    id: "international-exams",
+    title: "International Examination Support",
+    shortDescription: "Certified guidance and testing preparation support for global excellence.",
+    iconName: "Globe",
+    imageUrl: projectTeenTalentImg,
+    details: [
+      "IELTS Registration & Preparation Support",
+      "Teacher Knowledge Test (TKT) Guidance",
+      "Educational Consulting Services",
+      "International Educational Opportunities Advice",
+      "Cambridge Teachers Training and Related Curriculum Support"
+    ]
+  },
+  {
     id: "consulting",
     title: "Corporate Consulting & Professional Training",
     shortDescription: "Empowering teams with leadership frameworks, strategic plans, and performance optimization workshops.",
     iconName: "Briefcase",
+    imageUrl: corporateAdvisoryImg,
     details: [
       "Operational Excellence Training",
       "Leadership Development Programmes",
@@ -48,48 +96,20 @@ export const CORE_SERVICES: ServicePillar[] = [
     ]
   },
   {
-    id: "digital-learning",
-    title: "Educational & Digital Learning Services",
-    shortDescription: "Deploying high-impact learning systems, teacher capacity curriculum, and digital examinations.",
-    iconName: "GraduationCap",
-    details: [
-      "STEM Education Programmes",
-      "WAEC E-Study Platform Integration",
-      "WAEC Verification Solutions",
-      "Digital Learning Platforms",
-      "Teacher Development Programmes",
-      "School Technology Deployment",
-      "CBT Examination Systems Setup",
-      "Academic Development Support"
-    ]
-  },
-  {
-    id: "international-exams",
-    title: "International Examination Support",
-    shortDescription: "Certified guidance and testing preparation support for global excellence.",
-    iconName: "Globe",
-    details: [
-      "IELTS Registration & Preparation Support",
-      "Teacher Knowledge Test (TKT) Guidance",
-      "Educational Consulting Services",
-      "International Educational Opportunities Advice",
-      "Cambridge Teachers Training and Related Curriculum Support"
-    ]
-  },
-  {
     id: "cybersecurity",
     title: "Cybersecurity & Technology Services",
     shortDescription: "Protecting institutional integrity and delivering modern web-based software ecosystems.",
     iconName: "Shield",
+    imageUrl: heroEnterpriseImg,
     details: [
       "Cybersecurity Awareness Training",
       "IT Security Consulting",
-      "Website / App Development",
+      "Website & App Development",
       "Digital Transformation Solutions",
       "Data Protection Awareness",
       "ICT Deployment Services",
       "Smart School Systems Integration",
-      "Software / Enterprise Web Development"
+      "Software & Enterprise Web Development"
     ]
   },
   {
@@ -97,42 +117,159 @@ export const CORE_SERVICES: ServicePillar[] = [
     title: "Media, Branding & Creative Services",
     shortDescription: "Crafting modern identities, public campaigns, and target media solutions.",
     iconName: "Palette",
+    imageUrl: corporateAdvisoryImg,
     details: [
       "Corporate Branding & Logos",
       "Graphic Design & Print Media",
       "Business Card & Stationary Design",
       "Social Media Management & Campaigns",
       "Targeted Media & Publicity Campaigns",
-      "TV Programme Production Support",
+      "Executive Media Advisory",
       "Structured Digital Marketing",
       "Advertising & Communication Strategy"
     ]
   },
   {
-    id: "events-youth",
-    title: "Events, Project Management & Youth Development",
-    shortDescription: "Delivering world-class cultural management, sports tournaments, and youth empowerment initiatives.",
-    iconName: "Calendar",
+    id: "hospitality",
+    title: "Total Hospitality Solutions",
+    shortDescription: "Everything your hotel needs to run to standard, from planning and setup to technology, training, and ongoing support.",
+    iconName: "Hotel",
+    imageUrl: hospitalityLockImg,
     details: [
-      "Cultural Festival Management",
-      "Sports Tournament Coordination",
-      "Corporate Conferences & Seminars",
-      "Government Event Coordination",
-      "Teen Talent Arena Management",
-      "Community Development Projects",
-      "STEM Enterprise Challenge Support",
-      "Secondary School Competitions Planning"
+      "Smart Locks & Hotel Technology",
+      "Hotel Management Software (PMS)",
+      "Security & Access Control",
+      "Digital Transformation & Cloud Integrations",
+      "Hotel Setup & Modernisation Upgrading",
+      "Staff Training & Front Desk Excellence",
+      "Procurement & Hospitality Partnerships"
     ]
+  }
+];
+
+export const HOSPITALITY_SERVICES: HospitalityService[] = [
+  {
+    id: "smart-locks",
+    title: "Smart Locks & Hotel Technology",
+    tagline: "Keyless, Mobile-Ready, and Automated Guest Access",
+    description: "Electronic door locks, keyless and mobile-ready entry, mobile check-in, and smart room automation. Empower your guests with modern frictionless arrivals while cutting key replacement costs.",
+    features: [
+      "Commercial-grade RFID & BLE smart door locks",
+      "Mobile check-in with contactless digital room keys",
+      "Smart room automation (energy conservation & lighting)",
+      "Audit trail logging with real-time room entry history"
+    ],
+    specs: ["RFID & BLE keycard access", "Bluetooth compatible", "Long-life battery operation", "Emergency mechanical override"],
+    imageUrl: hospitalityLockImg
+  },
+  {
+    id: "pms-software",
+    title: "Hotel Management Software",
+    tagline: "End-to-End Cloud Property Management (PMS)",
+    description: "Property management, reservations, front desk, housekeeping, billing, and performance reporting. Unified dashboard for complete operational visibility across single or multi-property portfolios.",
+    features: [
+      "Real-time reservation booking engine & channel manager",
+      "Express front-desk check-in / check-out workflows",
+      "Automated housekeeping status and room inspection maps",
+      "Multi-currency folio billing, POS, and financial audits"
+    ],
+    specs: ["Cloud-native architecture", "POS & restaurant integration", "Direct night audit reports", "Staff role permissions"],
+    imageUrl: heroEnterpriseImg
+  },
+  {
+    id: "security-access",
+    title: "Security & Access Control",
+    tagline: "Comprehensive Facility & Guest Room Protection",
+    description: "Smart card, PIN, and compatible mobile access for guest rooms, offices, and restricted areas. Centralized control that isolates administrative zones while ensuring guest peace of mind.",
+    features: [
+      "Zoned access control for elevators, gyms, and VIP suites",
+      "Staff master key management with instant revocation",
+      "Back-of-house security barriers and executive office locks",
+      "Time-restricted staff passes with instant activity logging"
+    ],
+    specs: ["Encrypted credential cards", "Mifare / RFID compatible", "Zoned staff permissions", "Entry audit logs"],
+    imageUrl: hospitalityLockImg
+  },
+  {
+    id: "digital-transformation",
+    title: "Digital Transformation",
+    tagline: "Paperless Operations & Modern Network Infrastructure",
+    description: "Process automation, cloud solutions, networking, and digital payment integration. Eliminate manual receipt books, modernize Wi-Fi portals, and streamline guest communication.",
+    features: [
+      "High-speed enterprise guest Wi-Fi and captive portals",
+      "Digital payment gateway integrations (cards, USSD, transfer)",
+      "Automated booking confirmations and guest messaging",
+      "Cloud backup and resilient local caching"
+    ],
+    specs: ["VLAN guest isolation", "Digital payment ready", "Automated cloud backups", "Managed network switching"],
+    imageUrl: heroEnterpriseImg
+  },
+  {
+    id: "hotel-setup",
+    title: "Hotel Setup & Upgrading",
+    tagline: "Turnkey Technology Planning & Modernisation",
+    description: "Technology planning for new hotels, and modernisation of existing systems. We assess legacy properties to replace magnetic-stripe keys and manual ledgers without halting operations.",
+    features: [
+      "Low-voltage ELV cabling and network topography blueprints",
+      "Retrofit door lock conversion without replacing doors",
+      "PBX intercom, digital signage, and IPTV systems",
+      "Pre-opening technology commissioning and launch audit"
+    ],
+    specs: ["Staged door retrofit", "Euro & ANSI mortise support", "ELV cabling planning", "Pre-opening handover"],
+    imageUrl: hospitalityLockImg
+  },
+  {
+    id: "staff-training",
+    title: "Staff Training",
+    tagline: "World-Class Guest Service & Systems Proficiency",
+    description: "Guest service, front desk operations, digital systems, and leadership development. Build a disciplined, hospitality-first workforce capable of delivering consistent guest standards.",
+    features: [
+      "Front-desk etiquette, telephone handling, and crisis management",
+      "PMS software mastery and cashiering accuracy workshops",
+      "Housekeeping inspection protocols and room turnaround discipline",
+      "Supervisor leadership, shift handover, and inventory audits"
+    ],
+    specs: ["Interactive simulations", "Practical roleplay sessions", "Front-desk & housekeeping SOPs", "Post-training reviews"],
+    imageUrl: corporateAdvisoryImg
+  },
+  {
+    id: "procurement-partnerships",
+    title: "Procurement & Partnerships",
+    tagline: "Trusted Supply of Equipment, Smart Locks & FF&E",
+    description: "Smart locks, furniture, fittings, equipment, and guest room technology through trusted partners. Coordinated sourcing with dedicated local implementation and after-sales technical support.",
+    features: [
+      "Direct procurement of smart door locks and keycard encoders",
+      "Hotel safes, mini-bars, and energy-saving switches",
+      "Hospitality room fixtures, fittings, and equipment",
+      "Technical maintenance contracts and spare parts support"
+    ],
+    specs: ["OEM-sourced hardware", "Local technical support", "Consolidated property procurement", "Maintenance handovers"],
+    imageUrl: hospitalityLockImg
   }
 ];
 
 export const TRAINING_PROGRAMS: TrainingProgram[] = [
   {
+    id: "tkt-prep",
+    title: "Teacher Knowledge Test (TKT) Support",
+    description: "Comprehensive preparation support for primary and secondary school educators aiming to earn globally recognized teaching credentials from Cambridge Assessment English.",
+    duration: "2 Weeks Prep",
+    targetAudience: "Educators, School Principals, Curriculum Advisors",
+    imageUrl: educationCbtImg,
+    curriculum: [
+      "Language and Background to Language Learning",
+      "Lesson Planning and Classroom Resource Management",
+      "Managing the Teaching and Learning Process",
+      "Cambridge Evaluation Standards and Core Methodology"
+    ]
+  },
+  {
     id: "op-excellence",
     title: "Operational Excellence Training",
-    description: "Designed for corporate executives and public sector managers to streamline workflows, eliminate administrative bottlenecks, and establish rigid quality management frameworks.",
+    description: "Designed for corporate executives and public sector managers to streamline workflows, eliminate administrative bottlenecks, and establish structured quality management frameworks.",
     duration: "3-5 Days Intensive",
     targetAudience: "Department Heads, Operations Managers, Public Administrators",
+    imageUrl: corporateAdvisoryImg,
     curriculum: [
       "Principles of Lean Operations & Public Administration",
       "Bottleneck Analysis and Core Workflow Design",
@@ -144,147 +281,120 @@ export const TRAINING_PROGRAMS: TrainingProgram[] = [
     id: "leadership-dev",
     title: "Leadership Development Programmes",
     description: "Focuses on strategic decision-making, team coaching, emotional intelligence, and accountability frameworks for forward-thinking organizations.",
-    duration: "1 Month Cohort Based",
+    duration: "Cohort Based",
     targetAudience: "Executive Directors, Division Heads, Senior Officers",
+    imageUrl: heroEnterpriseImg,
     curriculum: [
       "Strategic Vision Alignment & Team Motivation",
       "Conflict Resolution and Adaptive Governance",
       "Data-Driven Organizational Decision Making",
-      "Fostering Corporate Innovation & Scale"
-    ]
-  },
-  {
-    id: "tkt-prep",
-    title: "Teacher Knowledge Test (TKT) support",
-    description: "Comprehensive preparation support for primary and secondary school educators aiming to earn globally recognized teaching credentials from Cambridge Assessment English.",
-    duration: "2 Weeks prep",
-    targetAudience: "Educators, School Principals, Curriculum Advisors",
-    curriculum: [
-      "Language and Background to Language Learning",
-      "Lesson Planning and Classroom Resource Management",
-      "Managing the Teaching and Learning Process",
-      "Cambridge Evaluation Standards and Core Methodology"
+      "Fostering Corporate Innovation & Execution"
     ]
   }
 ];
 
 export const PROJECTS_EVENTS: ProjectEvent[] = [
   {
-    id: "bongo-fest",
-    title: "Owerri Bongo Festival",
-    category: "cultural",
-    location: "Owerri, Imo State",
-    description: "An annual hallmark cultural celebration promoting local musical talents, traditional drumming, and cultural heritage across Imo State.",
-    year: "2025"
+    id: "stem-enterprise",
+    title: "Secondary School STEM Enterprise Challenge",
+    category: "academic",
+    location: "Port Harcourt, Rivers State",
+    description: "Secondary school showcase encouraging teams to build practical technology designs, computing prototypes, and enterprise solutions.",
+    year: "Education Programme",
+    imageUrl: educationCbtImg
   },
   {
-    id: "igbo-cultural-fest",
-    title: "Igbo Cultural Festival",
-    category: "cultural",
-    location: "Port Harcourt, Rivers State",
-    description: "A prestigious gathering highlighting traditional aesthetics, languages, dances, and historical showcases of the Igbo community.",
-    year: "2025"
+    id: "gov-excellence",
+    title: "Corporate & Public Sector Capacity Building",
+    category: "corporate",
+    location: "Rivers State, Nigeria",
+    description: "Structured management and digital administration workshops designed to strengthen public and private sector operational performance.",
+    year: "Advisory Track",
+    imageUrl: corporateAdvisoryImg
   },
   {
     id: "teen-talent",
     title: "Teen Talent Arena",
     category: "youth",
-    location: "Port Harcourt",
-    description: "A comprehensive talent discovery platform focusing on creative writing, debating, fine art, and performing arts for teenager development.",
-    year: "2025"
+    location: "Port Harcourt, Rivers State",
+    description: "A youth innovation and talent discovery platform focused on creative problem-solving, software logic, debate, and communication skills.",
+    year: "Youth Initiative",
+    imageUrl: projectTeenTalentImg
   },
   {
-    id: "school-football",
-    title: "Secondary School Football Tournament",
-    category: "sports",
-    location: "Rivers State",
-    description: "A highly coordinated sports tournament promoting raw grassroots athletic talent, discipline, and healthy peer interaction among high-schoolers.",
-    year: "2024"
-  },
-  {
-    id: "stem-enterprise",
-    title: "STEM Enterprise Challenge",
-    category: "academic",
-    location: "Port Harcourt",
-    description: "Leading secondary schools competing on digital technology designs, robotics construction, and scalable engineering modules.",
-    year: "2025"
-  },
-  {
-    id: "gov-excellence",
-    title: "Government Capacity Building Projects",
-    category: "corporate",
-    location: "Rivers State",
-    description: "Structured corporate and digital administration workshops aimed at upgrading civil service departments toward transparent, high-performance operations.",
-    year: "2025"
+    id: "hotel-smart-systems",
+    title: "Hotel Smart Access & PMS Modernisation",
+    category: "hospitality",
+    location: "Rivers State, Nigeria",
+    description: "Deployment of electronic RFID/Bluetooth smart door locks, PMS reservation workflows, and front-desk staff operational training for hospitality properties.",
+    year: "Hospitality Practice",
+    imageUrl: hospitalityLockImg
   }
 ];
 
 export const PARTNERSHIPS: Partnership[] = [
   {
-    id: "british-council",
-    name: "British Council Support Affiliate",
-    role: "International Exam support",
-    description: "Collaborative efforts in aiding IELTS preparation courses, Teacher Knowledge Test (TKT) candidate support, and facilitating international educational consulting.",
-    logoPlaceholder: "BC"
-  },
-  {
     id: "sidmach",
     name: "Sidmach Technologies Limited",
-    role: "Gold Partner",
-    description: "Direct joint channel integration to deliver the WAEC E-Study platform, CBT examination setups, school technology deployment, and secure verification systems.",
+    role: "EdTech & WAEC Solutions Partner",
+    description: "Joint channel delivery of the WAEC E-Study platform, CBT examination setups, school technology deployment, and secure academic verification systems.",
     logoPlaceholder: "SM"
+  },
+  {
+    id: "british-council",
+    name: "British Council Support Affiliate",
+    role: "International Examination Support",
+    description: "Supporting IELTS preparation guidance, Cambridge Teacher Knowledge Test (TKT) candidate preparation, and international education advisory.",
+    logoPlaceholder: "BC"
   },
   {
     id: "smart-host",
     name: "Smart-Host Cyber Security Company (USA)",
-    role: "Strategic Security Alliance",
-    description: "Co-implementing cybersecurity audits, enterprise networks, and advanced defense training workshops for schools, organizations, and public departments.",
+    role: "Security Advisory Alliance",
+    description: "Collaboration on cybersecurity awareness workshops, organizational threat defence, and IT security consulting for institutions and enterprises.",
     logoPlaceholder: "SH"
   },
   {
     id: "nusa",
     name: "Network USA (NUSA) Membership",
-    role: "Strategic Educational Affiliate",
-    description: "Fostering cultural initiatives, international educational guidance, and collaborative youth development programs aligned with global excellence.",
+    role: "International Education Affiliate",
+    description: "Supporting cross-border educational advisory, institutional partnerships, and structured youth capacity initiatives.",
     logoPlaceholder: "NUSA"
   }
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: "gal-1",
-    title: "Corporate Training Cohort",
-    category: "training",
-    location: "Executive Boardroom, Port Harcourt",
-    description: "Operational Excellence workshop in progress with public administrators."
-  },
-  {
-    id: "gal-2",
-    title: "Owerri Bongo Fest Opening Ceremony",
-    category: "festivals",
-    location: "Owerri",
-    description: "Cultural presentation of drum lines on the main festival stage."
-  },
-  {
     id: "gal-3",
-    title: "Secondary School STEM presentation",
+    title: "Computer-Based Testing & STEM Lab Setup",
     category: "school",
-    location: "School Tech Hub",
-    description: "Students demonstrating their smart automation design as part of the STEM Enterprise Challenge."
+    location: "Port Harcourt, Rivers State",
+    description: "Secondary school digital testing workstation deployment supporting WAEC E-Study preparation and CBT assessments.",
+    imageUrl: educationCbtImg
+  },
+  {
+    id: "gal-1",
+    title: "Corporate Leadership & Operations Workshop",
+    category: "training",
+    location: "Port Harcourt, Rivers State",
+    description: "Structured executive consulting and workflow optimization sessions tailored for management teams and organizational leaders.",
+    imageUrl: corporateAdvisoryImg
   },
   {
     id: "gal-4",
-    title: "Teen Talent Arena Showcase",
+    title: "Youth STEM & Talent Presentation",
     category: "youth",
-    location: "Auditorium, Port Harcourt",
-    description: "Young creatives sharing their visual arts portfolios to a panel of expert judges."
+    location: "Port Harcourt, Rivers State",
+    description: "Secondary school teams presenting applied STEM and enterprise concepts before educators and community mentors.",
+    imageUrl: projectTeenTalentImg
   },
   {
-    id: "gal-5",
-    title: "Educational Technology Seminar",
-    category: "school",
-    location: "Seminar Hall",
-    description: "Principals receiving brief reviews of the WAEC E-Study subscription dashboard."
+    id: "gal-2",
+    title: "Hospitality Smart Lock & Access Deployment",
+    category: "hospitality",
+    location: "Rivers State, Nigeria",
+    description: "Commercial electronic RFID/BLE smart door lock installation, access encoding, and front-desk PMS readiness.",
+    imageUrl: hospitalityLockImg
   }
 ];
 
@@ -293,58 +403,102 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     id: "blog-1",
     title: "Modernizing Secondary Education: Deploying CBT and Digital Classrooms",
     category: "Ed-Tech",
-    author: "Consulting Division Editorial",
+    author: "Education & Assessment Division",
     date: "June 12, 2026",
-    summary: "Discover how digitized testing models, including computerized examinations and the WAEC E-Study platform, drastically improve student passing rates and administrative oversight.",
-    content: "Deploying high-quality software learning systems in secondary education represents more than a visual refresh; it is a critical shift in how students comprehend core information. Traditional revision tools often keep students disconnected from modern examination modes. Platforms like our WAEC E-Study platform, integrated in collaboration with Sidmach Technologies, bridge this divide by providing immediate mock exam responses, diagnostic analytics, and detailed teacher advisory tools. Ensuring your school is equipped for computer-based testing (CBT) setups preparing students for modern expectations must match teacher development support such as the TKT to see comprehensive positive academic results."
+    summary: "Why pairing WAEC E-Study tools, CBT readiness, and teacher development supports stronger exam preparation for Nigerian secondary schools.",
+    content: "Preparing secondary students for computer-based examinations requires more than placing computers in a room. Schools need structured revision workflows, reliable practice platforms, and teachers equipped to track where learners struggle.\n\nThrough our alignment with Sidmach Technologies, CISL helps schools integrate WAEC E-Study diagnostics and organize dependable CBT labs. Pairing digital access for students with educator preparation tracks such as the Cambridge Teacher Knowledge Test (TKT) connects classroom teaching directly with measurable assessment readiness.",
+    imageUrl: educationCbtImg
   },
   {
-    // Exact requested blog topics from Phase 7:
-    // 2. The Path to Corporate Agility: Implementing Performance Management Systems in Government and Private Sectors.
     id: "blog-2",
-    title: "The Path to Corporate Agility: Implementing Performance Management",
+    title: "Building Operational Discipline Across Public and Private Organizations",
     category: "Corporate Leadership",
-    author: "Strategy Advisory Panel",
+    author: "Corporate Advisory Practice",
     date: "May 28, 2026",
-    summary: "How modern, metrics-driven accountability frameworks and operational training empower teams to execute high-impact community and corporate goals.",
-    content: "Institutional lag is a structural problem rather than an individual failure. Both government civil services and fast-growing private firms frequently struggle with performance alignment. By executing modern, professional corporate training initiatives, teams learn to isolate administrative blockers, monitor performance milestones, and optimize daily operations. Operational excellence translates high-level strategic plans into predictable, standard daily workflows. Our continuous support programs ensure capacity projects yield real structural value."
+    summary: "How clear workflow accountability, practical management training, and structured performance reviews reduce everyday execution bottlenecks.",
+    content: "When organizations miss delivery targets, the root cause is often unclear handoffs and inconsistent tracking rather than lack of effort.\n\nClear Impact works with leadership teams across corporate enterprises and public departments to map daily bottlenecks, establish realistic performance indicators, and coach middle managers on consistent execution. Practical training programs anchor strategic plans in everyday operational habits.",
+    imageUrl: corporateAdvisoryImg
   },
   {
-    // Exact requested blog topics from Phase 7:
-    // 3. Defending Institutional Data: Why Cybersecurity Awareness Training is Critical for Modern Enterprises.
     id: "blog-3",
-    title: "Defending Institutional Data: Why Cybersecurity Awareness is Critical",
+    title: "Defending Institutional Data: Why Cybersecurity Awareness Begins With Staff",
     category: "Cybersecurity",
-    author: "Information Security Team",
+    author: "Technology & Security Desk",
     date: "April 15, 2026",
-    summary: "Institutional safety begins at the human layer. Discover why general cybersecurity awareness training prevents ransomware, data breaches, and system compromise.",
-    content: "As organizations upgrade to modern digital layouts, they automatically open security vectors that simple software firewalls cannot comprehensively protect. Phishing emails, target social engineering, and weak configuration portals represent critical risks to corporate data assets. Smart-Host Cybersecurity analyses show over 85% of successful system breaches began via email social engineering. By equipping staff with structured Cybersecurity Awareness Workshops, organizations convert their team members into an active security perimeter, protecting sensitive institutional and student information."
+    summary: "Practical staff awareness training and sensible access hygiene help schools, hotels, and corporate offices reduce everyday phishing and data exposure risks.",
+    content: "As schools, hotels, and public agencies adopt cloud tools and digital records, everyday staff habits become a critical line of defence. Phishing messages, reused passwords, and shared administrative logins can expose sensitive institutional and guest data.\n\nWorking alongside Smart-Host Cyber Security USA, CISL helps organizations combine practical staff awareness workshops with clear access policies and foundational IT security reviews.",
+    imageUrl: heroEnterpriseImg
+  },
+  {
+    id: "blog-hotel-tech",
+    title: "The Modern Hotel Blueprint: Upgrading Nigerian Hotels with Smart Locks & Cloud PMS",
+    category: "Hospitality Tech",
+    author: "Hospitality Solutions Division",
+    date: "July 02, 2026",
+    summary: "How keyless smart door locks, structured cloud property management, and trained front-desk teams help Nigerian hotels tighten security and streamline guest arrivals.",
+    content: "The Nigerian hospitality landscape continues to raise operational expectations. Business travelers and domestic guests alike judge properties by reliable check-in speed, consistent room security, and attentive service.\n\nMechanical keys and worn magnetic-stripe systems create ongoing replacement costs and weak access visibility. Pairing commercial-grade RFID and Bluetooth smart locks with a modern Property Management System gives operators clear room-status oversight, disciplined billing records, and faster key issuance at reception.\n\nTechnology succeeds in hospitality when people are trained alongside hardware. Combining system upgrades with practical front-desk, housekeeping, and supervisory training ensures technology translates directly into a dependable guest experience.",
+    imageUrl: hospitalityLockImg
   }
 ];
 
 export const DOWNLOADS_CATALOG: DownloadItem[] = [
   {
+    id: "doc-2",
+    title: "WAEC E-Study School Onboarding Brief",
+    category: "Educational",
+    fileSize: "1.1 MB (PDF)",
+    description: "Summary of WAEC E-Study digital features, CBT readiness requirements, and institutional licensing steps.",
+    filePath: "#"
+  },
+  {
     id: "doc-1",
     title: "Clear Impact Services Limited Corporate Profile",
     category: "Corporate",
     fileSize: "2.4 MB (PDF)",
-    description: "Comprehensive review of our corporate, technology, consulting, and project management capabilities.",
-    filePath: "#"
-  },
-  {
-    id: "doc-2",
-    title: "WAEC E-Study School License Guide",
-    category: "Educational",
-    fileSize: "1.1 MB (PDF)",
-    description: "Detailed breakdown of CBT school software features, diagnostic testing elements, and institutional onboarding plans.",
+    description: "Overview of our educational technology, corporate advisory, youth programmes, and hospitality technology capabilities.",
     filePath: "#"
   },
   {
     id: "doc-3",
-    title: "Executive Training Cohort Calendar",
+    title: "Executive Training & Capacity Building Calendar",
     category: "Schedules",
     fileSize: "820 KB (PDF)",
-    description: "Course curriculums, cohort timelines, facilitator profiles, and venue details for our 2026 Operational Excellence workshops.",
+    description: "Curriculum outlines, delivery formats, and group booking options for Operational Excellence and Leadership programmes.",
     filePath: "#"
+  },
+  {
+    id: "doc-hospitality",
+    title: "Total Hospitality Solutions & Smart Hotel Guide",
+    category: "Hospitality",
+    fileSize: "3.2 MB (PDF)",
+    description: "Specifications overview on RFID/BLE smart locks, PMS workflows, room automation, and hospitality staff training.",
+    filePath: "#"
+  }
+];
+
+export const TEAM_MEMBERS: TeamMember[] = [
+  {
+    id: "dir-management",
+    department: "Management Directorate",
+    name: "Executive Director",
+    role: "Board Oversight & Public Sector Strategy",
+    bio: "Directs public-sector collaboration frameworks, institutional strategy, and corporate governance from our Port Harcourt headquarters.",
+    tier: "directorate"
+  },
+  {
+    id: "dir-it",
+    department: "Information Technology",
+    name: "Chief Technology Officer",
+    role: "CBT, Security & Smart Systems Lead",
+    bio: "Leads CBT lab deployments, school technology systems, hospitality smart-lock integrations, and cybersecurity alignment.",
+    tier: "directorate"
+  },
+  {
+    id: "dir-edu",
+    department: "Educational Coordinator",
+    name: "International Exams Specialist",
+    role: "Cambridge Assessors & Academic Programs",
+    bio: "Coordinates Cambridge TKT teacher preparation, IELTS candidate support, and secondary STEM and youth academic programmes.",
+    tier: "directorate"
   }
 ];

@@ -3,761 +3,788 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  ArrowRight, 
-  ShieldCheck, 
-  Award, 
-  Users, 
-  BookOpen, 
-  MessageSquare, 
-  ChevronLeft, 
-  ChevronRight, 
-  Quote, 
-  Building2, 
-  Compass, 
-  Terminal, 
-  ArrowUpRight 
-} from 'lucide-react';
-import { PageId } from '../types';
-import { CONTACT_INFO } from '../data';
-import { 
-  SidmachLogo, 
-  BritishCouncilLogo, 
-  SmartHostLogo, 
-  NUSAEmblem, 
-  WaecEmblemLogo,
+import React, { useState } from 'react';
+import { ArrowRight, CheckCircle2, MapPin, Images, BookOpen } from 'lucide-react';
+import { BlogArticle, GalleryItem, PageId, ProjectEvent } from '../types';
+import { CONTACT_INFO, EDITORIAL_MEDIA, PROJECTS_EVENTS } from '../data';
+import {
+  SidmachLogo,
+  BritishCouncilLogo,
+  SmartHostLogo,
+  NUSAEmblem,
   WaecEStudyLogo,
-  WaecVerifyLogo,
-  CislLogo
+  WaecVerifyLogo
 } from '../components/PartnerLogos';
 
 interface HomeViewProps {
   setActivePage: (page: PageId) => void;
   onOpenInquiry: (service?: string) => void;
-  theme?: 'light' | 'dark';
+  galleryItems: GalleryItem[];
+  articles: BlogArticle[];
 }
 
-export default function HomeView({ setActivePage, onOpenInquiry, theme = 'light' }: HomeViewProps) {
-  const [[slide, direction], setSlide] = useState([0, 1]);
+type ProjectFilter = 'all' | 'hospitality' | 'academic' | 'corporate' | 'youth';
 
-  const testimonials = [
-    {
-      author: "Mrs. Florence Alaba",
-      role: "WASSCE & Academic Administration Lead",
-      org: "Royal Academy, Port Harcourt",
-      quote: "Integrating the WAEC E-Study platform transformed WASSCE mock outcomes in our center. Over 94% of our secondary school candidates cleared their core curriculum on their first trial thanks to the direct mock CBT diagnostics. Tracking student progress has never been more standard.",
-      verify: "Educational Partner Outcome Verified"
-    },
-    {
-      author: "Dr. Charles Ibe",
-      role: "Director of Capacity Development",
-      org: "Ministry of Public Service Reform Office",
-      quote: "The Operational Excellence Training delivered by Clear Impact redefined command workflows across our department heads. Administrative bottlenecks and metrics logging lag times were cut by over 45% inside 30 days. An absolute benchmark consulting partner.",
-      verify: "Operational Scale Audit Verified"
-    },
-    {
-      author: "Chief Emeka Nze",
-      role: "General Committee Chairman & Cultural Patron",
-      org: "Imo State Heritage Congress",
-      quote: "Co-organizing the Owerri Bongo Cultural Festival alongside Clear Impact Services displayed their elite production values and coordination. They brought corporate integrity, safety, and transparent sponsorship management to an event with over 10,000 visitors.",
-      verify: "Cultural Event Direct Log Verified"
-    },
-    {
-      author: "Engr. Chidi Amadi",
-      role: "Chief Information Architect & Gold Channel Expert",
-      org: "Sidmach Technologies Joint Alliance",
-      quote: "As Sidmach's digital deployment liaison, our strategic alliance with Clear Impact to provision computerized school systems and WAEC study software across Rivers State is a massive success. Their technical consulting and cybersecurity readiness are peerless.",
-      verify: "Gold Partner Tech Alignment Verified"
-    }
+export default function HomeView({
+  setActivePage,
+  onOpenInquiry,
+  galleryItems,
+  articles
+}: HomeViewProps) {
+  const [projectFilter, setProjectFilter] = useState<ProjectFilter>('all');
+
+  const navigate = (page: PageId) => {
+    setActivePage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const filteredProjects = PROJECTS_EVENTS.filter((p) =>
+    projectFilter === 'all' ? true : p.category === projectFilter
+  );
+
+  const previewGallery = galleryItems.slice(0, 3);
+  const previewArticles = articles.slice(0, 3);
+
+  const projectCategoryLabels: { id: ProjectFilter; label: string }[] = [
+    { id: 'all', label: 'All Projects' },
+    { id: 'academic', label: 'Academic & STEM' },
+    { id: 'corporate', label: 'Corporate & Public Sector' },
+    { id: 'youth', label: 'Youth Development' },
+    { id: 'hospitality', label: 'Hospitality' }
   ];
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setSlide(([prevSlide]) => [(prevSlide + 1) % testimonials.length, 1]);
-    }, 8500);
-    return () => clearInterval(timer);
-  }, [testimonials.length]);
-
-  const handlePrevSlide = () => {
-    setSlide(([prevSlide]) => [
-      prevSlide === 0 ? testimonials.length - 1 : prevSlide - 1,
-      -1
-    ]);
-  };
-
-  const handleNextSlide = () => {
-    setSlide(([prevSlide]) => [(prevSlide + 1) % testimonials.length, 1]);
-  };
-
-  // Modern corporate color palette (blending Sidmach green (#116936) & navy (#1C2E52))
-  const isDark = theme === 'dark';
-
-  // Slider animation variants for exact horizontal sliding (right to left)
-  const slideVariants = {
-    enter: (dir: number) => ({
-      x: dir > 0 ? '120%' : '-120%',
-      opacity: 0
-    }),
-    center: {
-      x: 0,
-      opacity: 1
-    },
-    exit: (dir: number) => ({
-      x: dir < 0 ? '120%' : '-120%',
-      opacity: 0
-    })
+  const getCategoryName = (cat: ProjectEvent['category']) => {
+    switch (cat) {
+      case 'hospitality':
+        return 'Hospitality Technology';
+      case 'academic':
+        return 'Education & STEM';
+      case 'corporate':
+        return 'Corporate Advisory';
+      case 'youth':
+        return 'Youth Innovation';
+      default:
+        return 'Technology';
+    }
   };
 
   return (
-    <div className="animate-fade-in font-sans selection:bg-[#116936]/10 selection:text-[#116936]">
-      
-      {/* SECTION 1: HERO CONTAINER (Re-crafted into elegant consistent light corporate aesthetic) */}
-      <section 
-        id="hero-section"
-        className={`relative overflow-hidden py-16 sm:py-24 lg:py-28 transition-colors duration-300 ${
-          isDark 
-            ? 'bg-[#0F172A] text-white border-b border-slate-800' 
-            : 'bg-gradient-to-b from-[#F2F8F4] via-white to-white text-[#1C2E52] border-b border-slate-105'
-        }`}
-      >
-        {/* Subtle decorative mesh screen & dotted vector matrix to convey technological alignment */}
-        <div className="absolute inset-0 bg-[radial-gradient(#116936_1px,transparent_1px)] [background-size:2rem_2rem] opacity-[0.06] pointer-events-none"></div>
-        <div className="absolute -right-24 -top-24 w-96 h-96 bg-[#116936]/5 rounded-full blur-3xl pointer-events-none"></div>
-        <div className="absolute -left-24 bottom-12 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+    <div className="animate-fade-in font-sans text-[#0B2545]">
+      {/* =====================================================================
+          1. EDITORIAL HERO
+         ===================================================================== */}
+      <section className="bg-[#FAF8F4] border-b border-[#E4DDD1] py-14 sm:py-20 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+          <div className="lg:col-span-6 space-y-6 text-left">
+            <p className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold">
+              Clear Impact Services Limited · Nigeria
+            </p>
 
-        <div className="max-w-7xl mx-auto px-4 md:px-6 relative z-10 grid lg:grid-cols-12 gap-12 items-center">
-          
-          {/* Hero Left - Text block */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="flex flex-wrap items-center gap-4">
-              <CislLogo className="h-11 shadow-sm p-1 px-2.5 rounded-lg bg-white/50 dark:bg-white/5 border border-slate-200/20" />
-              <div className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wider uppercase font-mono border ${
-                isDark 
-                  ? 'bg-[#1E293B]/80 text-[#D4AF37] border-[#D4AF37]/35' 
-                  : 'bg-[#116936]/10 text-[#116936] border-[#116936]/20'
-              }`}>
-                <Award className="w-4 h-4 shrink-0 text-[#116936]" /> MULTI-SECTOR SOLUTIONS MATRIX
-              </div>
-            </div>
-            
-            <h1 className="font-sans font-extrabold text-3.5xl sm:text-5xl tracking-tight leading-tight">
-              Professional Solutions <br />
-              <span className="text-[#116936] font-extrabold relative inline-block">
-                With Lasting Impact
-                <span className="absolute left-0 bottom-1.5 w-full h-1 bg-[#D4AF37]/45 -z-10"></span>
-              </span>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-[#0B2545] tracking-tight leading-[1.08]">
+              Practical expertise. Lasting impact.
             </h1>
-            
-            <p className={`text-sm sm:text-base leading-relaxed max-w-xl ${
-              isDark ? 'text-slate-350 text-slate-300' : 'text-slate-600 font-medium'
-            }`}>
-              We coordinate robust corporate capacity programs, deploy the premium WAEC e-Study computerized CBT platform, deliver United States-aligned cybersecurity controls, and orchestrate prestige local cultural and teenage development projects.
+
+            <p className="text-base sm:text-lg text-[#334660] leading-relaxed max-w-xl">
+              Clear Impact Services partners with schools, public and private organizations, youth communities, and hotels to deliver dependable educational assessment systems, practical corporate training, youth innovation programmes, and modern hospitality technology.
             </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
+
+            <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <button
-                onClick={() => onOpenInquiry()}
-                className="bg-[#116936] hover:bg-[#116936]/90 text-white font-bold text-xs uppercase tracking-wider py-4 px-8 rounded shadow-md transition-all hover:translate-y-[-1px] flex items-center justify-center gap-2 group cursor-pointer"
+                type="button"
+                onClick={() => {
+                  const target = document.getElementById('home-business-modules');
+                  if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    navigate('services');
+                  }
+                }}
+                className="bg-[#0B2545] hover:bg-[#07111F] text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
               >
-                Partner with Us <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                <span>Explore our services</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
+
               <button
-                onClick={() => { setActivePage('services'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className={`border font-bold text-xs uppercase tracking-wider py-4 px-8 rounded transition-all cursor-pointer ${
-                  isDark 
-                    ? 'border-slate-700 hover:border-white text-white bg-slate-800/40' 
-                    : 'border-slate-200 hover:border-[#116936] text-slate-700 bg-white shadow-sm hover:bg-slate-50'
-                }`}
+                type="button"
+                onClick={() => onOpenInquiry('')}
+                className="border border-[#0B2545] hover:bg-[#0B2545] text-[#0B2545] hover:text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer"
               >
-                Explore Services
+                Talk to our team
               </button>
             </div>
 
-            {/* Direct Micro-Trust Corporate Alignment Badges */}
-            <div className="pt-6 border-t border-slate-200/75 grid grid-cols-2 sm:grid-cols-4 gap-4 text-[10px] font-mono text-slate-400">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#116936]" />
-                <span>Cybersecurity Audit Ready</span>
+            <div className="pt-6 border-t border-[#E4DDD1] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#4A5A70]">
+              <div>
+                <span className="font-semibold text-[#0B2545] block">Education &amp; Assessment</span>
+                WAEC E-Study, CBT, STEM, IELTS &amp; TKT
               </div>
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#116936]" />
-                <span>Teacher Training Support</span>
+              <div>
+                <span className="font-semibold text-[#0B2545] block">Corporate Advisory</span>
+                Leadership, public sector &amp; cybersecurity
               </div>
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#116936]" />
-                <span>WAEC E-Study Channel</span>
+              <div>
+                <span className="font-semibold text-[#0B2545] block">Youth Development</span>
+                Teen Talent Arena &amp; innovation platforms
               </div>
-              <div className="flex items-center gap-2">
-                <span className="text-white font-bold bg-[#1C2E52] px-1.5 py-0.5 rounded text-[8px]">ALLIANCE</span>
-                <span>Port Harcourt</span>
+              <div>
+                <span className="font-semibold text-[#0B2545] block">Hospitality Solutions</span>
+                Smart locks, PMS &amp; staff standards
               </div>
             </div>
           </div>
 
-          {/* Hero Right - Branded Panel with Integrated Gold Sponsor Logo (Sidmach) */}
-          <div className={`lg:col-span-5 rounded-2xl border p-6 flex flex-col justify-between relative shadow-xl overflow-hidden min-h-[380px] transition-all ${
-            isDark 
-              ? 'bg-[#1E293B] border-slate-800' 
-              : 'bg-white border-slate-200/80 shadow-slate-100'
-          }`}>
-            <div className="absolute right-0 bottom-0 w-64 h-64 bg-[#116936]/5 rounded-full blur-2xl pointer-events-none"></div>
-            
-            {/* Alliance Callout Banner */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-150 pb-3 text-[9px] text-[#116936] font-mono font-bold uppercase">
-                <span>Direct Strategic Alliance</span>
-                <span className="text-green-600 font-bold">• Active Partnership</span>
-              </div>
-              
-              <div className="space-y-3">
-                <p className="text-[10px] font-mono uppercase tracking-wider text-slate-400">Primary Technology Partner:</p>
-                <div className={`p-4 rounded-xl border flex items-center justify-center ${
-                  isDark ? 'bg-slate-900/50 border-slate-700' : 'bg-slate-50 border-slate-205'
-                }`}>
-                  <SidmachLogo className="scale-105" />
-                </div>
-              </div>
-            </div>
-
-            {/* Verification and SLA notes */}
-            <div className={`p-4 rounded-xl text-xs leading-relaxed space-y-2 mt-4 border ${
-              isDark ? 'bg-slate-900/20 border-slate-800 text-slate-300' : 'bg-[#F2F8F4]/80 border-[#116936]/10 text-slate-700'
-            }`}>
-              <div className="flex items-center gap-2 text-[10px] font-bold text-[#116936] uppercase tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-[#116936] inline-block animate-pulse"></span>
-                Official Channel Authorization:
-              </div>
-              <p className="font-sans text-[11px] font-medium leading-snug">
-                Clear Impact Services Limited is the recognized territorial partner deploying Sidmach's robust WAEC study suites and digital exams systems across the South-South region.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-slate-150 text-[9px] font-mono text-slate-400">
-              <span>Rumuosi Center Headquarters</span>
-              <button 
-                onClick={() => { setActivePage('contact'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                className="text-[#116936] hover:underline font-bold flex items-center gap-1"
-              >
-                Route Map <ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* SECTION 2: TRUST ALLIANCE LOGO RIBBON (Fulfilling: Find their logo and put them in) */}
-      <section 
-        id="partner-ribbon"
-        className={`py-8 border-b ${
-          isDark ? 'bg-[#1E293B] border-slate-800' : 'bg-[#FAFBFD] border-slate-200/70'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <p className="text-center text-[10px] font-bold text-slate-400 tracking-widest uppercase mb-6 font-mono">
-            Directly Aligned With Premium Institutional & Examination Bodies
-          </p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            
-            {/* Partnership I: Sidmach */}
-            <div 
-              onClick={() => { setActivePage('about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`p-4.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center justify-center gap-2.5 group ${
-                isDark 
-                  ? 'bg-slate-900/50 border-slate-800 hover:border-[#116936]' 
-                  : 'bg-white border-slate-205 shadow-sm hover:border-[#116936] hover:shadow-md'
-              }`}
-            >
-              <div className="opacity-90 group-hover:opacity-100 transition-opacity">
-                <SidmachLogo />
-              </div>
-              <span className="text-[8.5px] font-mono text-slate-400 font-bold uppercase tracking-wider block mt-1">
-                Gold Channel Ally
-              </span>
-            </div>
-
-            {/* Partnership II: British Council */}
-            <div 
-              onClick={() => { setActivePage('about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`p-4.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center justify-center gap-2.5 group ${
-                isDark 
-                  ? 'bg-slate-900/50 border-slate-800 hover:border-blue-505' 
-                  : 'bg-white border-slate-205 shadow-sm hover:border-[#002F6C] hover:shadow-md'
-              }`}
-            >
-              <div className="opacity-95 group-hover:opacity-100 transition-opacity">
-                <BritishCouncilLogo />
-              </div>
-              <span className="text-[8.5px] font-mono text-slate-400 font-bold uppercase tracking-wider block mt-1">
-                International Exam Affiliate
-              </span>
-            </div>
-
-            {/* Partnership III: Smart-Host Security */}
-            <div 
-              onClick={() => { setActivePage('about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`p-4.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center justify-center gap-2.5 group ${
-                isDark 
-                  ? 'bg-slate-900/50 border-slate-800 hover:border-red-505' 
-                  : 'bg-white border-slate-205 shadow-sm hover:border-[#0A1128] hover:shadow-md'
-              }`}
-            >
-              <div className="opacity-95 group-hover:opacity-100 transition-opacity">
-                <SmartHostLogo />
-              </div>
-              <span className="text-[8.5px] font-mono text-slate-400 font-bold uppercase tracking-wider block mt-1">
-                Cyber Security Alliance
-              </span>
-            </div>
-
-            {/* Partnership IV: Network USA */}
-            <div 
-              onClick={() => { setActivePage('about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className={`p-4.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center justify-center gap-2.5 group ${
-                isDark 
-                  ? 'bg-slate-900/50 border-slate-800 hover:border-[#D4AF37]' 
-                  : 'bg-white border-slate-205 shadow-sm hover:border-[#0B1A30] hover:shadow-md'
-              }`}
-            >
-              <div className="opacity-95 group-hover:opacity-100 transition-opacity">
-                <NUSAEmblem />
-              </div>
-              <span className="text-[8.5px] font-mono text-slate-400 font-bold uppercase tracking-wider block mt-1">
-                Strategic Global Register
-              </span>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: THE STREAMLINED SOLUTIONS MATRIX (Aesthetic white backgrounds, Sidmach inspired) */}
-      <section 
-        id="solutions-section" 
-        className={`py-16 sm:py-24 transition-colors duration-305 ${
-          isDark ? 'bg-[#0F172A] text-white' : 'bg-white text-slate-800'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 md:px-6 space-y-16">
-          
-          {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto space-y-4">
-            <span className={`text-xs font-bold font-mono tracking-widest uppercase px-4 py-1.5 rounded-full border ${
-              isDark 
-                ? 'bg-slate-800 text-slate-300 border-slate-700' 
-                : 'bg-[#116936]/10 text-[#116936] border-[#116936]/15'
-            }`}>
-              OPERATIONAL MATRIX
-            </span>
-            <h2 className={`font-sans font-extrabold text-2xl md:text-3.5xl tracking-tight leading-tight ${
-              isDark ? 'text-white' : 'text-[#1C2E52]'
-            }`}>
-              Grouped Sectors & Deliverables
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto leading-relaxed">
-              We consolidated redundant divisions into three core fields. Discover our collaborative technological frameworks, regional education platforms, and custom capacities.
-            </p>
-          </div>
-
-          {/* Grouped Sector Cards - Three Solid Columns with Internal Subheadings */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-            
-            {/* COLUMN I: FLAGSHIP EDUCATIONAL TECHNOLOGY (Featuring Sidmach + WAEC placement) */}
-            <div className={`p-8 rounded-2xl border flex flex-col justify-between shadow-sm hover:shadow-md transition-all ${
-              isDark ? 'bg-[#1E293B] border-slate-800' : 'bg-white border-slate-205'
-            }`}>
-              <div className="space-y-6">
-                
-                {/* Sector Header */}
-                <div className="flex items-center gap-3.5 border-b border-slate-105 pb-4">
-                  <div className="w-12 h-12 bg-[#116936]/10 rounded-xl flex items-center justify-center shrink-0 border border-[#116936]/20">
-                    <BookOpen className="w-5.5 h-5.5 text-[#116936]" />
-                  </div>
-                  <div>
-                    <span className="font-mono text-[9px] text-[#116936] font-bold uppercase tracking-widest">Division I</span>
-                    <h3 className={`font-sans font-extrabold text-base sm:text-lg tracking-tight leading-tight ${
-                      isDark ? 'text-white' : 'text-[#1C2E52]'
-                    }`}>
-                      Educational Technology
-                    </h3>
-                  </div>
-                </div>
-
-                {/* Subheadings and descriptive text */}
-                <div className="space-y-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center">
-                      <WaecEStudyLogo className="h-10" />
-                    </div>
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-[#116936] uppercase mt-1">
-                      WAEC Prep E-Study Suite
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Deploying state-of-the-art diagnostic mock examinations and comprehensive syllabus guidelines to optimize learner outcomes across centers.
-                    </p>
-                  </div>
-
-                  <div className="space-y-1 pt-2">
-                    <div className="flex items-center">
-                      <WaecVerifyLogo className="h-10" />
-                    </div>
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-[#116936] uppercase mt-1">
-                      CBT Verification Hubs
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Securing secondary computerized examination setups with high-integrity candidate credential-checking networks.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Strategic Sponsor branding alignment */}
-                <div className={`p-4 rounded-xl border font-mono text-[10px] space-y-2 ${
-                  isDark ? 'bg-slate-900/50 border-slate-800' : 'bg-slate-50 border-slate-200/60'
-                }`}>
-                  <span className="text-[8.5px] text-slate-450 text-[#116936] font-bold block uppercase tracking-wider">
-                    Alliance CBT Infrastructure Engine:
-                  </span>
-                  <div className="flex items-center justify-between gap-2 bg-white p-2 rounded border border-slate-150">
-                    <SidmachLogo className="scale-85" />
-                    <span className="text-[7.5px] bg-green-100 text-green-800 px-1 rounded font-bold uppercase">Gold Authorized</span>
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Action Button */}
-              <div className="pt-6 border-t border-slate-150 mt-6">
-                <button
-                  onClick={() => { setActivePage('services'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="w-full bg-[#116936] hover:bg-[#116936]/95 text-white text-xs font-bold py-3.5 px-4 rounded-xl transition-all uppercase tracking-wider font-mono flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  View WAEC Licensing Suite <ChevronRight className="w-3.5 h-3.5 text-white" />
-                </button>
-              </div>
-            </div>
-
-            {/* COLUMN II: CORPORATE TRAINING & PUBLIC REFORMS */}
-            <div className={`p-8 rounded-2xl border flex flex-col justify-between shadow-sm hover:shadow-md transition-all ${
-              isDark ? 'bg-[#1E293B] border-slate-800' : 'bg-white border-slate-205'
-            }`}>
-              <div className="space-y-6">
-                
-                {/* Sector Header */}
-                <div className="flex items-center gap-3.5 border-b border-slate-105 pb-4">
-                  <div className="w-12 h-12 bg-[#0B2545]/10 rounded-xl flex items-center justify-center shrink-0 border border-[#0B2545]/20">
-                    <Building2 className="w-5.5 h-5.5 text-[#0B2545]" />
-                  </div>
-                  <div>
-                    <span className="font-mono text-[9px] text-[#0B2545] font-bold uppercase tracking-widest">Division II</span>
-                    <h3 className={`font-sans font-extrabold text-base sm:text-lg tracking-tight leading-tight ${
-                      isDark ? 'text-white' : 'text-[#1C2E52]'
-                    }`}>
-                      Corporate & Public Capacity
-                    </h3>
-                  </div>
-                </div>
-
-                {/* Subheadings and descriptive text */}
-                <div className="space-y-4">
-                  <div className="space-y-1">
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-[#0B2545] uppercase">
-                      • Operational Excellence Training
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Rigid training workshops on Lean workflow principles, bottleneck clearance, and capacity development for departmental heads.
-                    </p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-[#0B2545] uppercase">
-                      • TKT Prep support
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Comprehensive, structured study programs assisting regional teachers in attaining world-recognized credentials.
-                    </p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 opacity-80 mb-1">
-                      <SmartHostLogo className="scale-75" />
-                    </div>
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-[#0B2545] uppercase">
-                      • USA-Aligned Security Training
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Custom cybersecurity defensive drills protecting school databases and corporate accounts from advanced compromise vectors.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Audit confirmation note */}
-                <div className={`p-4 rounded-xl text-xs flex gap-2 ${
-                  isDark ? 'bg-slate-900/50 text-slate-350' : 'bg-blue-50/50 text-[#092B5C] border border-blue-100/50'
-                }`}>
-                  <Terminal className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-                  <span className="text-[11px] leading-relaxed">
-                    "Capacity workshops trimmed logging delays and administrative bottlenecks by 45% inside 30 days."
-                  </span>
-                </div>
-
-              </div>
-
-              {/* Action Button */}
-              <div className="pt-6 border-t border-slate-150 mt-6">
-                <button
-                  onClick={() => { setActivePage('services'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="w-full bg-[#0C2D48] hover:bg-[#143E64] text-white text-xs font-bold py-3.5 px-4 rounded-xl transition-all uppercase tracking-wider font-mono flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  Retrieve training logs <ChevronRight className="w-3.5 h-3.5 text-white" />
-                </button>
-              </div>
-            </div>
-
-            {/* COLUMN III: SOCIO-CULTURAL & YOUTH SPONSORSHIPS */}
-            <div className={`p-8 rounded-2xl border flex flex-col justify-between shadow-sm hover:shadow-md transition-all ${
-              isDark ? 'bg-[#1E293B] border-slate-800' : 'bg-white border-slate-205'
-            }`}>
-              <div className="space-y-6">
-                
-                {/* Sector Header */}
-                <div className="flex items-center gap-3.5 border-b border-slate-105 pb-4">
-                  <div className="w-12 h-12 bg-amber-500/10 rounded-xl flex items-center justify-center shrink-0 border border-amber-500/20">
-                    <Compass className="w-5.5 h-5.5 text-amber-600" />
-                  </div>
-                  <div>
-                    <span className="font-mono text-[9px] text-amber-700 font-bold uppercase tracking-widest">Division III</span>
-                    <h3 className={`font-sans font-extrabold text-base sm:text-lg tracking-tight leading-tight ${
-                      isDark ? 'text-white' : 'text-[#1C2E52]'
-                    }`}>
-                      Socio-Cultural & Youth
-                    </h3>
-                  </div>
-                </div>
-
-                {/* Subheadings and descriptive text */}
-                <div className="space-y-4">
-                  <div className="space-y-1">
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-amber-700 uppercase">
-                      • Owerri Bongo Musical Festival
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Direct regional coordination, managing secure scheduling pipelines and transparent corporate sponsor mapping lists.
-                    </p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-amber-700 uppercase">
-                      • High School Football leagues
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Sponsoring regional youth matches to promote character development, athletic discipline, and community safety.
-                    </p>
-                  </div>
-
-                  <div className="space-y-1">
-                    <h4 className="text-[11px] font-mono tracking-wider font-extrabold text-amber-700 uppercase">
-                      • Secondary STEM challenges
-                    </h4>
-                    <p className="text-xs text-slate-500 leading-relaxed">
-                      Fostering next-generation capabilities, challenging school organizations on custom software design and robotic systems.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Evidence badge */}
-                <div className="p-3.5 rounded-xl text-center text-xs font-mono border border-dashed border-amber-500/30 bg-amber-50/40">
-                  <span className="text-amber-800 font-bold text-[10.5px]">★ Media Archives Documented</span>
-                  <p className="text-[9px] text-slate-400 mt-1">
-                    Authentic visual sessions are cataloged inside the About & Resources section.
-                  </p>
-                </div>
-
-              </div>
-
-              {/* Action Button */}
-              <div className="pt-6 border-t border-slate-150 mt-6">
-                <button
-                  onClick={() => { setActivePage('about'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-3.5 px-4 rounded-xl transition-all uppercase tracking-wider font-mono flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  View Chronological Galleries <ChevronRight className="w-3.5 h-3.5 text-white" />
-                </button>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Quick Technical Callback */}
-          <div className={`p-6 rounded-2xl border max-w-2xl mx-auto flex gap-4 text-xs leading-relaxed ${
-            isDark ? 'bg-[#1E293B] border-slate-850' : 'bg-[#FAFBFD] border-slate-200 shadow-sm'
-          }`}>
-            <ShieldCheck className="w-8 h-8 text-[#116936] shrink-0 mt-0.5" />
-            <div>
-              <strong className={isDark ? 'text-white' : 'text-[#1C2E52]'}>Consolidated Contract Structuring:</strong> Regional ministries, examinations departments, or school organizations can easily integrate solutions across divisions under a single territorial Service Level Agreement (SLA). Speak with our Port Harcourt solutions desks.
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* SECTION 4: THE SPECIAL TESTIMONIAL SLIDER ("Proof Registry" - Functional Slide Layout) */}
-      <section 
-        id="proof-section" 
-        className={`py-16 sm:py-24 border-t transition-colors ${
-          isDark ? 'bg-[#1E293B] border-slate-800' : 'bg-gradient-to-b from-[#F9FAFC] to-[#FFFFFF] border-slate-200'
-        }`}
-      >
-        <div className="max-w-4xl mx-auto px-4 md:px-6 space-y-12">
-          
-          {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className={`text-xs font-bold font-mono tracking-widest uppercase px-4 py-1.5 rounded-full border ${
-              isDark 
-                ? 'bg-slate-800 text-slate-300 border-slate-700' 
-                : 'bg-[#116936]/10 text-[#116936] border-[#116936]/15'
-            }`}>
-              VERIFIED PORTFOLIO EVIDENCE
-            </span>
-            <h2 className={`font-sans font-extrabold text-2xl md:text-3.5xl tracking-tight ${
-              isDark ? 'text-white' : 'text-[#1C2E52]'
-            }`}>
-              Strategic Trust & Results
-            </h2>
-            <p className="text-[10px] sm:text-xs font-mono text-slate-400 uppercase tracking-wider">
-              Documented Client Logs and Strategic Alliance Milestones
-            </p>
-          </div>
-
-          {/* Testimonial Active Slide Container using elegant Overflow-Hidden Viewport */}
-          <div className="relative">
-            
-            {/* Viewport wrapper with relative height limits */}
-            <div id="testimonial-slider-viewport" className="overflow-hidden relative w-full min-h-[360px] sm:min-h-[280px] md:min-h-[230px] lg:min-h-[200px] px-1 py-2">
-              <AnimatePresence initial={false} custom={direction} mode="popLayout">
-                <motion.div
-                  key={slide}
-                  custom={direction}
-                  variants={slideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{
-                    x: { type: "spring", stiffness: 220, damping: 25 },
-                    opacity: { duration: 0.25 }
+          <div className="lg:col-span-6">
+            <figure className="space-y-3">
+              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#EFE9DD] aspect-[4/3]">
+                <img
+                  src={EDITORIAL_MEDIA.heroEnterprise}
+                  alt="Clear Impact Services leadership and advisory team collaborating in Port Harcourt"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
                   }}
-                  className={`w-full p-6 sm:p-8 md:p-12 rounded-2xl border relative flex flex-col justify-between ${
-                    isDark 
-                      ? 'bg-slate-900 border-slate-800 text-white shadow-2xl' 
-                      : 'bg-white border-slate-200/80 shadow-lg shadow-slate-100 text-slate-800'
+                />
+              </div>
+              <figcaption className="flex items-center justify-between text-xs text-[#4A5A70] px-1">
+                <span>Advisory, systems deployment & institutional capability</span>
+                <span className="font-mono">Port Harcourt · Nigeria</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          2. CUSTOMER-FOCUSED PRACTICES
+         ===================================================================== */}
+      <section id="home-business-modules" className="bg-white py-20 lg:py-24 border-b border-[#E4DDD1]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 text-left">
+          <div className="max-w-3xl space-y-3">
+            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+              What We Do
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B2545] tracking-tight">
+              Customer-focused practices built around real operational needs.
+            </h2>
+            <p className="text-base text-[#4A5A70] leading-relaxed">
+              Whether equipping a school for digital testing, building organizational capacity, mentoring young innovators, or modernizing a hotel property, each practice pairs technical implementation with people development.
+            </p>
+          </div>
+
+          {/* 1st — Education & Assessment Solutions */}
+          <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
+            <div className="lg:col-span-5">
+              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#FAF8F4] aspect-[4/3]">
+                <img
+                  src={EDITORIAL_MEDIA.educationCbt}
+                  alt="Nigerian secondary school students learning inside a digital CBT workstation room"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-5">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                Education &amp; Assessment Solutions
+              </h3>
+
+              <p className="text-base text-[#334660] leading-relaxed max-w-2xl">
+                Supporting schools, educators, and candidates with computerized testing labs, WAEC E-Study and verification platforms delivered alongside Sidmach Technologies, Secondary STEM Enterprise Challenges, IELTS preparation, and Cambridge TKT support.
+              </p>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-[#334660]">
+                {[
+                  'WAEC E-Study & verification integration',
+                  'Computer-based test (CBT) centre setup',
+                  'Secondary STEM Enterprise Challenge',
+                  'IELTS & Cambridge TKT educator support'
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#087A55] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('education')}
+                  className="bg-[#0B2545] hover:bg-[#07111F] text-white text-sm font-semibold px-5 py-2.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                >
+                  <span>Explore Education &amp; Assessment</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry('Education & Assessment Solutions')}
+                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                >
+                  Enquire on education →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          {/* 2nd — Corporate Advisory & Public Sector */}
+          <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
+            <div className="lg:col-span-7 order-2 lg:order-1 space-y-5">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                Corporate &amp; Public Sector Advisory
+              </h3>
+
+              <p className="text-base text-[#334660] leading-relaxed max-w-2xl">
+                Advisory and workforce development for businesses and public-sector institutions—spanning operational excellence, executive leadership cohorts, IT security and cybersecurity awareness with Smart-Host USA, and brand communications.
+              </p>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-[#334660]">
+                {[
+                  'Operational excellence & lean workflows',
+                  'Executive leadership & public sector reform',
+                  'Cybersecurity awareness & IT consulting',
+                  'Web platforms, branding & communications'
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#087A55] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('advisory')}
+                  className="bg-[#0B2545] hover:bg-[#07111F] text-white text-sm font-semibold px-5 py-2.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                >
+                  <span>Explore Corporate Advisory</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry('Corporate Advisory')}
+                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                >
+                  Enquire on advisory →
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 order-1 lg:order-2">
+              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#FAF8F4] aspect-[4/3]">
+                <img
+                  src={EDITORIAL_MEDIA.corporateAdvisory}
+                  alt="Senior professionals participating in an executive strategy and training session"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              </div>
+            </div>
+          </article>
+
+          {/* 3rd — Youth Development & Initiatives */}
+          <article className="bg-[#FAF8F4] border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-5">
+              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-white aspect-[4/3]">
+                <img
+                  src={EDITORIAL_MEDIA.teenTalent}
+                  alt="Secondary school students presenting applied innovation concepts at Teen Talent Arena"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-5">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                Youth Development &amp; Initiatives
+              </h3>
+
+              <p className="text-base text-[#334660] leading-relaxed max-w-2xl">
+                Structured youth innovation and talent discovery programmes—including Teen Talent Arena and student enterprise showcases—focused on creative problem-solving, software logic, debate, mentorship, and practical communication skills.
+              </p>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-[#334660]">
+                {[
+                  'Teen Talent Arena youth platform',
+                  'Applied STEM & student enterprise showcases',
+                  'Creative problem-solving & software logic',
+                  'Debate, mentorship & leadership readiness'
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#087A55] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('projects')}
+                  className="bg-[#0B2545] hover:bg-[#07111F] text-white text-sm font-semibold px-5 py-2.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                >
+                  <span>Explore Youth Initiatives</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry('Youth Development & Initiatives')}
+                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                >
+                  Enquire on youth programmes →
+                </button>
+              </div>
+            </div>
+          </article>
+
+          {/* 4th — Hospitality Solutions */}
+          <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
+            <div className="lg:col-span-7 order-2 lg:order-1 space-y-5">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                Hospitality Solutions
+              </h3>
+
+              <p className="text-base text-[#334660] leading-relaxed max-w-2xl">
+                End-to-end systems and operational standards for new and existing hotels—covering keyless RFID and mobile smart door locks, Property Management Software (PMS), zoned access control, equipment procurement, and front-desk staff training.
+              </p>
+
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-[#334660]">
+                {[
+                  'Smart locks & keyless room access',
+                  'Cloud hotel management software (PMS)',
+                  'Retrofit upgrades & new hotel commissioning',
+                  'Front-desk service & systems training'
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#087A55] shrink-0 mt-0.5" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('hospitality')}
+                  className="bg-[#0B2545] hover:bg-[#07111F] text-white text-sm font-semibold px-5 py-2.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                >
+                  <span>Explore Hospitality Solutions</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry('Hospitality Solutions')}
+                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                >
+                  Enquire on hospitality →
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 order-1 lg:order-2">
+              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#FAF8F4] aspect-[4/3]">
+                <img
+                  src={EDITORIAL_MEDIA.hospitalityLock}
+                  alt="Commercial smart RFID hotel door lock installed on a timber guest suite door"
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          3. SELECTED PROJECTS (WITH WORKING CATEGORY FILTER)
+         ===================================================================== */}
+      <section className="bg-[#FAF8F4] py-20 lg:py-24 border-b border-[#E4DDD1]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+                Selected Work &amp; Programmes
+              </span>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B2545] tracking-tight">
+                Projects and initiatives across our core sectors.
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigate('projects')}
+              className="self-start lg:self-auto text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>View all projects</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Working Category Filter */}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by sector">
+            {projectCategoryLabels.map((cat) => {
+              const active = projectFilter === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setProjectFilter(cat.id)}
+                  className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer border ${
+                    active
+                      ? 'bg-[#0B2545] text-white border-[#0B2545]'
+                      : 'bg-white text-[#334660] border-[#D7CFC2] hover:border-[#0B2545] hover:text-[#0B2545]'
                   }`}
                 >
-                  <Quote className="absolute top-6 left-6 w-12 h-12 text-[#116936]/10 transform -rotate-12 pointer-events-none" />
-                  
-                  <div className="space-y-6 relative z-10">
-                    <p className={`text-sm sm:text-base italic font-sans font-medium leading-relaxed ${
-                      isDark ? 'text-slate-200' : 'text-slate-650'
-                    }`}>
-                      "{testimonials[slide].quote}"
-                    </p>
-                    
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-6 border-t border-dashed border-slate-150 gap-4">
-                      <div>
-                        <h4 className="font-sans font-bold text-base text-[#116936]">
-                          {testimonials[slide].author}
-                        </h4>
-                        <p className={`text-xs font-semibold ${
-                          isDark ? 'text-slate-400' : 'text-[#1C2E52]'
-                        }`}>
-                          {testimonials[slide].role}, <span className="text-slate-400 font-mono text-[10px]">{testimonials[slide].org}</span>
-                        </p>
-                      </div>
-                      
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-500/10 border border-green-550/30 rounded-lg text-[9.5px] font-mono font-bold text-green-600 uppercase shrink-0">
-                        <span className="w-1.5 h-1.5 rounded-full bg-green-550 block animate-pulse bg-green-600"></span>
-                        {testimonials[slide].verify}
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Manual Slide Navigation Controls */}
-            <div className="absolute top-1/2 -translate-y-1/2 -left-3 sm:-left-6 md:-left-12 z-20">
-              <button
-                onClick={handlePrevSlide}
-                className="p-2 sm:p-3 rounded-full bg-[#1C2E52] hover:bg-[#116936] text-white transition-all cursor-pointer shadow-md border border-slate-700/30"
-                aria-label="Previous Testimonial"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="absolute top-1/2 -translate-y-1/2 -right-3 sm:-right-6 md:-right-12 z-20">
-              <button
-                onClick={handleNextSlide}
-                className="p-2 sm:p-3 rounded-full bg-[#1C2E52] hover:bg-[#116936] text-white transition-all cursor-pointer shadow-md border border-slate-700/30"
-                aria-label="Next Testimonial"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+                  {cat.label}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Testimonial Dot Indicators */}
-          <div className="flex items-center justify-center gap-2 mt-4">
-            {testimonials.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setSlide([idx, idx > slide ? 1 : -1])}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  idx === slide 
-                    ? 'w-7 bg-[#116936]' 
-                    : 'w-2 bg-slate-205 hover:bg-slate-300'
-                }`}
-                aria-label={`Jump to slide ${idx + 1}`}
-              />
+          {/* Projects Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {filteredProjects.map((project) => (
+              <article
+                key={project.id}
+                className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between transition-colors hover:border-[#0B2545]"
+              >
+                <div>
+                  <div className="aspect-[16/10] bg-[#EFE9DD] overflow-hidden border-b border-[#E4DDD1]">
+                    <img
+                      src={project.imageUrl}
+                      alt={project.title}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  </div>
+                  <div className="p-6 sm:p-7 space-y-3">
+                    <div className="flex items-center justify-between text-xs font-mono text-[#4A5A70]">
+                      <span className="text-[#EF5A3F] font-semibold uppercase">
+                        {getCategoryName(project.category)}
+                      </span>
+                      <span>{project.location}</span>
+                    </div>
+                    <h3 className="font-display text-xl font-bold text-[#0B2545] leading-snug">
+                      {project.title}
+                    </h3>
+                    <p className="text-sm text-[#4A5A70] leading-relaxed">
+                      {project.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="px-6 sm:px-7 py-4 border-t border-[#EEE8DE] flex items-center justify-between text-xs">
+                  <span className="font-mono text-[#4A5A70]">{project.year}</span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenInquiry(`Project Enquiry: ${project.title}`)}
+                    className="font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>Discuss similar project</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 5: CALL TO ACTION (Blended to white flow layout with subtle green accents) */}
-      <section 
-        id="cta-section" 
-        className={`py-16 sm:py-20 border-t ${
-          isDark ? 'bg-slate-900 border-slate-800' : 'bg-gradient-to-b from-white to-[#F2F8F4] border-slate-205'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 md:px-6 text-center space-y-6">
-          <h2 className={`font-sans font-extrabold text-2xl md:text-3.5xl tracking-tight leading-tight ${
-            isDark ? 'text-white' : 'text-[#1C2E52]'
-          }`}>
-            Ready to Drive Real Impact in Your Organization?
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xl mx-auto font-medium">
-            Contact our Port Harcourt headquarters to schedule custom CBT software demo keys, Operational Excellence trainings, civil service workshops, or youth sponsorships alignment.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4 pt-4">
-            <button
-              onClick={() => onOpenInquiry()}
-              className="bg-[#116936] hover:bg-[#116936]/90 text-white font-bold text-xs uppercase tracking-wider py-4 px-8 rounded-xl shadow-lg hover:scale-[1.01] transition-all cursor-pointer"
-            >
-              Send Secure Inquiry Now
-            </button>
-            <a
-              href={CONTACT_INFO.socials.whatsapp}
-              target="_blank"
-              referrerPolicy="no-referrer"
-              className="bg-[#25D366] hover:bg-[#25D366]/90 text-white font-bold text-xs uppercase tracking-wider py-4 px-8 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:scale-[1.01] transition-all text-center"
-            >
-              <MessageSquare className="w-4.5 h-4.5 shrink-0" /> Chat via WhatsApp
-            </a>
+      {/* =====================================================================
+          4. PURPOSEFUL NAVY SECTION: COMPANY & APPROACH
+         ===================================================================== */}
+      <section className="bg-[#0B2545] text-white py-20 lg:py-24">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left">
+          <div className="lg:col-span-6 space-y-5">
+            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+              Company &amp; Approach
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
+              Built on professionalism, disciplined delivery, and strategic global alliances.
+            </h2>
+            <p className="text-base text-slate-300 leading-relaxed">
+              Headquartered in Port Harcourt, Rivers State, Clear Impact Services Limited brings together technology implementation, institutional consulting, and practical workforce training so systems keep working long after handover.
+            </p>
+            <div className="pt-2 flex flex-wrap gap-4">
+              <button
+                type="button"
+                onClick={() => navigate('about')}
+                className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+              >
+                <span>About CISL &amp; Team Directory</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('partners')}
+                className="border border-slate-400/50 hover:border-white text-white text-sm font-medium px-5 py-3 rounded-md transition-colors cursor-pointer"
+              >
+                View Strategic Alliances
+              </button>
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="border-t border-[#EF5A3F] pt-5 space-y-2">
+              <span className="font-mono text-xs text-slate-400 uppercase tracking-wider">Our Vision</span>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                To become Africa&apos;s leading impact-driven corporate, educational, and technology solutions provider, renowned for driving structural transformations across sectors.
+              </p>
+            </div>
+
+            <div className="border-t border-slate-600 pt-5 space-y-2">
+              <span className="font-mono text-xs text-slate-400 uppercase tracking-wider">Our Mission</span>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                To deliver innovative, sustainable, and result-oriented solutions that transform organizations, schools, businesses, and communities through professionalism and state-of-the-art technology.
+              </p>
+            </div>
+
+            <div className="sm:col-span-2 border-t border-slate-700 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
+              <div>
+                <span className="font-display font-bold text-white block mb-1">01. Practical Scoping</span>
+                Clear assessment of existing workflows, infrastructure, and institutional goals before deployment.
+              </div>
+              <div>
+                <span className="font-display font-bold text-white block mb-1">02. Systems &amp; Training</span>
+                Pairing software and hardware commissioning with structured staff capability building.
+              </div>
+              <div>
+                <span className="font-display font-bold text-white block mb-1">03. Ongoing Support</span>
+                Direct local follow-through from our Port Harcourt operations team.
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
+      {/* =====================================================================
+          5. VERIFIED STRATEGIC ALLIANCES
+         ===================================================================== */}
+      <section className="bg-white py-16 lg:py-20 border-b border-[#E4DDD1]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-2 max-w-2xl">
+              <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+                Strategic Alliances
+              </span>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                Verified institutional and technology relationships.
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('partners')}
+              className="text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+            >
+              <span>Inspect alliance scopes</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
+              <SidmachLogo className="h-6" />
+            </div>
+            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
+              <BritishCouncilLogo className="h-7" />
+            </div>
+            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
+              <div className="flex items-center gap-2">
+                <WaecEStudyLogo className="h-7" />
+                <WaecVerifyLogo className="h-7" />
+              </div>
+            </div>
+            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
+              <SmartHostLogo className="h-7" />
+            </div>
+            <div className="col-span-2 sm:col-span-1 border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
+              <NUSAEmblem className="h-7" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          6. LIVE GALLERY & INSIGHTS PREVIEW
+         ===================================================================== */}
+      <section className="bg-[#FAF8F4] py-20 lg:py-24 border-b border-[#E4DDD1]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 text-left">
+          {/* Gallery Preview */}
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold flex items-center gap-1.5">
+                  <Images className="w-3.5 h-3.5" />
+                  Project Gallery
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                  Highlights across education, training, youth &amp; hospitality
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('gallery')}
+                className="text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+              >
+                <span>Open full gallery</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {previewGallery.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigate('gallery')}
+                  className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden text-left group hover:border-[#0B2545] transition-colors cursor-pointer flex flex-col"
+                >
+                  <div className="aspect-[16/10] w-full bg-[#EFE9DD] overflow-hidden border-b border-[#E4DDD1]">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[#4A5A70]">
+                        <Images className="w-6 h-6" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5 space-y-1.5">
+                    <div className="flex items-center justify-between text-xs text-[#4A5A70]">
+                      <span className="flex items-center gap-1 truncate">
+                        <MapPin className="w-3 h-3 text-[#EF5A3F] shrink-0" />
+                        {item.location}
+                      </span>
+                      <span className="font-mono uppercase text-[10px] text-[#0B2545] font-semibold">
+                        {item.category}
+                      </span>
+                    </div>
+                    <h3 className="font-display font-bold text-base text-[#0B2545] group-hover:text-[#EF5A3F] transition-colors line-clamp-1">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-[#4A5A70] line-clamp-2 leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Insights / Articles Preview */}
+          <div className="space-y-8 pt-10 border-t border-[#E4DDD1]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold flex items-center gap-1.5">
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Insights &amp; Briefings
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                  Practical perspectives from our consulting &amp; technology desks
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('blog')}
+                className="text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+              >
+                <span>Read all insights</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {previewArticles.map((article) => (
+                <button
+                  key={article.id}
+                  type="button"
+                  onClick={() => navigate('blog')}
+                  className="bg-white border border-[#E4DDD1] rounded-lg p-6 text-left group hover:border-[#0B2545] transition-colors cursor-pointer flex flex-col justify-between space-y-4"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs text-[#4A5A70]">
+                      <span className="font-mono uppercase text-[#EF5A3F] font-semibold">
+                        {article.category}
+                      </span>
+                      <span>·</span>
+                      <span>{article.date}</span>
+                    </div>
+                    <h3 className="font-display font-bold text-lg text-[#0B2545] group-hover:text-[#EF5A3F] transition-colors leading-snug line-clamp-2">
+                      {article.title}
+                    </h3>
+                    <p className="text-sm text-[#4A5A70] leading-relaxed line-clamp-3">
+                      {article.summary}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-[#EEE8DE] flex items-center justify-between text-xs font-semibold text-[#0B2545]">
+                    <span className="text-[#4A5A70] font-normal">{article.author}</span>
+                    <span className="group-hover:text-[#EF5A3F] inline-flex items-center gap-1">
+                      Read briefing <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          7. CLOSING CONTACT BAND
+         ===================================================================== */}
+      <section className="bg-[#F2EDE4] py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-left">
+          <div className="space-y-2 max-w-2xl">
+            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+              Direct Engagement
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+              Tell us which part of your organization you want to strengthen.
+            </h2>
+            <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
+              Reach our Port Harcourt team on {CONTACT_INFO.phones[0]} or submit an enquiry specifying Education &amp; Assessment, Corporate Advisory, Youth Development, or Hospitality Solutions.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenInquiry('')}
+              className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+            >
+              <span>Make an enquiry</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('contact')}
+              className="bg-white border border-[#0B2545] text-[#0B2545] hover:bg-[#0B2545] hover:text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer"
+            >
+              Visit Contact Page
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

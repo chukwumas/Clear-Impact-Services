@@ -3,362 +3,420 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { 
-  Target, 
-  Flag, 
-  ShieldAlert, 
-  Award, 
-  Image, 
-  MapPin, 
-  Eye, 
-  HelpCircle, 
-  Download, 
-  Lock, 
-  CheckCircle2, 
-  CheckCircle, 
-  ArrowRight,
-  ShieldCheck,
+import React, { useState, useEffect } from 'react';
+import {
+  Target,
+  Eye,
+  Download,
   Building2,
-  LockKeyhole
+  LockKeyhole,
+  X,
+  Flag,
+  Users,
+  Images,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
-import { CONTACT_INFO, PARTNERSHIPS, GALLERY_ITEMS, DOWNLOADS_CATALOG } from '../data';
-import { DownloadItem } from '../types';
+import { CONTACT_INFO, DOWNLOADS_CATALOG, EDITORIAL_MEDIA } from '../data';
+import { DownloadItem, GalleryItem, TeamMember } from '../types';
+import { getStoredPortfolio, getStoredTeamMembers } from '../utils/contentStore';
+import { InteractivePartnerGrid } from '../components/PartnerLogos';
 
-type AboutTab = 'profile' | 'partners' | 'gallery' | 'downloads';
-type GalleryFilter = 'all' | 'training' | 'festivals' | 'youth' | 'school';
+export type AboutTab = 'profile' | 'team' | 'partners' | 'gallery' | 'downloads';
+type GalleryFilter = 'all' | 'hospitality' | 'training' | 'youth' | 'school';
 
 interface AboutViewProps {
-  theme?: 'light' | 'dark';
+  initialTab?: AboutTab;
+  galleryItems?: GalleryItem[];
+  teamMembers?: TeamMember[];
 }
 
-export default function AboutView({ theme = 'light' }: AboutViewProps) {
-  const [activeTab, setActiveTab] = useState<AboutTab>('profile');
-  
-  // Gallery states
-  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all');
-  const [activePhoto, setActivePhoto] = useState<string | null>(null);
+export default function AboutView({
+  initialTab = 'profile',
+  galleryItems: propGalleryItems,
+  teamMembers: propTeamMembers
+}: AboutViewProps) {
+  const [activeTab, setActiveTab] = useState<AboutTab>(initialTab);
 
-  // Downloads states
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all');
+  const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
+  const [activeAlbumIndex, setActiveAlbumIndex] = useState(0);
+  const [localGalleryItems, setLocalGalleryItems] = useState<GalleryItem[]>(() => getStoredPortfolio());
+  const [localTeamMembers, setLocalTeamMembers] = useState<TeamMember[]>(() => getStoredTeamMembers());
+
+  useEffect(() => {
+    const sync = () => {
+      setLocalGalleryItems(getStoredPortfolio());
+      setLocalTeamMembers(getStoredTeamMembers());
+    };
+    window.addEventListener('cisl-content-updated', sync);
+    return () => window.removeEventListener('cisl-content-updated', sync);
+  }, []);
+
+  const galleryItems = propGalleryItems && propGalleryItems.length > 0 ? propGalleryItems : localGalleryItems;
+  const teamMembers = propTeamMembers && propTeamMembers.length > 0 ? propTeamMembers : localTeamMembers;
+
+  const directorate = teamMembers.filter((m) => m.tier === 'directorate');
+  const staffMembers = teamMembers.filter((m) => m.tier === 'team');
+
   const [gateEmail, setGateEmail] = useState('');
   const [gateName, setGateName] = useState('');
   const [isGated, setIsGated] = useState(true);
-  const [activeDownload, setActiveDownload] = useState<string | null>(null);
   const [downloadsError, setDownloadsError] = useState('');
+  const [downloadNotice, setDownloadNotice] = useState('');
 
   const coreValues = [
-    { name: "Excellence", desc: "Setting high-quality standards in capacity building and technological setup." },
-    { name: "Integrity", desc: "Maintaining transparent and compliant corporate partnerships with national and international bodies." },
-    { name: "Innovation", desc: "Developing state-of-the-art answers like CBT tools and modern digital study platforms." },
-    { name: "Professionalism", desc: "Employing expert methodologies to handle critical consulting tasks." },
-    { name: "Accountability", desc: "Ensuring verifiable results and strict metrics reporting in public sector projects." },
-    { name: "Impact", desc: "Generating tangible growth, educational improvements, and youth empowerment." },
-    { name: "Collaboration", desc: "Working in robust cohesion with global allies like the British Council and Sidmach." }
+    { name: 'Excellence', desc: 'Setting high-quality standards in capacity building and technological setup.' },
+    { name: 'Integrity', desc: 'Maintaining transparent and compliant corporate partnerships with national and international bodies.' },
+    { name: 'Innovation', desc: 'Developing state-of-the-art answers like CBT tools and modern digital study platforms.' },
+    { name: 'Professionalism', desc: 'Employing expert methodologies to handle critical consulting tasks.' },
+    { name: 'Accountability', desc: 'Ensuring verifiable results and strict metrics reporting in public sector projects.' },
+    { name: 'Impact', desc: 'Generating tangible growth, educational improvements, and youth empowerment.' },
+    { name: 'Collaboration', desc: 'Working in robust cohesion with global allies like the British Council and Sidmach.' }
   ];
 
-  // Gallery calculations
-  const filteredGallery = galleryFilter === 'all' 
-    ? GALLERY_ITEMS 
-    : GALLERY_ITEMS.filter(item => item.category === galleryFilter);
+  const filteredGallery =
+    galleryFilter === 'all' ? galleryItems : galleryItems.filter((item) => item.category === galleryFilter);
 
   const galleryTabs: { id: GalleryFilter; label: string }[] = [
-    { id: 'all', label: 'All Photos' },
-    { id: 'training', label: 'Corporate Cohorts' },
-    { id: 'festivals', label: 'Cultural Festivals' },
-    { id: 'youth', label: 'Youth Programs' },
-    { id: 'school', label: 'School Deployments' }
+    { id: 'all', label: 'All Engagements' },
+    { id: 'school', label: 'EdTech & STEM' },
+    { id: 'training', label: 'Executive Cohorts' },
+    { id: 'youth', label: 'Youth & Innovation' },
+    { id: 'hospitality', label: 'Hospitality & Smart Locks' }
   ];
 
-  const getCategoryImage = (category: string) => {
-    switch (category) {
-      case 'training':
-        return 'bg-gradient-to-br from-[#0B2545] via-[#134074] to-[#1D242E]';
-      case 'festivals':
-        return 'bg-gradient-to-br from-[#8B0000] via-[#D4AF37] to-[#0B2545]';
-      case 'youth':
-        return 'bg-gradient-to-br from-[#134074] via-[#0B2545] to-[#25D366]';
-      case 'school':
-        return 'bg-gradient-to-br from-[#0B2545] via-[#D4AF37] to-[#F4F6F9]';
-      default:
-        return 'bg-gray-800';
-    }
-  };
-
-  // Downloads submit handler
   const handleUnlockDownloads = (e: React.FormEvent) => {
     e.preventDefault();
     if (!gateName.trim() || !gateEmail.trim() || !/\S+@\S+\.\S+/.test(gateEmail)) {
-      setDownloadsError('Please provide a valid name and active corporate email address');
+      setDownloadsError('Please provide your name and a valid email address.');
       return;
     }
-    
-    // Track interest in local ledger
-    const submission = {
-      id: 'dwn_' + Math.random().toString(36).substr(2, 9),
-      timestamp: new Date().toLocaleString(),
-      fullName: gateName,
-      organization: '[Resource Download Lead]',
-      email: gateEmail,
-      phone: '[Not Provided]',
-      serviceCategory: 'Resource Downloads',
-      message: `Requested corporate materials downloaded: ${activeDownload || 'Corporate Profile'}`,
-      status: 'New' as const
-    };
 
-    const existingStr = localStorage.getItem('clear_impact_inquiries');
-    const existing = existingStr ? JSON.parse(existingStr) : [];
-    existing.unshift(submission);
-    localStorage.setItem('clear_impact_inquiries', JSON.stringify(existing));
+    const submission = {
+      id: 'dwn_' + Math.random().toString(36).slice(2, 11),
+      name: gateName,
+      email: gateEmail,
+      date: new Date().toLocaleDateString(),
+      unlockedAt: new Date().toISOString()
+    };
+    try {
+      const existing = JSON.parse(localStorage.getItem('clear_impact_downloads') || '[]');
+      existing.push(submission);
+      localStorage.setItem('clear_impact_downloads', JSON.stringify(existing));
+    } catch {
+      // Storage fallback
+    }
 
     setIsGated(false);
     setDownloadsError('');
+    setDownloadNotice('Access unlocked. You can now review and download the listed briefs.');
   };
 
-  const triggerDownloadFile = (item: DownloadItem) => {
-    setActiveDownload(item.title);
-    if (!isGated) {
-      alert(`Download complete: Initiating saved stream for "${item.title}" successfully.`);
-    }
+  const handleDirectDownload = (doc: DownloadItem) => {
+    setDownloadNotice(`Preparing ${doc.title}...`);
+    setTimeout(() => {
+      setDownloadNotice(`Notice: Contact our office on ${CONTACT_INFO.email} for the latest formal copy of "${doc.title}".`);
+    }, 600);
   };
 
-  // Tab config
-  const tabsConfig: { id: AboutTab; label: string }[] = [
-    { id: 'profile', label: 'Corporate Profile' },
-    { id: 'partners', label: 'Strategic Alliances' },
-    { id: 'gallery', label: 'Media Portfolio' },
-    { id: 'downloads', label: 'Gated Resources' }
-  ];
+  const renderMemberCard = (member: TeamMember, compact = false) => {
+    const initials = member.name
+      .split(' ')
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
 
-  const mainBgClass = theme === 'dark' ? 'bg-[#11151F] text-[#E2E8F0]' : 'bg-[#FAF8F5] text-[#1D242E]';
-  const cardBgClass = theme === 'dark' ? 'bg-[#191F2D] border-white/5' : 'bg-white border-[#E2E8F0]';
-  const subBgClass = theme === 'dark' ? 'bg-[#21293B]' : 'bg-[#F4F6F9]';
+    return (
+      <article
+        key={member.id}
+        className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col"
+      >
+        <div
+          className={`${
+            compact ? 'aspect-square' : 'aspect-[4/3]'
+          } bg-[#EFE9DD] relative overflow-hidden border-b border-[#E4DDD1] flex items-center justify-center`}
+        >
+          {member.imageUrl ? (
+            <img
+              src={member.imageUrl}
+              alt={member.name}
+              className="w-full h-full object-cover object-top"
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center gap-2 p-6 text-center">
+              <div className="w-16 h-16 rounded-full bg-[#0B2545] text-white flex items-center justify-center font-display font-bold text-xl">
+                {initials}
+              </div>
+              <span className="font-mono text-[11px] text-[#4A5A70]">Portrait via Admin Portal</span>
+            </div>
+          )}
+        </div>
+
+        <div className={`${compact ? 'p-5' : 'p-6'} space-y-1.5 flex-grow text-left`}>
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EF5A3F] block">
+            {member.department}
+          </span>
+          <h4 className={`font-display ${compact ? 'text-base' : 'text-lg'} font-bold text-[#0B2545]`}>
+            {member.name}
+          </h4>
+          <p className="text-xs font-semibold text-[#087A55]">{member.role}</p>
+          <p className="text-xs sm:text-sm text-[#4A5A70] leading-relaxed pt-1">{member.bio}</p>
+        </div>
+      </article>
+    );
+  };
 
   return (
-    <div className={`animate-fade-in py-10 transition-colors duration-300 min-h-screen ${mainBgClass}`}>
-      <div className="max-w-7xl mx-auto px-4 md:px-6 space-y-12">
-        
-        {/* Page title header */}
-        <div className={`border-b border-gray-300/20 pb-6 text-center md:text-left`}>
-          <span className="font-mono text-xs text-[#D4AF37] font-bold uppercase tracking-widest block mb-1">
-            Impact & Transparency
+    <div className="animate-fade-in font-sans text-[#0B2545]">
+      {/* Purposeful Navy Banner */}
+      <section className="bg-[#0B2545] text-white py-16 sm:py-20 border-b border-[#183862]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-5">
+          <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+            About Clear Impact Services Limited
           </span>
-          <h1 className={`font-sans font-extrabold text-3xl md:text-5xl tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-            About Clear Impact Services
+          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+            About &amp; Alliances
           </h1>
-          <p className="text-xs text-gray-400 mt-2 max-w-2xl font-mono uppercase tracking-wider">
-            RC registered provider delivering capacity, education software & technology setups across Nigeria.
+          <p className="text-base text-slate-300 max-w-2xl leading-relaxed">
+            Headquartered in Port Harcourt, Rivers State, Clear Impact Services Limited delivers educational assessment solutions, corporate advisory, youth development initiatives, and hospitality technology across Nigeria.
           </p>
-        </div>
 
-        {/* Sub page Tab Selector bar */}
-        <div className={`flex flex-wrap p-1.5 rounded-xl border max-w-3xl mx-auto ${
-          theme === 'dark' ? 'bg-[#191F2D] border-white/10' : 'bg-white border-gray-300/50 shadow-sm'
-        }`}>
-          {tabsConfig.map((tb) => (
-            <button
-              key={tb.id}
-              onClick={() => setActiveTab(tb.id)}
-              className={`flex-1 text-center py-3 px-4 rounded-lg text-xs font-semibold tracking-wide uppercase transition-all cursor-pointer ${
-                activeTab === tb.id
-                  ? 'bg-[#0B2545] text-white shadow'
-                  : theme === 'dark' 
-                    ? 'text-gray-400 hover:text-[#D4AF37]' 
-                    : 'text-gray-500 hover:text-[#0B2545]'
-              }`}
-            >
-              {tb.label}
-            </button>
-          ))}
+          <div className="flex flex-wrap gap-2 pt-2">
+            {[
+              { id: 'profile', label: 'Company Profile & Values' },
+              { id: 'team', label: 'Team Directory' },
+              { id: 'partners', label: 'Strategic Alliances' },
+              { id: 'gallery', label: 'Project Gallery' },
+              { id: 'downloads', label: 'Resource Library' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id as AboutTab)}
+                className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === tab.id
+                    ? 'bg-[#EF5A3F] text-white'
+                    : 'bg-[#13335C] text-slate-200 hover:bg-[#1A4275]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
+      </section>
 
-        {/* Dynamic sub tab rendering */}
-        <div className="mt-8">
-          
-          {/* TAB 1: PROFILE */}
+      <div className="bg-[#FAF8F4] py-16 sm:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
+          {/* TAB 1: PROFILE, VISION, MISSION, CORE VALUES & DIRECTORATE */}
           {activeTab === 'profile' && (
             <div className="space-y-16 animate-fade-in">
-              {/* Vision & Mission Split */}
-              <div className="grid md:grid-cols-2 gap-8">
-                <div className={`${cardBgClass} border p-8 rounded-xl flex gap-5 shadow-sm`}>
-                  <Target className="w-12 h-12 text-[#D4AF37] shrink-0" />
-                  <div>
-                    <h3 className={`font-sans font-bold text-xl tracking-tight mb-2 ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Our Vision</h3>
-                    <p className="text-sm text-gray-500 leading-relaxed">
-                      To become Africa's leading impact-driven corporate, educational, and technology solutions provider, renowned for driving structural transformations across sectors.
-                    </p>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div className="lg:col-span-7 space-y-5">
+                  <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#087A55] uppercase tracking-wider">
+                    <Building2 className="w-4 h-4" />
+                    <span>Company Overview</span>
+                  </div>
+                  <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#0B2545] tracking-tight">
+                    Transforming organizations through training, technology, and innovation.
+                  </h2>
+                  <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
+                    Clear Impact Services Limited was built around a practical principle: sustainable organizational improvement requires pairing reliable technology with structured human capability development.
+                  </p>
+                  <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
+                    Across school WAEC E-Study and CBT systems alongside Sidmach Technologies, international examination preparation with the British Council affiliate channel, executive training cohorts, youth talent programmes, and hospitality smart-lock and PMS deployments, we stay accountable from initial scoping through staff handover.
+                  </p>
+
+                  <div className="p-5 rounded-md bg-white border border-[#E4DDD1] space-y-1">
+                    <span className="font-mono text-[11px] font-semibold text-[#EF5A3F] uppercase tracking-wider block">
+                      Registered Headquarters
+                    </span>
+                    <span className="text-sm text-[#0B2545] font-medium block">
+                      {CONTACT_INFO.address}
+                    </span>
                   </div>
                 </div>
 
-                <div className={`${cardBgClass} border p-8 rounded-xl flex gap-5 shadow-sm`}>
-                  <Flag className="w-12 h-12 text-[#D4AF37] shrink-0" />
-                  <div>
-                    <h3 className={`font-sans font-bold text-xl tracking-tight mb-2 ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>Our Mission</h3>
-                    <p className="text-sm text-gray-500 leading-relaxed">
-                      To deliver innovative, sustainable, and result-oriented solutions that transform organizations, schools, businesses, and communities through professionalism, state-of-the-art tech, and strategic global alliances.
-                    </p>
+                <div className="lg:col-span-5">
+                  <div className="rounded-lg overflow-hidden aspect-[4/3] bg-[#EFE9DD] border border-[#E4DDD1]">
+                    <img
+                      src={EDITORIAL_MEDIA.heroEnterprise}
+                      alt="Clear Impact Services advisory session"
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                 </div>
               </div>
 
-              {/* Core Values Attribute Grid */}
-              <div className="space-y-6">
-                <div className="border-l-4 border-[#D4AF37] pl-4">
-                  <h2 className={`font-sans font-extrabold text-2xl tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                    Core Attributes & Values
-                  </h2>
-                  <p className="text-xs text-gray-400 font-mono tracking-wider uppercase mt-1">
-                    Guiding how we design systems and deliver programs.
+              {/* Vision & Mission */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="p-8 rounded-lg border border-[#E4DDD1] bg-white space-y-3">
+                  <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#EF5A3F]">
+                    <Target className="w-4 h-4" />
+                    <span>Our Vision</span>
+                  </div>
+                  <p className="text-base text-[#0B2545] leading-relaxed font-medium">
+                    To become Africa&apos;s leading impact-driven corporate, educational, and technology solutions provider, renowned for driving structural transformations across sectors.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="p-8 rounded-lg border border-[#E4DDD1] bg-white space-y-3">
+                  <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#087A55]">
+                    <Flag className="w-4 h-4" />
+                    <span>Our Mission</span>
+                  </div>
+                  <p className="text-base text-[#0B2545] leading-relaxed font-medium">
+                    To deliver innovative, sustainable, and result-oriented solutions that transform organizations, schools, businesses, and communities through professionalism, state-of-the-art tech, and strategic global alliances.
+                  </p>
+                </div>
+              </div>
+
+              {/* Core Attributes & Values (01-07) */}
+              <div className="space-y-6">
+                <div className="space-y-1">
+                  <span className="font-mono text-xs font-semibold text-[#EF5A3F] uppercase tracking-wider">
+                    Core Attributes &amp; Values
+                  </span>
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                    Guiding how we design systems and deliver programs.
+                  </h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                   {coreValues.map((val, idx) => (
-                    <div 
-                      key={idx}
-                      className={`${cardBgClass} border hover:border-[#134074]/30 rounded-lg p-5 shadow-sm hover:shadow-md transition-all duration-350`}
+                    <div
+                      key={val.name}
+                      className="p-6 rounded-lg border border-[#E4DDD1] bg-white space-y-2.5"
                     >
-                      <div className={`w-8 h-8 rounded shrink-0 flex items-center justify-center font-bold text-xs font-mono mb-3 ${
-                        theme === 'dark' ? 'bg-[#21293B] text-[#D4AF37]' : 'bg-gray-100 text-[#0B2545]'
-                      }`}>
-                        0{idx + 1}
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-mono text-xs font-bold text-[#EF5A3F]">
+                          0{idx + 1}
+                        </span>
+                        <h4 className="font-display font-bold text-base text-[#0B2545]">
+                          {val.name}
+                        </h4>
                       </div>
-                      <h4 className={`font-sans font-bold text-base tracking-tight mb-1.5 ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>{val.name}</h4>
-                      <p className="text-xs text-gray-400 leading-relaxed">{val.desc}</p>
+                      <p className="text-xs sm:text-sm text-[#4A5A70] leading-relaxed">
+                        {val.desc}
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Executive Directorate Placeholders */}
-              <div className="space-y-6">
-                <div className="border-l-4 border-[#D4AF37] pl-4">
-                  <h2 className={`font-sans font-extrabold text-xl tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                    Executive Directorate & Advisors
-                  </h2>
-                  <p className="text-xs text-gray-400 font-mono tracking-wider uppercase mt-1">
-                    Highly qualified team coordinating public capacity, technology, and international testing tracks.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className={`${cardBgClass} border border-dashed rounded-lg p-6 flex flex-col justify-between min-h-[200px]`}>
-                    <div>
-                      <span className="text-[9px] bg-[#134074] text-white font-mono rounded px-1.5 py-0.5 uppercase">
-                        Management Directorate
-                      </span>
-                      <p className={`text-sm font-bold mt-4 font-sans ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>
-                        `[CONFIRM EXECUTIVE DIRECTOR NAME]`
-                      </p>
-                      <p className="text-xs text-shared-gray text-gray-400 mt-2 font-mono">
-                        Directs public-sector collaboration frameworks, school key audits, and legal oversight at the central Rivers State board of directors registry.
-                      </p>
-                    </div>
+              {/* Executive Directorate Preview */}
+              <div className="space-y-6 pt-8 border-t border-[#E4DDD1]">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div className="space-y-1">
+                    <span className="font-mono text-xs font-semibold text-[#EF5A3F] uppercase tracking-wider">
+                      Leadership Registry
+                    </span>
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                      Executive Directorate &amp; Advisors
+                    </h3>
+                    <p className="text-sm text-[#4A5A70] max-w-2xl">
+                      Highly qualified team coordinating public capacity, technology, and international testing tracks.
+                    </p>
                   </div>
-
-                  <div className={`${cardBgClass} border border-dashed rounded-lg p-6 flex flex-col justify-between min-h-[200px]`}>
-                    <div>
-                      <span className="text-[9px] bg-[#134074] text-white font-mono rounded px-1.5 py-0.5 uppercase">
-                        Information Technology
-                      </span>
-                      <p className={`text-sm font-bold mt-4 font-sans ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>
-                        `[CONFIRM CHIEF TECHNOLOGY OFFICER]`
-                      </p>
-                      <p className="text-xs text-shared-gray text-gray-400 mt-2 font-mono">
-                        Drives CBT exam implementations, school subscription databases, security keys encryption, and smart-host audits alignment.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className={`${cardBgClass} border border-dashed rounded-lg p-6 flex flex-col justify-between min-h-[200px]`}>
-                    <div>
-                      <span className="text-[9px] bg-[#134074] text-white font-mono rounded px-1.5 py-0.5 uppercase">
-                        Educational Coordinator
-                      </span>
-                      <p className={`text-sm font-bold mt-4 font-sans ${theme === 'dark' ? 'text-[#D4AF37]' : 'text-[#0B2545]'}`}>
-                        `[CONFIRM INT. EXAMS SPECIALIST]`
-                      </p>
-                      <p className="text-xs text-shared-gray text-gray-400 mt-2 font-mono">
-                        Facilitates Cambridge Assessors modules integration, IELTS test prep registration, and community-guided athletic program calendars.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: PARTNERS */}
-          {activeTab === 'partners' && (
-            <div className="space-y-12 animate-fade-in mb-10">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                {PARTNERSHIPS.map((partner) => (
-                  <div 
-                    key={partner.id}
-                    className={`${cardBgClass} border border-gray-200 rounded-xl p-8 shadow-sm flex flex-col justify-between hover:border-[#134074]/30 hover:shadow-md transition-all duration-300`}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('team')}
+                    className="self-start sm:self-auto text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
                   >
-                    <div className="space-y-4">
-                      <div className="flex gap-4 items-center border-b border-gray-300/10 pb-4">
-                        <div className="w-12 h-12 bg-[#0B2545] text-[#D4AF37] font-mono font-bold text-xs rounded-lg flex items-center justify-center shrink-0 uppercase tracking-widest border border-[#D4AF37]/35">
-                          {partner.logoPlaceholder}
-                        </div>
-                        <div>
-                          <h3 className={`font-sans font-bold text-base md:text-lg tracking-tight leading-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                            {partner.name}
-                          </h3>
-                          <p className="text-[10px] font-mono text-gray-400 uppercase font-bold tracking-wider">
-                            {partner.role}
-                          </p>
-                        </div>
-                      </div>
+                    Open full team directory →
+                  </button>
+                </div>
 
-                      <p className="text-xs text-gray-400 leading-relaxed min-h-[50px]">
-                        {partner.description}
-                      </p>
-
-                      <div className="space-y-1 text-xs text-gray-500 font-sans">
-                        <p className="flex gap-1.5 items-center">
-                          <CheckCircle className="w-4 h-4 text-green-500 shrink-0" />
-                          <span>Strategic regulatory accord active</span>
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="pt-6 border-t border-gray-300/10 mt-6 flex justify-between items-center text-xs">
-                      <span className="text-[10px] font-mono text-gray-400">Institutional Accord Aligned</span>
-                      <span className="text-[#D4AF37] font-bold">Standard Confirmed</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Regulatory caution note */}
-              <div className={`p-6 rounded-lg text-xs leading-relaxed max-w-2xl mx-auto flex gap-4 ${
-                theme === 'dark' ? 'bg-[#191F2D] border border-white/10 text-gray-300' : 'bg-yellow-50 border border-yellow-250 text-gray-700'
-              }`}>
-                <ShieldAlert className="w-8 h-8 text-[#D4AF37] shrink-0 mt-0.5" />
-                <div>
-                  <strong>Institutional Affiliation Notice:</strong> Clear Impact Services Limited operates coordinates of partnerships with national and international channels physically. No secondary or fictitious affiliations are declared.
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {directorate.map((member) => renderMemberCard(member, false))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* TAB 3: GALLERY */}
+          {/* TAB 2: TEAM DIRECTORY */}
+          {activeTab === 'team' && (
+            <div className="space-y-12 animate-fade-in">
+              <div className="space-y-2 max-w-2xl">
+                <span className="font-mono text-xs font-semibold text-[#EF5A3F] uppercase tracking-wider">
+                  Governance &amp; Specialists
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                  Executive Directorate &amp; Advisors
+                </h2>
+                <p className="text-sm text-[#4A5A70]">
+                  Leadership and specialist directory synced with the Admin Portal. Add staff names, roles, bios, and portraits anytime via Team Directory management.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {directorate.map((member) => renderMemberCard(member, false))}
+              </div>
+
+              <div className="space-y-6 pt-8 border-t border-[#E4DDD1]">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[#087A55] uppercase tracking-wider">
+                    <Users className="w-4 h-4" />
+                    <span>Operations &amp; Delivery Specialists</span>
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-[#0B2545]">
+                    Company Employees &amp; Team Members
+                  </h3>
+                </div>
+
+                {staffMembers.length === 0 ? (
+                  <div className="p-8 rounded-lg border border-dashed border-[#D7CFC2] bg-white text-center space-y-2">
+                    <p className="text-sm text-[#4A5A70]">
+                      Additional company employees and team members added through the Admin Portal appear here automatically with their portraits and roles.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {staffMembers.map((member) => renderMemberCard(member, true))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: STRATEGIC ALLIANCES */}
+          {activeTab === 'partners' && (
+            <div className="space-y-8 animate-fade-in">
+              <div className="space-y-2 max-w-2xl">
+                <span className="font-mono text-xs font-semibold text-[#EF5A3F] uppercase tracking-wider">
+                  Ecosystem &amp; Institutional Relationships
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                  Strategic Alliances &amp; Affiliates
+                </h2>
+                <p className="text-sm sm:text-base text-[#4A5A70]">
+                  Verified partnerships across educational software, international exam support, cybersecurity awareness, and cross-border academic guidance.
+                </p>
+              </div>
+
+              <InteractivePartnerGrid />
+            </div>
+          )}
+
+          {/* TAB 4: EMBEDDED GALLERY */}
           {activeTab === 'gallery' && (
-            <div className="space-y-10 animate-fade-in mb-10">
-              
-              {/* Category selector */}
-              <div className="flex flex-wrap gap-2 justify-center md:justify-start">
+            <div className="space-y-8 animate-fade-in">
+              <div className="flex flex-wrap gap-2">
                 {galleryTabs.map((tab) => (
                   <button
                     key={tab.id}
+                    type="button"
                     onClick={() => setGalleryFilter(tab.id)}
-                    className={`px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-wider border transition-all cursor-pointer ${
+                    className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer border ${
                       galleryFilter === tab.id
-                        ? 'bg-[#0B2545] border-[#0B2545] text-white shadow'
-                        : theme === 'dark'
-                          ? 'bg-[#191F2D] border-white/10 text-gray-300 hover:border-[#D4AF37]'
-                          : 'bg-white border-gray-200 text-[#0B2545] hover:border-[#0B2545]/40 hover:bg-gray-100'
+                        ? 'bg-[#0B2545] text-white border-[#0B2545]'
+                        : 'bg-white text-[#334660] border-[#D7CFC2] hover:border-[#0B2545]'
                     }`}
                   >
                     {tab.label}
@@ -366,221 +424,251 @@ export default function AboutView({ theme = 'light' }: AboutViewProps) {
                 ))}
               </div>
 
-              {/* Grid output */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredGallery.map((item) => (
-                  <div 
-                    key={item.id}
-                    className={`${cardBgClass} border rounded-xl overflow-hidden group hover:shadow-lg transition-all`}
-                  >
-                    <div 
-                      className={`h-56 relative ${getCategoryImage(item.category)} p-6 flex flex-col justify-between text-white cursor-pointer`}
-                      onClick={() => setActivePhoto(item.id)}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {filteredGallery.map((item) => {
+                  const extraCount = item.galleryImages?.length || 0;
+                  return (
+                    <div
+                      key={item.id}
+                      onClick={() => {
+                        setActivePhoto(item);
+                        setActiveAlbumIndex(0);
+                      }}
+                      className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-lg overflow-hidden cursor-pointer group transition-colors"
                     >
-                      <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
-                      
-                      <div className="flex justify-between items-center relative z-10 text-[9px] uppercase font-mono tracking-widest bg-black/45 px-2 py-0.5 rounded backdrop-blur-sm">
-                        <span>Archive ID: {item.id}</span>
-                        <span className="text-[#D4AF37] font-bold">• APPROVED</span>
+                      <div className="aspect-[16/10] bg-[#EFE9DD] relative overflow-hidden border-b border-[#E4DDD1]">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[#4A5A70]">
+                            <Images className="w-6 h-6" />
+                          </div>
+                        )}
+                        {extraCount > 0 && (
+                          <div className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#0B2545]/90 text-[11px] font-semibold text-white flex items-center gap-1.5">
+                            <Images className="w-3.5 h-3.5 text-[#EF5A3F]" />
+                            <span>{extraCount + (item.imageUrl ? 1 : 0)} photos</span>
+                          </div>
+                        )}
                       </div>
 
-                      <div className="flex flex-col items-center justify-center h-full relative z-10 text-center select-none opacity-80 group-hover:opacity-100 transition-opacity">
-                        <Image className="w-10 h-10 text-[#D4AF37] mb-2" />
-                        <p className="font-sans font-bold text-sm tracking-tight text-white mb-1">{item.title}</p>
-                        <span className="text-[10px] font-mono text-gray-300">Port Harcourt & Owerri Chronology</span>
-                      </div>
-
-                      <div className="flex justify-between items-center relative z-10 pt-2 border-t border-white/20 text-[9px] font-mono">
-                        <span className="flex items-center gap-1 text-gray-300">
-                          <MapPin className="w-3 h-3 text-[#D4AF37]" /> {item.location}
-                        </span>
-                        <span className="flex items-center gap-1 hover:underline text-[#D4AF37]">
-                          <Eye className="w-3.5 h-3.5" /> View Photo
-                        </span>
+                      <div className="p-5 space-y-1.5">
+                        <div className="flex items-center justify-between text-xs text-[#4A5A70]">
+                          <span>{item.location}</span>
+                          <span className="font-mono text-[#EF5A3F] uppercase font-semibold text-[10px]">
+                            {item.category}
+                          </span>
+                        </div>
+                        <h4 className="font-display font-bold text-base text-[#0B2545] line-clamp-1">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-[#4A5A70] line-clamp-2 leading-relaxed">
+                          {item.description}
+                        </p>
                       </div>
                     </div>
-
-                    <div className="p-4 space-y-1.5 bg-black/5">
-                      <p className="text-[10px] font-mono font-bold uppercase text-[#D4AF37]">
-                        {item.category}
-                      </p>
-                      <p className="text-xs text-gray-400 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
-              {/* Lightbox */}
-              {activePhoto && (
-                <div className="fixed inset-0 bg-[#0B2545]/95 z-50 flex flex-col items-center justify-center p-4 backdrop-blur-sm animate-fade-in">
-                  {(() => {
-                    const item = GALLERY_ITEMS.find(p => p.id === activePhoto);
-                    if (!item) return null;
-                    return (
-                      <div className="max-w-2xl w-full bg-[#191F2D] border border-white/10 rounded-xl overflow-hidden shadow-2xl animate-scale-up">
-                        <div className={`h-80 ${getCategoryImage(item.category)} relative p-8 flex flex-col justify-between text-white`}>
-                          <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
-                          <div className="flex font-mono text-xs items-center justify-between relative z-10">
-                            <span className="text-gray-200">VERIFIED CORPORATE PHOTO ARCHIVE</span>
-                            <button 
-                              onClick={() => setActivePhoto(null)}
-                              className="bg-black/30 hover:bg-black/50 px-2 py-1 transition-all rounded text-xs uppercase"
+              {activePhoto && (() => {
+                const albumPhotos = [
+                  ...(activePhoto.imageUrl ? [activePhoto.imageUrl] : []),
+                  ...(activePhoto.galleryImages || [])
+                ];
+                const currentSrc = albumPhotos[activeAlbumIndex] || activePhoto.imageUrl;
+                return (
+                  <div
+                    className="fixed inset-0 z-50 bg-[#07111F]/80 flex items-center justify-center p-4 animate-fade-in"
+                    onClick={() => setActivePhoto(null)}
+                  >
+                    <div
+                      className="bg-white text-[#0B2545] rounded-lg max-w-3xl w-full overflow-hidden border border-[#E4DDD1] shadow-2xl"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="relative aspect-[16/9] bg-[#07111F]">
+                        <img
+                          src={currentSrc}
+                          alt={activePhoto.title}
+                          className="w-full h-full object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setActivePhoto(null)}
+                          className="absolute top-3 right-3 p-2 rounded-full bg-black/70 hover:bg-black text-white cursor-pointer"
+                          aria-label="Close lightbox"
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                        {albumPhotos.length > 1 && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveAlbumIndex((activeAlbumIndex - 1 + albumPhotos.length) % albumPhotos.length)
+                              }
+                              className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-[#EF5A3F] text-white cursor-pointer"
                             >
-                              Close [X]
+                              <ChevronLeft className="w-5 h-5" />
                             </button>
-                          </div>
-                          <div className="text-center py-6 relative z-10 flex flex-col items-center">
-                            <Image className="w-12 h-12 text-[#D4AF37] mb-2" />
-                            <h4 className="font-sans font-bold text-lg text-white tracking-wide">{item.title}</h4>
-                            <p className="text-xs text-gray-300 font-mono mt-1">Unaltered Session Output Artifact</p>
-                          </div>
-                          <div className="flex justify-between items-center relative z-10 text-xs font-mono border-t border-white/20 pt-2 text-[#D4AF37]">
-                            <span>Location: {item.location}</span>
-                            <span>Outcome Documented</span>
-                          </div>
-                        </div>
-                        <div className="p-6 space-y-4">
-                          <p className="text-xs text-gray-300 leading-relaxed font-sans font-medium">
-                            {item.description}
-                          </p>
-                          <div className="text-right">
-                            <button 
-                              onClick={() => setActivePhoto(null)}
-                              className="bg-[#0B2545] hover:bg-[#134074] text-white font-bold text-xs py-2 px-6 rounded transition-colors uppercase tracking-wider cursor-pointer"
+                            <button
+                              type="button"
+                              onClick={() => setActiveAlbumIndex((activeAlbumIndex + 1) % albumPhotos.length)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-[#EF5A3F] text-white cursor-pointer"
                             >
-                              Close Portal view
+                              <ChevronRight className="w-5 h-5" />
                             </button>
-                          </div>
-                        </div>
+                          </>
+                        )}
                       </div>
-                    );
-                  })()}
-                </div>
-              )}
+                      {albumPhotos.length > 1 && (
+                        <div className="flex gap-2 px-6 pt-4 overflow-x-auto bg-[#FAF8F4]">
+                          {albumPhotos.map((thumb, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setActiveAlbumIndex(idx)}
+                              className={`w-14 h-10 rounded overflow-hidden shrink-0 border-2 cursor-pointer ${
+                                activeAlbumIndex === idx ? 'border-[#EF5A3F]' : 'border-[#E4DDD1] opacity-70 hover:opacity-100'
+                              }`}
+                            >
+                              <img src={thumb} alt="" className="w-full h-full object-cover" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <div className="p-6 space-y-2 text-left bg-white">
+                        <div className="flex items-center justify-between text-xs text-[#4A5A70]">
+                          <span>{activePhoto.location}</span>
+                          <span className="font-mono text-[#EF5A3F] font-semibold uppercase">
+                            {activePhoto.category}
+                            {albumPhotos.length > 1 ? ` · ${activeAlbumIndex + 1}/${albumPhotos.length}` : ''}
+                          </span>
+                        </div>
+                        <h3 className="font-display text-xl font-bold text-[#0B2545]">
+                          {activePhoto.title}
+                        </h3>
+                        <p className="text-sm text-[#4A5A70] leading-relaxed">
+                          {activePhoto.description}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
-          {/* TAB 4: DOWNLOADS */}
+          {/* TAB 5: RESOURCE LIBRARY */}
           {activeTab === 'downloads' && (
-            <div className="space-y-12 animate-fade-in mb-10">
-              {isGated ? (
-                <div className={`${cardBgClass} border rounded-xl p-8 max-w-lg mx-auto shadow-md space-y-6`}>
-                  <div className="text-center space-y-2">
-                    <LockKeyhole className="w-12 h-12 text-[#D4AF37] mx-auto animate-pulse" />
-                    <h2 className={`font-sans font-bold text-lg tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                      Unlock Secured Corporate Library
-                    </h2>
-                    <p className="text-xs text-gray-400 max-w-sm mx-auto">
-                      Please enter your name and organizational email to unlock our corporate dossier, calendars, and licensing manuals instantly.
-                    </p>
-                  </div>
+            <div className="space-y-8 animate-fade-in">
+              <div className="space-y-2 max-w-2xl">
+                <span className="font-mono text-xs font-semibold text-[#EF5A3F] uppercase tracking-wider">
+                  Technical &amp; Corporate Documentation
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                  Resource Library &amp; Briefs
+                </h2>
+                <p className="text-sm text-[#4A5A70]">
+                  Access WAEC E-Study briefs, corporate profiles, executive training schedules, and smart hotel technical guides.
+                </p>
+              </div>
 
-                  <form onSubmit={handleUnlockDownloads} className="space-y-4 text-xs">
+              {downloadNotice && (
+                <div className="p-4 rounded-md bg-white border border-[#087A55]/40 text-xs text-[#087A55] font-semibold">
+                  {downloadNotice}
+                </div>
+              )}
+
+              {isGated ? (
+                <div className="p-8 rounded-lg border border-[#E4DDD1] bg-white max-w-xl space-y-4">
+                  <div className="w-11 h-11 rounded-md bg-[#0B2545] text-[#EF5A3F] flex items-center justify-center">
+                    <LockKeyhole className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-[#0B2545]">
+                    Unlock Resource Catalog
+                  </h3>
+                  <p className="text-sm text-[#4A5A70] leading-relaxed">
+                    Enter your name and work email to view our programme briefs and technical profiles.
+                  </p>
+
+                  <form onSubmit={handleUnlockDownloads} className="space-y-3 pt-2">
                     <div>
-                      <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1.5">
-                        Your Full Name
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1">
+                        Full Name
                       </label>
                       <input
                         type="text"
                         value={gateName}
                         onChange={(e) => setGateName(e.target.value)}
-                        placeholder="e.g. Dr. Florence Alaba"
-                        required
-                        className={`w-full p-2.5 rounded border focus:outline-none ${
-                          theme === 'dark' 
-                            ? 'bg-black/20 border-white/10 text-white focus:border-[#D4AF37]' 
-                            : 'bg-gray-100 border-gray-300 text-gray-800 focus:border-[#0B2545]'
-                        }`}
+                        placeholder="Your name"
+                        className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
                       />
                     </div>
-
                     <div>
-                      <label className="block text-[10px] font-extrabold uppercase text-gray-400 tracking-wider mb-1.5">
-                        Corporate / Institutional Email
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1">
+                        Work Email
                       </label>
                       <input
                         type="email"
                         value={gateEmail}
                         onChange={(e) => setGateEmail(e.target.value)}
                         placeholder="name@organization.com"
-                        required
-                        className={`w-full p-2.5 rounded border focus:outline-none ${
-                          theme === 'dark' 
-                            ? 'bg-black/20 border-white/10 text-white focus:border-[#D4AF37]' 
-                            : 'bg-gray-100 border-gray-300 text-gray-800 focus:border-[#0B2545]'
-                        }`}
+                        className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
                       />
                     </div>
-
-                    {downloadsError && <p className="text-xs text-red-500 font-bold font-mono">{downloadsError}</p>}
-
+                    {downloadsError && (
+                      <p className="text-xs text-red-600 font-semibold">{downloadsError}</p>
+                    )}
                     <button
                       type="submit"
-                      className="w-full bg-[#0B2545] hover:bg-[#134074] text-white text-xs font-bold py-3 rounded transition-all uppercase tracking-wider cursor-pointer"
+                      className="w-full bg-[#EF5A3F] hover:bg-[#D9482E] text-white font-semibold text-sm py-3 rounded-md transition-colors cursor-pointer"
                     >
-                      Authenticate Access
+                      Unlock Resources
                     </button>
                   </form>
                 </div>
               ) : (
-                <div className="space-y-8">
-                  <div className="bg-green-500/10 border border-green-500/30 p-4 rounded-lg text-xs text-green-500 flex items-center justify-between">
-                    <span className="flex items-center gap-2 font-semibold">
-                      <CheckCircle2 className="w-4.5 h-4.5 text-green-500 shrink-0" />
-                      <span>Library unlocked successfully! You may stream corporate resources.</span>
-                    </span>
-                    <button 
-                      onClick={() => setIsGated(true)}
-                      className="text-[#D4AF37] hover:underline text-[10px] font-bold uppercase tracking-wider cursor-pointer"
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {DOWNLOADS_CATALOG.map((doc) => (
+                    <div
+                      key={doc.id}
+                      className="p-6 rounded-lg border border-[#E4DDD1] bg-white flex flex-col justify-between space-y-5"
                     >
-                      Lock Library
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {DOWNLOADS_CATALOG.map((item) => (
-                      <div 
-                        key={item.id}
-                        className={`${cardBgClass} border rounded-xl p-6 flex flex-col justify-between hover:shadow-lg hover:border-[#134074]/30 transition-all duration-300`}
-                      >
-                        <div className="space-y-4">
-                          <div className="flex justify-between items-center text-[10px] font-mono uppercase text-[#D4AF37] border-b border-gray-300/10 pb-2">
-                            <span>Category: {item.category}</span>
-                            <span className="text-gray-500">{item.fileSize}</span>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <h3 className={`font-sans font-bold text-base tracking-tight ${theme === 'dark' ? 'text-white' : 'text-[#0B2545]'}`}>
-                              {item.title}
-                            </h3>
-                            <p className="text-xs text-gray-400 leading-relaxed min-h-[50px]">
-                              {item.description}
-                            </p>
-                          </div>
+                      <div className="space-y-2.5">
+                        <div className="flex items-center justify-between text-xs text-[#4A5A70]">
+                          <span className="font-mono">{doc.fileSize}</span>
+                          <span className="font-mono text-[#087A55] font-semibold uppercase text-[11px]">
+                            {doc.category}
+                          </span>
                         </div>
-
-                        <div className="pt-6 border-t border-gray-300/10 mt-6 flex justify-between items-center text-xs">
-                          <span className="text-green-500 font-bold font-mono">Dossier Available</span>
-                          <button
-                            onClick={() => triggerDownloadFile(item)}
-                            className="bg-[#0B2545] hover:bg-[#D4AF37] hover:text-[#0B2545] text-[#D4AF37] p-2.5 rounded-full transition-colors flex items-center justify-center shrink-0 cursor-pointer"
-                            aria-label="Download corporate catalog file"
-                          >
-                            <Download className="w-4.5 h-4.5 shrink-0" />
-                          </button>
-                        </div>
+                        <h4 className="font-display font-bold text-lg text-[#0B2545]">
+                          {doc.title}
+                        </h4>
+                        <p className="text-sm text-[#4A5A70] leading-relaxed">
+                          {doc.description}
+                        </p>
                       </div>
-                    ))}
-                  </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDirectDownload(doc)}
+                        className="flex items-center justify-center gap-2 bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-xs py-2.5 rounded-md transition-colors cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>Request Document</span>
+                      </button>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
           )}
-
         </div>
-
       </div>
     </div>
   );

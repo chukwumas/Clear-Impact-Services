@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { X, Send, CheckCircle2, Phone, Mail, MapPin } from 'lucide-react';
-import { CONTACT_INFO } from '../data';
+import React, { useState, useEffect } from 'react';
+import { X, Send, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { InquirySubmission } from '../types';
 
 interface InquiryFormProps {
@@ -20,19 +19,25 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
   const [organization, setOrganization] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [serviceCategory, setServiceCategory] = useState(initialService || 'Corporate Consulting');
+  const [serviceCategory, setServiceCategory] = useState(initialService);
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  useEffect(() => {
+    if (isOpen) {
+      setServiceCategory(initialService || '');
+    }
+  }, [initialService, isOpen]);
+
   if (!isOpen) return null;
 
   const validateStep1 = () => {
     const errs: Record<string, string> = {};
-    if (!fullName.trim()) errs.fullName = 'Full Name is required';
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) errs.email = 'Valid email is required';
-    if (!phone.trim()) errs.phone = 'Phone number is required';
+    if (!fullName.trim()) errs.fullName = 'Full name is required';
+    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) errs.email = 'Valid email address is required';
+    if (!phone.trim()) errs.phone = 'Phone or WhatsApp number is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -44,37 +49,21 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
     }
   };
 
-  const mailtoLink = `mailto:info@cisl.africa?subject=${encodeURIComponent(`Clear Impact Inquiry: ${serviceCategory}`)}&body=${encodeURIComponent(
-    `Hello Clear Impact Advisory Office,
-
-I would like to submit an official inquiry with details below:
-
-- Full Name: ${fullName}
-- Institution/Organization: ${organization || '[Individual]'}
-- Email Address: ${email}
-- Phone Number: ${phone}
-- Service Area: ${serviceCategory}
-
-Inquiry Details:
-${message}
-
-Best regards,
-${fullName}`
-  )}`;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) {
-      setErrors({ ...errors, message: 'Please provide brief details about your inquiry' });
+    const errs: Record<string, string> = {};
+    if (!serviceCategory.trim()) errs.serviceCategory = 'Please choose the business area for your enquiry';
+    if (!message.trim()) errs.message = 'Please briefly describe what you need help with';
+    if (Object.keys(errs).length > 0) {
+      setErrors(errs);
       return;
     }
 
     setIsSubmitting(true);
 
     setTimeout(() => {
-      // Build a submission object
       const submission: InquirySubmission = {
-        id: 'inq_' + Math.random().toString(36).substr(2, 9),
+        id: 'inq_' + Math.random().toString(36).slice(2, 11),
         timestamp: new Date().toLocaleString(),
         fullName,
         organization: organization || '[Individual]',
@@ -85,278 +74,242 @@ ${fullName}`
         status: 'New'
       };
 
-      // Add to localStorage so it persists real-time
-      const existingStr = localStorage.getItem('clear_impact_inquiries');
-      const existing: InquirySubmission[] = existingStr ? JSON.parse(existingStr) : [];
-      existing.unshift(submission);
-      localStorage.setItem('clear_impact_inquiries', JSON.stringify(existing));
+      try {
+        const existingStr = localStorage.getItem('clear_impact_inquiries');
+        const existing: InquirySubmission[] = existingStr ? JSON.parse(existingStr) : [];
+        existing.unshift(submission);
+        localStorage.setItem('clear_impact_inquiries', JSON.stringify(existing));
+      } catch {
+        // Storage quota fallback
+      }
 
       setIsSubmitting(false);
       setIsSuccess(true);
-
-      // Attempt automatic mail redirect
-      try {
-        window.location.href = mailtoLink;
-      } catch (err) {
-        console.warn('Mail redirection prevented by browser context.', err);
-      }
-    }, 1200);
+    }, 600);
   };
 
-  const resetForm = () => {
-    setStep(1);
+  const handleResetAndClose = () => {
     setFullName('');
     setOrganization('');
     setEmail('');
     setPhone('');
-    setServiceCategory(initialService || 'Corporate Consulting');
+    setServiceCategory('');
     setMessage('');
+    setStep(1);
     setIsSuccess(false);
     setErrors({});
+    onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B2545]/80 backdrop-blur-sm animate-fade-in animate-duration-200">
-      <div 
-        id="inquiry-modal-container"
-        className="relative w-full max-w-2xl bg-white rounded-lg shadow-2xl overflow-hidden border border-[#E2E8F0] animate-scale-up"
+    <div
+      className="fixed inset-0 z-50 overflow-y-auto bg-[#07111F]/70 flex items-center justify-center p-4 animate-fade-in font-sans"
+      onClick={handleResetAndClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="inquiry-modal-title"
+        className="relative bg-white text-[#0B2545] rounded-lg max-w-xl w-full shadow-2xl border border-[#E4DDD1] overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header */}
-        <div className="bg-[#0B2545] text-white p-5 flex items-center justify-between">
+        {/* Header */}
+        <div className="bg-[#0B2545] text-white px-6 py-5 flex items-center justify-between">
           <div>
-            <h3 className="font-sans font-bold text-lg tracking-tight text-white">
-              Launch Operational Advisory Consultation
+            <span className="font-mono text-[11px] uppercase tracking-widest text-[#EF5A3F] block">
+              Consultation & Proposal Desk
+            </span>
+            <h3 id="inquiry-modal-title" className="font-display text-lg font-bold tracking-tight text-white mt-0.5">
+              Start an Enquiry
             </h3>
-            <p className="text-xs text-[#F4F6F9]/80 h-4 uppercase">
-              {isSuccess ? 'Inquiry Logged' : `Step ${step} of 2 – Consultation Intake`}
-            </p>
           </div>
           <button
-            onClick={() => {
-              resetForm();
-              onClose();
-            }}
-            className="text-white/80 hover:text-white hover:bg-[#134074] p-1.5 rounded transition-transform duration-200 hover:rotate-90"
-            aria-label="Close form"
+            type="button"
+            onClick={handleResetAndClose}
+            aria-label="Close enquiry modal"
+            className="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Main Body */}
-        <div className="p-6 md:p-8 max-h-[80vh] overflow-y-auto">
+        {/* Step Indicator */}
+        {!isSuccess && (
+          <div className="flex border-b border-[#E4DDD1] text-xs font-semibold bg-[#FAF8F4]">
+            <div className={`flex-1 py-3 px-4 text-center border-r border-[#E4DDD1] ${
+              step === 1 ? 'text-[#0B2545] bg-white' : 'text-[#4A5A70]'
+            }`}>
+              1. Your Details
+            </div>
+            <div className={`flex-1 py-3 px-4 text-center ${
+              step === 2 ? 'text-[#0B2545] bg-white' : 'text-[#4A5A70]'
+            }`}>
+              2. Service Area & Brief
+            </div>
+          </div>
+        )}
+
+        <div className="p-6 sm:p-8">
           {isSuccess ? (
-            <div className="text-center py-10 animate-fade-in">
-              <div className="flex justify-center mb-4">
-                <CheckCircle2 className="w-16 h-16 text-green-500 animate-bounce" />
+            <div className="py-6 text-center space-y-4 animate-fade-in">
+              <div className="w-14 h-14 rounded-full bg-[#087A55]/10 text-[#087A55] mx-auto flex items-center justify-center">
+                <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h4 className="font-sans font-bold text-xl text-[#0B2545] tracking-tight mb-2">
-                Inquiry Registered Successfully!
+              <h4 className="font-display text-xl font-bold text-[#0B2545]">
+                Enquiry Logged
               </h4>
-              <p className="text-sm text-gray-600 max-w-md mx-auto mb-4 text-slate-650">
-                Thank you! Your consultation details are registered. Your inquiry details have been packaged to route straight to <strong className="text-[#116936]">info@cisl.africa</strong>.
+              <p className="text-sm text-[#4A5A70] max-w-sm mx-auto leading-relaxed">
+                Thank you, <span className="font-semibold text-[#0B2545]">{fullName}</span>. Our team has recorded your request regarding{' '}
+                <span className="font-semibold text-[#EF5A3F]">{serviceCategory}</span> and will follow up promptly.
               </p>
-              
-              <div className="p-4 bg-[#F4F6F9] rounded-lg border border-[#E2E8F0] text-left max-w-md mx-auto mb-6">
-                <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Inquiry Details:</p>
-                <div className="grid grid-cols-3 gap-2 text-xs">
-                  <span className="font-semibold text-gray-600">Client Name:</span>
-                  <span className="col-span-2 text-gray-950 font-medium">{fullName}</span>
+              <button
+                type="button"
+                onClick={handleResetAndClose}
+                className="bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-sm py-2.5 px-6 rounded-md transition-colors cursor-pointer mt-2"
+              >
+                Done
+              </button>
+            </div>
+          ) : step === 1 ? (
+            <form onSubmit={handleNextStep} className="space-y-4 text-left">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter your full name"
+                  className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
+                />
+                {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName}</p>}
+              </div>
 
-                  <span className="font-semibold text-gray-600">Topic:</span>
-                  <span className="col-span-2 text-gray-950 font-medium">{serviceCategory}</span>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                  Organization / School / Hotel
+                </label>
+                <input
+                  type="text"
+                  value={organization}
+                  onChange={(e) => setOrganization(e.target.value)}
+                  placeholder="Optional organization or institution name"
+                  className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
+                />
+              </div>
 
-                  <span className="font-semibold text-gray-600">Registry:</span>
-                  <span className="col-span-2 text-[#D4AF37] font-semibold">info@cisl.africa</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@organization.com"
+                    className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
+                  />
+                  {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                    Phone / WhatsApp *
+                  </label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="e.g. 0803 776 2620"
+                    className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
+                  />
+                  {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone}</p>}
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row justify-center gap-3">
-                <a
-                  href={mailtoLink}
-                  className="bg-[#116936] hover:bg-[#116936]/90 text-white font-bold text-xs uppercase tracking-wider py-3.5 px-6 rounded flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
-                >
-                  Confirm & Send Email Draft
-                </a>
+              <div className="pt-2">
                 <button
-                  onClick={() => {
-                    resetForm();
-                    onClose();
-                  }}
-                  className="bg-slate-850 hover:bg-slate-900 text-white font-semibold text-xs uppercase tracking-wider py-3 px-6 rounded cursor-pointer"
+                  type="submit"
+                  className="w-full bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-sm py-3 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
-                  Close Modal
+                  <span>Continue to Service Scope</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            </div>
+            </form>
           ) : (
-            <div className="grid md:grid-cols-5 gap-8">
-              {/* Left Column - Form fields */}
-              <div className="md:col-span-3">
-                {step === 1 ? (
-                  <form onSubmit={handleNextStep} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                        Full Name / Lead Administrator <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="e.g. Dr. Jude Okafor"
-                        className={`w-full text-sm border p-2.5 rounded focus:outline-none focus:ring-1 ${
-                          errors.fullName ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-[#0B2545]'
-                        }`}
-                      />
-                      {errors.fullName && <p className="text-xs text-red-500 mt-1">{errors.fullName}</p>}
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                        Institution / Organization Name <span className="text-gray-400">(Optional)</span>
-                      </label>
-                      <input
-                        type="text"
-                        value={organization}
-                        onChange={(e) => setOrganization(e.target.value)}
-                        placeholder="e.g. Greenwood Secondary Hall"
-                        className="w-full text-sm border border-gray-300 p-2.5 rounded focus:outline-none focus:ring-1 focus:ring-[#0B2545]"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                          Email Address <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="email"
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="e.g. address@inbox.com"
-                          className={`w-full text-sm border p-2.5 rounded focus:outline-none focus:ring-1 ${
-                            errors.email ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-[#0B2545]'
-                          }`}
-                        />
-                        {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                          Mobile Contact <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="tel"
-                          value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
-                          placeholder="e.g. 0803 776 2620"
-                          className={`w-full text-sm border p-2.5 rounded focus:outline-none focus:ring-1 ${
-                            errors.phone ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-[#0B2545]'
-                          }`}
-                        />
-                        {errors.phone && <p className="text-xs text-red-500 mt-1">{errors.phone}</p>}
-                      </div>
-                    </div>
-
-                    <div className="pt-4">
-                      <button
-                        type="submit"
-                        className="w-full bg-[#0B2545] hover:bg-[#134074] text-white font-bold text-sm py-3 px-4 rounded transition-all flex items-center justify-center gap-2"
-                      >
-                        Proceed to Details <Send className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                        Selected Service Division <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        value={serviceCategory}
-                        onChange={(e) => setServiceCategory(e.target.value)}
-                        className="w-full text-sm border border-gray-300 p-2.5 rounded focus:outline-none focus:ring-1 focus:ring-[#0B2545] bg-white text-gray-800"
-                      >
-                        <option value="Corporate Consulting">Corporate Consulting & Training</option>
-                        <option value="Educational Technology">Educational & Digital Learning Services (WAEC E-Study)</option>
-                        <option value="International Exams">International Examination Support (IELTS / TKT)</option>
-                        <option value="Cybersecurity">Cybersecurity & Tech Services</option>
-                        <option value="Media & Branding">Media, Branding & Creative Services</option>
-                        <option value="Events & Youth Development">Events, Project & Youth Development</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wider mb-1.5">
-                        Briefly Outline Your Requirements <span className="text-red-500">*</span>
-                      </label>
-                      <textarea
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Please describe how Clear Impact Services can support your institutional needs..."
-                        rows={4}
-                        className={`w-full text-sm border p-2.5 rounded focus:outline-none focus:ring-1 ${
-                          errors.message ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-[#0B2545]'
-                        }`}
-                      />
-                      {errors.message && <p className="text-xs text-red-500 mt-1">{errors.message}</p>}
-                    </div>
-
-                    <div className="pt-4 flex gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setStep(1)}
-                        className="w-1/3 border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold text-sm py-3 px-4 rounded transition-colors"
-                      >
-                        Back
-                      </button>
-                      <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="w-2/3 bg-[#0B2545] hover:bg-[#134074] text-white font-bold text-sm py-3 px-4 rounded transition-all flex items-center justify-center gap-2"
-                      >
-                        {isSubmitting ? 'Verifying Integrity...' : 'Submit Inquiry'}
-                      </button>
-                    </div>
-                  </form>
-                )}
+            <form onSubmit={handleSubmit} className="space-y-4 text-left">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                  Business Area / Service *
+                </label>
+                <select
+                  value={serviceCategory}
+                  onChange={(e) => {
+                    setServiceCategory(e.target.value);
+                    setErrors((prev) => ({ ...prev, serviceCategory: '' }));
+                  }}
+                  className="w-full text-sm font-medium rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545] cursor-pointer"
+                >
+                  <option value="">Select a business area...</option>
+                  <optgroup label="Core Business Areas">
+                    <option value="Education & Assessment Solutions">Education &amp; Assessment (WAEC E-Study, CBT, STEM, IELTS &amp; TKT)</option>
+                    <option value="Corporate Advisory">Corporate Advisory (Consulting, Training, Cybersecurity &amp; Branding)</option>
+                    <option value="Youth Development & Initiatives">Youth Development &amp; Initiatives (STEM Challenges &amp; Teen Talent)</option>
+                    <option value="Hospitality Solutions">Hospitality Solutions (Smart Locks, PMS, Setup &amp; Staff Training)</option>
+                  </optgroup>
+                  <optgroup label="Specific Services">
+                    <option value="Educational & Digital Learning Services">Educational &amp; Digital Learning Services</option>
+                    <option value="International Examination Support">International Examination Support (IELTS / Cambridge TKT)</option>
+                    <option value="Corporate Consulting & Professional Training">Corporate Consulting &amp; Professional Training</option>
+                    <option value="Cybersecurity & Technology Services">Cybersecurity &amp; Technology Services</option>
+                    <option value="Media, Branding & Creative Services">Media, Branding &amp; Creative Services</option>
+                    <option value="Total Hospitality Solutions">Total Hospitality Solutions</option>
+                  </optgroup>
+                </select>
+                {errors.serviceCategory && <p className="text-xs text-red-600 mt-1">{errors.serviceCategory}</p>}
               </div>
 
-              {/* Right Column - Brand info sidebar */}
-              <div className="md:col-span-2 space-y-6 border-t md:border-t-0 md:border-l border-gray-200 pt-6 md:pt-0 md:pl-6 text-gray-600">
-                <div>
-                  <h4 className="font-sans font-bold text-[#0B2545] text-sm tracking-wide mb-1">
-                    Clear Impact Office
-                  </h4>
-                  <p className="font-mono text-[10px] tracking-widest text-[#D4AF37] uppercase font-bold mb-3">
-                    Corporate Coordinates
-                  </p>
-                  <p className="text-xs text-gray-600 leading-relaxed mb-4 flex gap-2">
-                    <MapPin className="w-5 h-5 text-[#D4AF37] shrink-0" />
-                    <span>{CONTACT_INFO.address}</span>
-                  </p>
-                </div>
-
-                <div className="space-y-2 text-xs">
-                  <p className="flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-[#D4AF37]" />
-                    <span>{CONTACT_INFO.phones.join(', ')}</span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-[#D4AF37]" />
-                    <span className="truncate">{CONTACT_INFO.email}</span>
-                  </p>
-                </div>
-
-                <div className="p-3 bg-[#F4F6F9] rounded border border-[#E2E8F0] space-y-1 text-[11px] leading-relaxed">
-                  <p className="font-semibold text-[#0B2545]">Verification Partners:</p>
-                  <p className="text-gray-500">• British Council Support Affiliate</p>
-                  <p className="text-gray-500">• Sidmach Technologies Limited</p>
-                  <p className="text-gray-500">• Smart-Host Cybersecurity USA</p>
-                </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                  Project or Training Requirements *
+                </label>
+                <textarea
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share your goals, timeline, school, organization, or hotel size, or training cohort needs..."
+                  className="w-full text-sm rounded-md p-3.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545] resize-none"
+                />
+                {errors.message && <p className="text-xs text-red-600 mt-1">{errors.message}</p>}
               </div>
-            </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="w-1/3 border border-[#D7CFC2] bg-white hover:bg-[#FAF8F4] text-[#0B2545] font-semibold text-sm py-3 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <ArrowLeft className="w-4 h-4" /> Back
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-2/3 bg-[#EF5A3F] hover:bg-[#D9482E] text-white font-semibold text-sm py-3 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  <span>{isSubmitting ? 'Submitting...' : 'Submit Enquiry'}</span>
+                  <Send className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-center gap-1.5 text-xs text-[#4A5A70] pt-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#087A55]" />
+                <span>Handled directly by the Clear Impact Services advisory team.</span>
+              </div>
+            </form>
           )}
         </div>
       </div>
