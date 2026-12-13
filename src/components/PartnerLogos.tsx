@@ -53,7 +53,7 @@ export function BritishCouncilLogo({ className = "h-7" }: { className?: string }
         <span className="font-sans font-extrabold text-[10.5px] tracking-wider leading-none text-[#002F6C] uppercase">
           COUNCIL
         </span>
-        <span className="text-[6px] font-mono text-slate-500 tracking-wider leading-none uppercase">
+        <span className="text-[6.5px] font-sans font-semibold text-slate-500 tracking-wider leading-none uppercase">
           SUPPORT AFFILIATE
         </span>
       </div>
@@ -75,7 +75,7 @@ export function SmartHostLogo({ className = "h-7" }: { className?: string }) {
         <span className="font-sans font-extrabold text-[11px] tracking-tight leading-none text-[#0A1128] uppercase">
           SMART-HOST
         </span>
-        <span className="text-[6.5px] font-mono text-red-600 tracking-wider leading-none uppercase mt-0.5">
+        <span className="text-[6.5px] font-sans font-semibold text-red-600 tracking-wider leading-none uppercase mt-0.5">
           CYBER SECURITY (USA)
         </span>
       </div>
@@ -100,7 +100,7 @@ export function NUSAEmblem({ className = "h-7" }: { className?: string }) {
         <span className="font-sans font-extrabold text-[11px] tracking-wider leading-none text-[#0B1A30] uppercase">
           NETWORK USA
         </span>
-        <span className="text-[6.5px] font-mono text-[#9E7B1C] tracking-wider leading-none uppercase mt-0.5">
+        <span className="text-[6.5px] font-sans font-semibold text-[#9E7B1C] tracking-wider leading-none uppercase mt-0.5">
           EDUCATIONAL AFFILIATE
         </span>
       </div>
@@ -169,8 +169,8 @@ export function WaecEStudyLogo({ className = "h-11" }: { className?: string }) {
         </g>
         <g transform="translate(4, 0)">
           <path d="M 54,16 C 59,12 67,12 73,17" stroke="#1D4ED8" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-          <text x="63" y="38" fill="#FF5500" fontSize="29" fontWeight="900" fontFamily='"Inter", "Helvetica Neue", sans-serif' textAnchor="middle">e</text>
-          <text x="76" y="36.5" fill="#0B2545" fontSize="22.5" fontWeight="900" fontFamily='"Inter", "Helvetica Neue", sans-serif'>study</text>
+          <text x="63" y="38" fill="#FF5500" fontSize="29" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif' textAnchor="middle">e</text>
+          <text x="76" y="36.5" fill="#0B2545" fontSize="22.5" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif'>study</text>
         </g>
       </svg>
     </div>
@@ -191,10 +191,10 @@ export function WaecVerifyLogo({ className = "h-11" }: { className?: string }) {
         </g>
         <g transform="translate(4, 0)">
           <path d="M 52,24 L 59,34 L 71,15" stroke="#3B156B" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <text x="74" y="36.5" fill="#0284C7" fontSize="22.5" fontWeight="900" fontFamily='"Inter", "Helvetica Neue", sans-serif'>er</text>
+          <text x="74" y="36.5" fill="#0284C7" fontSize="22.5" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif'>er</text>
           <rect x="94.5" y="24" width="3" height="12.5" fill="#0284C7" rx="0.5" />
           <circle cx="96" cy="18.5" r="2.5" fill="#F9D413" />
-          <text x="99.5" y="36.5" fill="#0284C7" fontSize="22.5" fontWeight="900" fontFamily='"Inter", "Helvetica Neue", sans-serif'>fy</text>
+          <text x="99.5" y="36.5" fill="#0284C7" fontSize="22.5" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif'>fy</text>
         </g>
       </svg>
     </div>
@@ -215,7 +215,7 @@ export function CislLogo({ className = "h-12", darkForce = false }: { className?
           fill={barFill}
           fontSize="34"
           fontWeight="900"
-          fontFamily='"Plus Jakarta Sans", "Inter", sans-serif'
+          fontFamily='"Public Sans", sans-serif'
           textAnchor="middle"
           letterSpacing="2.5"
         >
@@ -255,7 +255,7 @@ export const STRATEGIC_PARTNERS: PartnerRegistryItem[] = [
         <WaecVerifyLogo className="h-8" />
       </div>
     ),
-    description: 'Authorized institutional onboarding for WAEC E-Study digital revision software and electronic verification workflows delivered through Sidmach.'
+    description: 'Institutional onboarding support for WAEC E-Study digital revision software and electronic verification workflows delivered through Sidmach.'
   },
   {
     id: 'british-council',
@@ -292,14 +292,14 @@ export function InteractivePartnerGrid() {
           className="bg-white border border-[#E4DDD1] rounded-lg p-6 flex flex-col justify-between transition-colors hover:border-[#0B2545]"
         >
           <div className="space-y-4">
-            <div className="text-[11px] font-mono uppercase tracking-wider text-[#EF5A3F] font-semibold">
+            <div className="text-[11px] uppercase tracking-[0.12em] text-[#C23B22] font-semibold">
               {partner.role}
             </div>
             <div className="py-2 min-h-[44px] flex items-center">
               {partner.logo}
             </div>
             <div className="space-y-1.5 pt-2 border-t border-[#EEE8DE]">
-              <h3 className="font-display text-base font-bold text-[#0B2545]">
+              <h3 className="font-display text-base font-semibold text-[#0B2545]">
                 {partner.name}
               </h3>
               <p className="text-xs font-medium text-[#4A5A70]">

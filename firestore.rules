@@ -1,0 +1,433 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. GLOBAL DEFAULT-DENY SAFETY NET
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. REUSABLE PRIMITIVE HELPERS
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 5 && val.size() <= 254 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidEmailDocId(id) {
+      return id is string && id.size() >= 5 && id.size() <= 254 && id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isValidOptionalImageUrl(data, maxLen) {
+      return !('imageUrl' in data) || (
+        data.imageUrl is string &&
+        data.imageUrl.size() <= maxLen &&
+        (
+          data.imageUrl == '' ||
+          data.imageUrl.matches('^https://.*') ||
+          data.imageUrl.matches('^/.*') ||
+          data.imageUrl.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$')
+        )
+      );
+    }
+
+    function isValidRequiredImageUrl(val, maxLen) {
+      return val is string &&
+        val.size() >= 1 &&
+        val.size() <= maxLen &&
+        (
+          val.matches('^https://.*') ||
+          val.matches('^/.*') ||
+          val.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isVerifiedSignedIn() {
+      return request.auth != null &&
+        request.auth.token.email is string &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedSignedIn() &&
+        request.auth.token.email.lower() in [
+          'chukwumanwala@gmail.com',
+          'info@cisl.africa',
+          'clearimpactservices@gmail.com'
+        ];
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedSignedIn() &&
+        exists(/databases/$(database)/documents/approvedAdmins/$(request.auth.token.email.lower()))
+      );
+    }
+
+    // =========================================================================
+    // 3. ENTITY VALIDATION BLUEPRINTS (Anti-Update-Gap Helpers)
+    // =========================================================================
+    function isValidTeamMember(data) {
+      return data.keys().hasAll(['department', 'name', 'role', 'bio', 'tier', 'order', 'updatedAt']) &&
+        data.keys().hasOnly(['department', 'name', 'role', 'bio', 'tier', 'order', 'imageUrl', 'updatedAt']) &&
+        data.department is string && data.department.size() >= 1 && data.department.size() <= 100 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        data.role is string && data.role.size() >= 1 && data.role.size() <= 120 &&
+        data.bio is string && data.bio.size() >= 1 && data.bio.size() <= 1000 &&
+        data.tier in ['directorate', 'team'] &&
+        data.order is number && data.order >= 0 && data.order <= 10000 &&
+        isValidOptionalImageUrl(data, 350000) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryAlbum(data) {
+      return data.keys().hasAll(['title', 'category', 'location', 'description', 'photoCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'location', 'description', 'imageUrl', 'photoCount', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.category in ['training', 'hospitality', 'youth', 'school'] &&
+        data.location is string && data.location.size() >= 1 && data.location.size() <= 160 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 1500 &&
+        data.photoCount is number && data.photoCount >= 0 && data.photoCount <= 25 &&
+        isValidOptionalImageUrl(data, 350000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryPhoto(data, albumId) {
+      return data.keys().hasAll(['albumId', 'imageUrl', 'order', 'createdAt']) &&
+        data.keys().hasOnly(['albumId', 'imageUrl', 'order', 'createdAt']) &&
+        data.albumId == albumId &&
+        isValidRequiredImageUrl(data.imageUrl, 400000) &&
+        data.order is number && data.order >= 0 && data.order <= 50 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll(['title', 'category', 'author', 'date', 'summary', 'content', 'photoCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'category', 'author', 'date', 'summary', 'content', 'imageUrl', 'photoCount', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.category in ['Ed-Tech', 'Cybersecurity', 'Corporate Leadership', 'Hospitality Tech'] &&
+        data.author is string && data.author.size() >= 1 && data.author.size() <= 120 &&
+        data.date is string && data.date.size() >= 1 && data.date.size() <= 60 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 20000 &&
+        data.photoCount is number && data.photoCount >= 0 && data.photoCount <= 25 &&
+        isValidOptionalImageUrl(data, 350000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidArticlePhoto(data, articleId) {
+      return data.keys().hasAll(['articleId', 'imageUrl', 'order', 'createdAt']) &&
+        data.keys().hasOnly(['articleId', 'imageUrl', 'order', 'createdAt']) &&
+        data.articleId == articleId &&
+        isValidRequiredImageUrl(data.imageUrl, 400000) &&
+        data.order is number && data.order >= 0 && data.order <= 50 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['fullName', 'organization', 'email', 'phone', 'serviceCategory', 'message', 'status', 'source', 'createdAt']) &&
+        data.keys().hasOnly([
+          'fullName',
+          'organization',
+          'email',
+          'phone',
+          'serviceCategory',
+          'message',
+          'status',
+          'source',
+          'privacyAccepted',
+          'privacyNoticeVersion',
+          'marketingOptIn',
+          'consentSource',
+          'consentWording',
+          'guardianConfirmed',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+        data.organization is string && data.organization.size() >= 1 && data.organization.size() <= 160 &&
+        isValidEmail(data.email) &&
+        data.phone is string && (data.phone.size() == 0 || (data.phone.size() >= 5 && data.phone.size() <= 40)) &&
+        data.serviceCategory is string && data.serviceCategory.size() >= 1 && data.serviceCategory.size() <= 120 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 2000 &&
+        data.status in ['New', 'Contacted', 'Closed'] &&
+        data.source in ['modal', 'contact_page', 'chat_offline'] &&
+        (!('privacyAccepted' in data) || data.privacyAccepted is bool) &&
+        (!('privacyNoticeVersion' in data) || (data.privacyNoticeVersion is string && data.privacyNoticeVersion.size() >= 1 && data.privacyNoticeVersion.size() <= 40)) &&
+        (!('marketingOptIn' in data) || data.marketingOptIn is bool) &&
+        (!('consentSource' in data) || data.consentSource in ['modal', 'contact_page', 'chat_offline']) &&
+        (!('consentWording' in data) || (data.consentWording is string && data.consentWording.size() >= 10 && data.consentWording.size() <= 400)) &&
+        (!('guardianConfirmed' in data) || data.guardianConfirmed is bool) &&
+        data.createdAt is timestamp &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidDownloadRequest(data) {
+      return data.keys().hasAll([
+          'name',
+          'email',
+          'requestedDocument',
+          'privacyAccepted',
+          'privacyNoticeVersion',
+          'marketingOptIn',
+          'consentSource',
+          'consentWording',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name',
+          'email',
+          'requestedDocument',
+          'privacyAccepted',
+          'privacyNoticeVersion',
+          'marketingOptIn',
+          'consentSource',
+          'consentWording',
+          'createdAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isValidEmail(data.email) &&
+        data.requestedDocument is string && data.requestedDocument.size() >= 1 && data.requestedDocument.size() <= 200 &&
+        data.privacyAccepted == true &&
+        data.privacyNoticeVersion is string && data.privacyNoticeVersion.size() >= 1 && data.privacyNoticeVersion.size() <= 40 &&
+        data.marketingOptIn is bool &&
+        data.consentSource == 'resource_library' &&
+        data.consentWording is string && data.consentWording.size() >= 10 && data.consentWording.size() <= 400 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidApprovedAdmin(data, adminEmail) {
+      return data.keys().hasAll(['email', 'label', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'label', 'addedBy', 'createdAt']) &&
+        data.email == adminEmail &&
+        data.label is string && data.label.size() >= 1 && data.label.size() <= 100 &&
+        data.addedBy is string && data.addedBy == request.auth.token.email.lower() &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSiteImage(data, slotId) {
+      return data.keys().hasAll(['slotId', 'imageUrl', 'aspectMode', 'objectPosition', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['slotId', 'imageUrl', 'aspectMode', 'objectPosition', 'alt', 'updatedBy', 'updatedAt']) &&
+        data.slotId == slotId &&
+        isValidRequiredImageUrl(data.imageUrl, 350000) &&
+        data.aspectMode in ['default', 'landscape', 'wide', 'portrait', 'square', 'auto'] &&
+        data.objectPosition in ['center', 'top', 'bottom'] &&
+        (!('alt' in data) || (data.alt is string && data.alt.size() <= 240)) &&
+        data.updatedBy is string && data.updatedBy == request.auth.token.email.lower() &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // 4. CONNECTION PROBE SENTINEL (Empty Doc Check Only)
+    // =========================================================================
+    match /test/connection {
+      allow get: if resource == null;
+      allow list, write: if false;
+    }
+
+    // =========================================================================
+    // 5. PUBLIC CMS COLLECTIONS (Public Read, Verified Admin Write)
+    // =========================================================================
+    match /team/{memberId} {
+      allow get: if isValidId(memberId);
+      allow list: if resource.data.tier in ['directorate', 'team'];
+      allow create: if isVerifiedSignedIn() &&
+        isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedSignedIn() &&
+        isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['department', 'name', 'role', 'bio', 'tier', 'order', 'imageUrl', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(memberId) && isAdmin();
+    }
+
+    match /gallery/{albumId} {
+      allow get: if isValidId(albumId);
+      allow list: if resource.data.category in ['training', 'hospitality', 'youth', 'school'];
+      allow create: if isVerifiedSignedIn() &&
+        isValidId(albumId) &&
+        isValidGalleryAlbum(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedSignedIn() &&
+        isValidId(albumId) &&
+        isValidGalleryAlbum(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'location', 'description', 'imageUrl', 'photoCount', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(albumId) && isAdmin();
+
+      // Master Gate Subcollection: Additional Album Photos
+      match /photos/{photoId} {
+        allow get: if isValidId(albumId) && isValidId(photoId);
+        allow list: if isValidId(albumId) && resource.data.albumId == albumId;
+        allow create: if isVerifiedSignedIn() &&
+          isValidId(albumId) &&
+          isValidId(photoId) &&
+          isValidGalleryPhoto(incoming(), albumId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/gallery/$(albumId)) &&
+          isAdmin();
+        allow update: if isVerifiedSignedIn() &&
+          isValidId(albumId) &&
+          isValidId(photoId) &&
+          isValidGalleryPhoto(incoming(), albumId) &&
+          incoming().albumId == existing().albumId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'order']) &&
+          exists(/databases/$(database)/documents/gallery/$(albumId)) &&
+          isAdmin();
+        allow delete: if isVerifiedSignedIn() &&
+          isValidId(albumId) &&
+          isValidId(photoId) &&
+          isAdmin();
+      }
+    }
+
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId);
+      allow list: if resource.data.category in ['Ed-Tech', 'Cybersecurity', 'Corporate Leadership', 'Hospitality Tech'];
+      allow create: if isVerifiedSignedIn() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedSignedIn() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'author', 'date', 'summary', 'content', 'imageUrl', 'photoCount', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(articleId) && isAdmin();
+
+      // Master Gate Subcollection: Additional Article Gallery Photos
+      match /photos/{photoId} {
+        allow get: if isValidId(articleId) && isValidId(photoId);
+        allow list: if isValidId(articleId) && resource.data.articleId == articleId;
+        allow create: if isVerifiedSignedIn() &&
+          isValidId(articleId) &&
+          isValidId(photoId) &&
+          isValidArticlePhoto(incoming(), articleId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/articles/$(articleId)) &&
+          isAdmin();
+        allow update: if isVerifiedSignedIn() &&
+          isValidId(articleId) &&
+          isValidId(photoId) &&
+          isValidArticlePhoto(incoming(), articleId) &&
+          incoming().articleId == existing().articleId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'order']) &&
+          exists(/databases/$(database)/documents/articles/$(articleId)) &&
+          isAdmin();
+        allow delete: if isVerifiedSignedIn() &&
+          isValidId(articleId) &&
+          isValidId(photoId) &&
+          isAdmin();
+      }
+    }
+
+    match /siteImages/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.aspectMode in ['default', 'landscape', 'wide', 'portrait', 'square', 'auto'];
+      allow create: if isVerifiedSignedIn() &&
+        isValidId(slotId) &&
+        isValidSiteImage(incoming(), slotId) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedSignedIn() &&
+        isValidId(slotId) &&
+        isValidSiteImage(incoming(), slotId) &&
+        incoming().slotId == existing().slotId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'aspectMode', 'objectPosition', 'alt', 'updatedBy', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(slotId) && isAdmin();
+    }
+
+    // =========================================================================
+    // 6. PII-ISOLATED LEAD COLLECTIONS (Public Write-Once, Admin-Only Read/Manage)
+    // =========================================================================
+    match /inquiries/{inquiryId} {
+      allow get: if isVerifiedSignedIn() && isValidId(inquiryId) && isAdmin();
+      allow list: if isVerifiedSignedIn() && isAdmin();
+      allow create: if isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().status == 'New' &&
+        incoming().privacyAccepted == true &&
+        'privacyNoticeVersion' in incoming() &&
+        'marketingOptIn' in incoming() &&
+        'consentSource' in incoming() &&
+        'consentWording' in incoming() &&
+        incoming().createdAt == request.time &&
+        !('updatedAt' in incoming());
+      allow update: if isVerifiedSignedIn() &&
+        isValidId(inquiryId) &&
+        isValidInquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        isAdmin();
+      allow delete: if isVerifiedSignedIn() && isValidId(inquiryId) && isAdmin();
+    }
+
+    match /downloadRequests/{requestId} {
+      allow get: if isVerifiedSignedIn() && isValidId(requestId) && isAdmin();
+      allow list: if isVerifiedSignedIn() && isAdmin();
+      allow create: if isValidId(requestId) &&
+        isValidDownloadRequest(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedSignedIn() && isValidId(requestId) && isAdmin();
+    }
+
+    // =========================================================================
+    // 7. ADMIN ALLOWLIST (Verified Staff Google Emails)
+    // =========================================================================
+    match /approvedAdmins/{adminEmail} {
+      allow get: if isVerifiedSignedIn() &&
+        isValidEmailDocId(adminEmail) &&
+        (request.auth.token.email.lower() == adminEmail || isAdmin());
+      allow list: if isVerifiedSignedIn() && isAdmin();
+      allow create: if isVerifiedSignedIn() &&
+        isValidEmailDocId(adminEmail) &&
+        isValidApprovedAdmin(incoming(), adminEmail) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedSignedIn() &&
+        isValidEmailDocId(adminEmail) &&
+        !(adminEmail in [
+          'chukwumanwala@gmail.com',
+          'info@cisl.africa',
+          'clearimpactservices@gmail.com'
+        ]) &&
+        isAdmin();
+    }
+  }
+}

@@ -4,10 +4,11 @@
  */
 
 import React from 'react';
-import { Mail, Phone, MapPin, MessageSquare, ArrowRight, Lock } from 'lucide-react';
+import { Mail, Phone, MapPin, MessageSquare, ArrowRight } from 'lucide-react';
 import { PageId } from '../types';
 import { CONTACT_INFO } from '../data';
 import { CislLogo } from './PartnerLogos';
+import { triggerOpenPrivacyPreferences } from '../lib/privacy';
 
 interface FooterProps {
   setActivePage: (page: PageId) => void;
@@ -28,10 +29,10 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
         {/* Top Editorial Contact Strip */}
         <div className="pb-12 mb-12 border-b border-[#1E4373] flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-left">
           <div className="space-y-2 max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+            <span className="text-xs font-semibold tracking-wide text-[#EF5A3F] block">
               Start a conversation
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
               Need support across education systems, corporate training, youth initiatives, or hospitality technology?
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
@@ -43,7 +44,7 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
             <button
               type="button"
               onClick={() => onOpenInquiry('')}
-              className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+              className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
             >
               <span>Make an enquiry</span>
               <ArrowRight className="w-4 h-4" />
@@ -73,10 +74,10 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
               <CislLogo className="h-9 shrink-0" darkForce={true} />
               <div className="h-6 w-px bg-slate-700" />
               <div className="flex flex-col">
-                <span className="font-display font-bold text-sm text-white group-hover:text-[#EF5A3F] transition-colors leading-none">
+                <span className="font-display font-semibold text-sm text-white group-hover:text-[#EF5A3F] transition-colors leading-none">
                   Clear Impact Services
                 </span>
-                <span className="font-mono text-[9px] tracking-widest text-slate-400 uppercase mt-1 leading-none">
+                <span className="text-[11px] text-slate-400 mt-1 leading-none">
                   Limited · Nigeria
                 </span>
               </div>
@@ -246,20 +247,61 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
           </div>
         </div>
 
-        {/* Bottom Legal & Admin Access Bar */}
-        <div className="pt-6 border-t border-[#1E4373] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <span>
-            © {currentYear} Clear Impact Services Limited (CISL Africa). All rights reserved.
-          </span>
-
+        {/* Legal & Governance Link Strip */}
+        <nav
+          aria-label="Legal and compliance links"
+          className="pt-6 pb-5 border-t border-[#1E4373] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-300"
+        >
           <button
             type="button"
-            onClick={() => navigate('admin')}
-            className="text-slate-400 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+            onClick={() => navigate('privacy')}
+            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
           >
-            <Lock className="w-3.5 h-3.5" />
-            <span>Admin Portal</span>
+            Privacy Policy
           </button>
+          <button
+            type="button"
+            onClick={() => navigate('terms')}
+            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+          >
+            Terms of Use
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('cookies')}
+            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+          >
+            Cookie &amp; Storage Policy
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('refunds')}
+            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+          >
+            Engagement &amp; Refund Policy
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('accessibility')}
+            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+          >
+            Accessibility &amp; Security
+          </button>
+          <button
+            type="button"
+            onClick={triggerOpenPrivacyPreferences}
+            className="text-slate-200 font-semibold hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+          >
+            Privacy Preferences
+          </button>
+        </nav>
+
+        {/* Bottom Legal Bar */}
+        <div className="pt-4 border-t border-[#1E4373]/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-300">
+          <span>
+            © {currentYear} {CONTACT_INFO.companyName} ({CONTACT_INFO.tradingName}). All rights reserved.
+          </span>
+          <span>Registered in Nigeria · Port Harcourt, Rivers State</span>
         </div>
       </div>
     </footer>

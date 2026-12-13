@@ -1,0 +1,523 @@
+{
+  "entities": {
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Publicly visible directorate or staff member profile managed by approved CISL administrators.",
+      "type": "object",
+      "properties": {
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Department or directorate unit name."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full name of the team member."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Job title or advisory role."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Short professional biography."
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["directorate", "team"],
+          "description": "Whether the member appears in Executive Directorate or Team Members."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Optional sanitized HTTPS URL or compressed portrait data URI."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["department", "name", "role", "bio", "tier", "order", "updatedAt"]
+    },
+    "GalleryAlbum": {
+      "title": "GalleryAlbum",
+      "description": "Publicly visible project gallery album metadata and cover photo.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Album title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["training", "hospitality", "youth", "school"],
+          "description": "Business category filter tag."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "City, state, or venue location."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Album context and summary."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Cover photo HTTPS URL or compressed raster data URI."
+        },
+        "photoCount": {
+          "type": "number",
+          "description": "Count of additional album photos stored in subcollection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["title", "category", "location", "description", "photoCount", "createdAt", "updatedAt"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Individual additional photo belonging to a GalleryAlbum subcollection.",
+      "type": "object",
+      "properties": {
+        "albumId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent gallery album document ID."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400000,
+          "description": "Sanitized HTTPS URL or compressed raster data URI."
+        },
+        "order": {
+          "type": "number",
+          "description": "Order index within the album."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["albumId", "imageUrl", "order", "createdAt"]
+    },
+    "BlogArticle": {
+      "title": "BlogArticle",
+      "description": "Publicly visible insights article managed by CISL administrators.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Article headline."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Ed-Tech", "Cybersecurity", "Corporate Leadership", "Hospitality Tech"],
+          "description": "Editorial category."
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Author name or editorial desk."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Published date label."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Short excerpt."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000,
+          "description": "Full article body text."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "description": "Optional cover image HTTPS URL or compressed data URI."
+        },
+        "photoCount": {
+          "type": "number",
+          "description": "Count of additional article gallery photos stored in subcollection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["title", "category", "author", "date", "summary", "content", "photoCount", "createdAt", "updatedAt"]
+    },
+    "ArticlePhoto": {
+      "title": "ArticlePhoto",
+      "description": "Individual additional photo belonging to a BlogArticle subcollection.",
+      "type": "object",
+      "properties": {
+        "articleId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent article document ID."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400000,
+          "description": "Sanitized HTTPS URL or compressed raster data URI."
+        },
+        "order": {
+          "type": "number",
+          "description": "Order index within the article gallery."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["articleId", "imageUrl", "order", "createdAt"]
+    },
+    "InquirySubmission": {
+      "title": "InquirySubmission",
+      "description": "PII-isolated customer consultation enquiry created by public visitors and readable only by approved CISL admins.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Visitor full name."
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Organization, school, hotel, or [Individual]."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Visitor email address."
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Optional visitor phone or WhatsApp number (empty or 5-40 characters)."
+        },
+        "serviceCategory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Selected CISL business area or service."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Project or training requirements brief."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Closed"],
+          "description": "Lead workflow status."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["modal", "contact_page", "chat_offline"],
+          "description": "Intake form source."
+        },
+        "privacyAccepted": {
+          "type": "boolean",
+          "description": "Explicit acknowledgement of the CISL Privacy Policy at submission."
+        },
+        "privacyNoticeVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Version identifier of the privacy notice displayed at capture."
+        },
+        "marketingOptIn": {
+          "type": "boolean",
+          "description": "Unbundled, optional opt-in for CISL updates and programme briefs."
+        },
+        "consentSource": {
+          "type": "string",
+          "enum": ["modal", "contact_page", "chat_offline"],
+          "description": "Form surface where consent was captured."
+        },
+        "consentWording": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Exact privacy acknowledgement wording shown to the visitor."
+        },
+        "guardianConfirmed": {
+          "type": "boolean",
+          "description": "Optional confirmation of adult/guardian authority for youth-related enquiries."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest admin status update."
+        }
+      },
+      "required": [
+        "fullName",
+        "organization",
+        "email",
+        "phone",
+        "serviceCategory",
+        "message",
+        "status",
+        "source",
+        "privacyAccepted",
+        "privacyNoticeVersion",
+        "marketingOptIn",
+        "consentSource",
+        "consentWording",
+        "createdAt"
+      ]
+    },
+    "DownloadRequest": {
+      "title": "DownloadRequest",
+      "description": "PII-isolated official brief email request log with verifiable consent proof, write-only for visitors and readable only by approved CISL admins.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Visitor name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Visitor work email."
+        },
+        "requestedDocument": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Title of the CISL programme brief requested by email."
+        },
+        "privacyAccepted": {
+          "type": "boolean",
+          "description": "Explicit acknowledgement of the CISL Privacy Policy at submission."
+        },
+        "privacyNoticeVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Version identifier of the privacy notice displayed at capture."
+        },
+        "marketingOptIn": {
+          "type": "boolean",
+          "description": "Unbundled, optional opt-in for CISL updates."
+        },
+        "consentSource": {
+          "type": "string",
+          "enum": ["resource_library"],
+          "description": "Form surface where consent was captured."
+        },
+        "consentWording": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400,
+          "description": "Exact privacy acknowledgement wording shown to the visitor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "requestedDocument",
+        "privacyAccepted",
+        "privacyNoticeVersion",
+        "marketingOptIn",
+        "consentSource",
+        "consentWording",
+        "createdAt"
+      ]
+    },
+    "ApprovedAdmin": {
+      "title": "ApprovedAdmin",
+      "description": "Approved CISL staff Google account email authorized to access /admin and mutate CMS or lead records.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "Lowercase Google email address."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Staff name or role label."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 254,
+          "description": "Email of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "label", "addedBy", "createdAt"]
+    },
+    "SiteImage": {
+      "title": "SiteImage",
+      "description": "Publicly visible website image slot override (hero, practice panel, project, training, hospitality, or service photo) managed by approved CISL administrators.",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable website image slot identifier matching document ID."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 350000,
+          "description": "Sanitized HTTPS URL, relative asset path, or compressed raster data URI."
+        },
+        "aspectMode": {
+          "type": "string",
+          "enum": ["default", "landscape", "wide", "portrait", "square", "auto"],
+          "description": "Optional portrait/landscape container framing mode."
+        },
+        "objectPosition": {
+          "type": "string",
+          "enum": ["center", "top", "bottom"],
+          "description": "Focal alignment so faces or subjects are never cropped awkwardly."
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional accessible image description."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 254,
+          "description": "Verified admin email that last updated the slot."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": ["slotId", "imageUrl", "aspectMode", "objectPosition", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/team/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Public Team Directory profiles; readable by all visitors, writable only by verified approved CISL admins."
+    },
+    "/gallery/{albumId}": {
+      "schema": { "$ref": "#/entities/GalleryAlbum" },
+      "description": "Public Project Gallery albums; readable by all visitors, writable only by verified approved CISL admins."
+    },
+    "/gallery/{albumId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Subcollection of additional album images for each gallery album; public read, admin write with parent existence check."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/BlogArticle" },
+      "description": "Public Insights & Articles; readable by all visitors, writable only by verified approved CISL admins."
+    },
+    "/articles/{articleId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/ArticlePhoto" },
+      "description": "Subcollection of additional gallery photos attached to an insights article; public read, admin write with parent existence check."
+    },
+    "/siteImages/{slotId}": {
+      "schema": { "$ref": "#/entities/SiteImage" },
+      "description": "Public website editorial photo overrides across all pages; readable by all visitors, writable and resettable only by verified approved CISL admins."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/InquirySubmission" },
+      "description": "Private customer enquiries; publicly creatable with strict schema and status=New, readable and updatable only by approved CISL admins."
+    },
+    "/downloadRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DownloadRequest" },
+      "description": "Private resource library unlock submissions; publicly creatable, readable and deletable only by approved CISL admins."
+    },
+    "/approvedAdmins/{adminEmail}": {
+      "schema": { "$ref": "#/entities/ApprovedAdmin" },
+      "description": "Allowlist of approved CISL administrator emails; self-get allowed for verified signed-in users, list/create/delete restricted to existing admins."
+    }
+  }
+}

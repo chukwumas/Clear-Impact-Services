@@ -8,6 +8,8 @@ import { Briefcase, Shield, Palette, CheckCircle2, ArrowRight } from 'lucide-rea
 import { CORE_SERVICES, EDITORIAL_MEDIA, TRAINING_PROGRAMS } from '../data';
 import { PageId } from '../types';
 import { SmartHostLogo } from '../components/PartnerLogos';
+import ScrollReveal from '../components/ScrollReveal';
+import EditableImage from '../components/EditableImage';
 
 interface AdvisoryViewProps {
   onOpenInquiry: (service: string) => void;
@@ -27,10 +29,10 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
       <section className="bg-[#0B2545] text-white py-16 sm:py-20 border-b border-[#183862]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5 text-left">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+            <span className="text-xs font-semibold tracking-wide text-[#EF5A3F] block">
               Strategy, Workforce Training &amp; Technology Security
             </span>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-tight text-white">
               Corporate Advisory
             </h1>
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
@@ -41,7 +43,7 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
               <button
                 type="button"
                 onClick={() => onOpenInquiry('Corporate Advisory')}
-                className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Request advisory consultation</span>
                 <ArrowRight className="w-4 h-4" />
@@ -62,28 +64,25 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-lg overflow-hidden border border-[#1E4373] bg-[#07111F] aspect-[4/3]">
-              <img
-                src={EDITORIAL_MEDIA.corporateAdvisory}
-                alt="Senior leadership cohort reviewing strategy briefs in a sunlit studio"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            </div>
+            <EditableImage
+              slotId="advisory-hero"
+              fallbackSrc={EDITORIAL_MEDIA.corporateAdvisory}
+              fallbackAlt="Senior leadership cohort reviewing strategy briefs in a sunlit studio"
+              defaultAspectClass="aspect-[4/3]"
+              containerClassName="rounded-lg border border-[#1E4373] bg-[#07111F]"
+            />
           </div>
         </div>
       </section>
 
       {/* Consulting & Executive Training Programmes */}
       <section className="bg-[#FAF8F4] py-20 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
           <div className="max-w-3xl space-y-2">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+            <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
               Executive Training &amp; Consulting
             </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#0B2545]">
+            <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#0B2545]">
               Structured programmes built for leadership and operational teams.
             </h2>
           </div>
@@ -95,22 +94,19 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
                 className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="aspect-[16/9] bg-[#EFE9DD] border-b border-[#E4DDD1] overflow-hidden">
-                    <img
-                      src={prog.imageUrl}
-                      alt={prog.title}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                  </div>
+                  <EditableImage
+                    slotId={`training-${prog.id}`}
+                    fallbackSrc={prog.imageUrl}
+                    fallbackAlt={prog.title}
+                    defaultAspectClass="aspect-[16/10]"
+                    containerClassName="bg-[#EFE9DD] border-b border-[#E4DDD1]"
+                  />
                   <div className="p-6 sm:p-8 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#4A5A70]">
-                      <span className="text-[#EF5A3F] font-semibold uppercase">{prog.duration}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A5A70]">
+                      <span className="text-[#C23B22] font-semibold">{prog.duration}</span>
                       <span>{prog.targetAudience}</span>
                     </div>
-                    <h3 className="font-display text-2xl font-bold text-[#0B2545]">
+                    <h3 className="font-display text-2xl font-semibold text-[#0B2545]">
                       {prog.title}
                     </h3>
                     <p className="text-sm text-[#334660] leading-relaxed">
@@ -131,7 +127,7 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
                   <button
                     type="button"
                     onClick={() => onOpenInquiry(`Corporate Advisory — ${prog.title}`)}
-                    className="text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="text-sm font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>Request cohort booking</span>
                     <ArrowRight className="w-4 h-4" />
@@ -140,18 +136,18 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
               </article>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Practice Areas: Strategy, Cybersecurity & Brand Systems */}
       <section className="bg-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Practice 1: Consulting */}
             {consulting && (
               <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-lg p-7 flex flex-col justify-between space-y-6">
                 <div className="space-y-4">
-                  <Briefcase className="w-6 h-6 text-[#EF5A3F]" />
+                  <Briefcase className="w-6 h-6 text-[#C23B22]" />
                   <h3 className="font-display text-xl font-bold text-[#0B2545]">
                     {consulting.title}
                   </h3>
@@ -170,7 +166,7 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
                 <button
                   type="button"
                   onClick={() => onOpenInquiry(consulting.title)}
-                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] inline-flex items-center gap-1 cursor-pointer"
+                  className="text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>Enquire on consulting</span>
                   <ArrowRight className="w-4 h-4" />
@@ -204,7 +200,7 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
                 <button
                   type="button"
                   onClick={() => onOpenInquiry(cybersecurity.title)}
-                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] inline-flex items-center gap-1 cursor-pointer"
+                  className="text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>Enquire on security &amp; IT</span>
                   <ArrowRight className="w-4 h-4" />
@@ -235,7 +231,7 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
                 <button
                   type="button"
                   onClick={() => onOpenInquiry(branding.title)}
-                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] inline-flex items-center gap-1 cursor-pointer"
+                  className="text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>Enquire on branding &amp; media</span>
                   <ArrowRight className="w-4 h-4" />
@@ -267,7 +263,7 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
               </button>
             )}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

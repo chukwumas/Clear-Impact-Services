@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { HOSPITALITY_SERVICES, CONTACT_INFO, EDITORIAL_MEDIA } from '../data';
 import { PageId } from '../types';
+import ScrollReveal from '../components/ScrollReveal';
+import EditableImage from '../components/EditableImage';
 
 interface HospitalityViewProps {
   onOpenInquiry: (service: string) => void;
@@ -34,21 +36,21 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
   const getServiceIcon = (id: string) => {
     switch (id) {
       case 'smart-locks':
-        return <KeyRound className="w-5 h-5 text-[#EF5A3F]" />;
+        return <KeyRound className="w-5 h-5 text-[#C23B22]" />;
       case 'pms-software':
-        return <MonitorCheck className="w-5 h-5 text-[#EF5A3F]" />;
+        return <MonitorCheck className="w-5 h-5 text-[#C23B22]" />;
       case 'security-access':
-        return <ShieldCheck className="w-5 h-5 text-[#EF5A3F]" />;
+        return <ShieldCheck className="w-5 h-5 text-[#C23B22]" />;
       case 'digital-transformation':
-        return <Cpu className="w-5 h-5 text-[#EF5A3F]" />;
+        return <Cpu className="w-5 h-5 text-[#C23B22]" />;
       case 'hotel-setup':
-        return <Wrench className="w-5 h-5 text-[#EF5A3F]" />;
+        return <Wrench className="w-5 h-5 text-[#C23B22]" />;
       case 'staff-training':
-        return <GraduationCap className="w-5 h-5 text-[#EF5A3F]" />;
+        return <GraduationCap className="w-5 h-5 text-[#C23B22]" />;
       case 'procurement-partnerships':
-        return <ShoppingBag className="w-5 h-5 text-[#EF5A3F]" />;
+        return <ShoppingBag className="w-5 h-5 text-[#C23B22]" />;
       default:
-        return <KeyRound className="w-5 h-5 text-[#EF5A3F]" />;
+        return <KeyRound className="w-5 h-5 text-[#C23B22]" />;
     }
   };
 
@@ -58,10 +60,10 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
       <section className="bg-[#0B2545] text-white py-16 sm:py-20 border-b border-[#183862]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5 text-left">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+            <span className="text-xs font-semibold tracking-wide text-[#EF5A3F] block">
               Hospitality Technology &amp; Operations
             </span>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-tight text-white">
               Total Hospitality Solutions
             </h1>
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
@@ -72,7 +74,7 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
               <button
                 type="button"
                 onClick={() => onOpenInquiry('Hospitality Solutions')}
-                className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Request hospitality consultation</span>
                 <ArrowRight className="w-4 h-4" />
@@ -91,28 +93,25 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-lg overflow-hidden border border-[#1E4373] bg-[#07111F] aspect-[4/3]">
-              <img
-                src={EDITORIAL_MEDIA.hospitalityLock}
-                alt="Smart electronic door lock mounted on a modern hotel guest room door"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            </div>
+            <EditableImage
+              slotId="hospitality-hero"
+              fallbackSrc={EDITORIAL_MEDIA.hospitalityLock}
+              fallbackAlt="Smart electronic door lock mounted on a modern hotel guest room door"
+              defaultAspectClass="aspect-[4/3]"
+              containerClassName="rounded-lg border border-[#1E4373] bg-[#07111F]"
+            />
           </div>
         </div>
       </section>
 
       {/* Interactive 7-Pillar Service Explorer */}
       <section className="bg-[#FAF8F4] py-20 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
           <div className="max-w-3xl space-y-2">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+            <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
               Service Scope
             </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#0B2545]">
+            <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#0B2545]">
               Seven connected pillars for dependable hotel operations.
             </h2>
             <p className="text-sm sm:text-base text-[#4A5A70]">
@@ -136,7 +135,7 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
                       : 'bg-white text-[#334660] border-[#D7CFC2] hover:border-[#0B2545]'
                   }`}
                 >
-                  <span className="font-mono opacity-75">0{index + 1}</span>
+                  <span className="tabular-nums opacity-75">0{index + 1}</span>
                   <span>{service.title}</span>
                 </button>
               );
@@ -150,10 +149,10 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
                   {getServiceIcon(selectedService.id)}
                 </div>
                 <div>
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#EF5A3F] block">
+                  <span className="text-xs font-semibold text-[#C23B22] block">
                     {selectedService.tagline}
                   </span>
-                  <h3 className="font-display text-2xl font-bold text-[#0B2545] mt-0.5">
+                  <h3 className="font-display text-2xl font-semibold text-[#0B2545] mt-0.5">
                     {selectedService.title}
                   </h3>
                 </div>
@@ -164,7 +163,7 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
               </p>
 
               <div className="space-y-3 pt-2 border-t border-[#EEE8DE]">
-                <h4 className="font-mono text-xs uppercase tracking-wider text-[#4A5A70]">
+                <h4 className="font-sans text-xs font-semibold text-[#4A5A70]">
                   Key Operational Deliverables
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -178,17 +177,17 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
               </div>
 
               <div className="bg-[#FAF8F4] border border-[#E4DDD1] rounded-md p-4 space-y-2">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-[#4A5A70] block">
+                <span className="text-xs font-semibold text-[#4A5A70] block">
                   Technical &amp; Delivery Highlights
                 </span>
-                <div className="flex flex-wrap gap-2">
-                  {selectedService.specs.map((spec) => (
-                    <span
-                      key={spec}
-                      className="px-3 py-1 rounded bg-white border border-[#D7CFC2] font-mono text-xs text-[#0B2545]"
-                    >
-                      {spec}
-                    </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[#0B2545] font-medium">
+                  {selectedService.specs.map((spec, idx) => (
+                    <React.Fragment key={spec}>
+                      <span>{spec}</span>
+                      {idx < selectedService.specs.length - 1 && (
+                        <span aria-hidden="true" className="text-[#94A3B8]">·</span>
+                      )}
+                    </React.Fragment>
                   ))}
                 </div>
               </div>
@@ -197,7 +196,7 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
                 <button
                   type="button"
                   onClick={() => onOpenInquiry(`Hospitality Solutions — ${selectedService.title}`)}
-                  className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors inline-flex items-center gap-2 cursor-pointer"
                 >
                   <span>Enquire on {selectedService.title}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -206,19 +205,16 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
             </div>
 
             <div className="lg:col-span-5 space-y-4">
-              <div className="rounded-lg overflow-hidden aspect-[4/3] bg-[#EFE9DD] border border-[#E4DDD1]">
-                <img
-                  src={selectedService.imageUrl}
-                  alt={selectedService.title}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
+              <EditableImage
+                slotId={`hosp-${selectedService.id}`}
+                fallbackSrc={selectedService.imageUrl}
+                fallbackAlt={selectedService.title}
+                defaultAspectClass="aspect-[4/3]"
+                containerClassName="rounded-lg bg-[#EFE9DD] border border-[#E4DDD1]"
+              />
 
               <div className="p-5 rounded-md border border-[#E4DDD1] bg-[#FAF8F4] space-y-2">
-                <h4 className="font-display font-bold text-sm text-[#0B2545]">
+                <h4 className="font-display font-semibold text-sm text-[#0B2545]">
                   Local Commissioning &amp; After-Sales Support
                 </h4>
                 <p className="text-xs text-[#4A5A70] leading-relaxed">
@@ -227,24 +223,24 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
               </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Retrofit vs New Build Section */}
       <section className="bg-white py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
           <div className="max-w-3xl space-y-2">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+            <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
               Implementation Pathways
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
               Structured for both existing properties and new builds.
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-[#FAF8F4] border border-[#E4DDD1] rounded-lg p-8 space-y-4">
-              <Wrench className="w-6 h-6 text-[#EF5A3F]" />
+              <Wrench className="w-6 h-6 text-[#C23B22]" />
               <h3 className="font-display text-xl font-bold text-[#0B2545]">
                 Door Lock &amp; Systems Retrofit
               </h3>
@@ -317,7 +313,7 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
               </div>
             )}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

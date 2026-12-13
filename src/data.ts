@@ -31,17 +31,18 @@ export const EDITORIAL_MEDIA = {
 
 export const CONTACT_INFO = {
   companyName: "Clear Impact Services Limited",
+  tradingName: "CISL Africa",
+  jurisdiction: "Federal Republic of Nigeria (Corporate Affairs Commission)",
+  cacRcNumber: "Registered in Nigeria (RC number available on formal proposals & invoices)",
+  tin: "Registered Corporate TIN (available on formal invoices & tax documentation)",
   address: "Plot 114 Rumuosi / Rumuagholu Road, Off Airport Road, Rumuosi, Port Harcourt, Rivers State, Nigeria",
   phones: ["08037762620", "09020147466"],
-  email: "clearimpactservicers@gmail.com",
+  email: "info@cisl.africa",
   taglines: [
     "Professional Solutions With Lasting Impact",
     "Transforming Organizations Through Training, Technology & Innovation"
   ],
   socials: {
-    facebook: "#",
-    twitter: "#",
-    linkedin: "#",
     whatsapp: "https://wa.me/2348037762620?text=Hello%20Clear%20Impact%20Services,%20I%20would%20like%20to%20inquire%20about%20your%20professional%20services..."
   }
 };
@@ -67,7 +68,7 @@ export const CORE_SERVICES: ServicePillar[] = [
   {
     id: "international-exams",
     title: "International Examination Support",
-    shortDescription: "Certified guidance and testing preparation support for global excellence.",
+    shortDescription: "Structured guidance and testing preparation support for international examination readiness.",
     iconName: "Globe",
     imageUrl: projectTeenTalentImg,
     details: [
@@ -183,9 +184,9 @@ export const HOSPITALITY_SERVICES: HospitalityService[] = [
     description: "Smart card, PIN, and compatible mobile access for guest rooms, offices, and restricted areas. Centralized control that isolates administrative zones while ensuring guest peace of mind.",
     features: [
       "Zoned access control for elevators, gyms, and VIP suites",
-      "Staff master key management with instant revocation",
+      "Staff master key management with prompt credential revocation",
       "Back-of-house security barriers and executive office locks",
-      "Time-restricted staff passes with instant activity logging"
+      "Time-restricted staff passes with automated activity logging"
     ],
     specs: ["Encrypted credential cards", "Mifare / RFID compatible", "Zoned staff permissions", "Entry audit logs"],
     imageUrl: hospitalityLockImg
@@ -221,7 +222,7 @@ export const HOSPITALITY_SERVICES: HospitalityService[] = [
   {
     id: "staff-training",
     title: "Staff Training",
-    tagline: "World-Class Guest Service & Systems Proficiency",
+    tagline: "Disciplined Guest Service & Systems Proficiency",
     description: "Guest service, front desk operations, digital systems, and leadership development. Build a disciplined, hospitality-first workforce capable of delivering consistent guest standards.",
     features: [
       "Front-desk etiquette, telephone handling, and crisis management",
@@ -235,8 +236,8 @@ export const HOSPITALITY_SERVICES: HospitalityService[] = [
   {
     id: "procurement-partnerships",
     title: "Procurement & Partnerships",
-    tagline: "Trusted Supply of Equipment, Smart Locks & FF&E",
-    description: "Smart locks, furniture, fittings, equipment, and guest room technology through trusted partners. Coordinated sourcing with dedicated local implementation and after-sales technical support.",
+    tagline: "Coordinated Supply of Equipment, Smart Locks & FF&E",
+    description: "Smart locks, furniture, fittings, equipment, and guest room technology through vetted supply channels. Coordinated sourcing with dedicated local implementation and after-sales technical support.",
     features: [
       "Direct procurement of smart door locks and keycard encoders",
       "Hotel safes, mini-bars, and energy-saving switches",
@@ -446,33 +447,33 @@ export const DOWNLOADS_CATALOG: DownloadItem[] = [
     id: "doc-2",
     title: "WAEC E-Study School Onboarding Brief",
     category: "Educational",
-    fileSize: "1.1 MB (PDF)",
+    fileSize: "Programme Brief · Email Delivery",
     description: "Summary of WAEC E-Study digital features, CBT readiness requirements, and institutional licensing steps.",
-    filePath: "#"
+    filePath: ""
   },
   {
     id: "doc-1",
     title: "Clear Impact Services Limited Corporate Profile",
     category: "Corporate",
-    fileSize: "2.4 MB (PDF)",
+    fileSize: "Corporate Profile · Email Delivery",
     description: "Overview of our educational technology, corporate advisory, youth programmes, and hospitality technology capabilities.",
-    filePath: "#"
+    filePath: ""
   },
   {
     id: "doc-3",
     title: "Executive Training & Capacity Building Calendar",
     category: "Schedules",
-    fileSize: "820 KB (PDF)",
+    fileSize: "Schedule Overview · Email Delivery",
     description: "Curriculum outlines, delivery formats, and group booking options for Operational Excellence and Leadership programmes.",
-    filePath: "#"
+    filePath: ""
   },
   {
     id: "doc-hospitality",
     title: "Total Hospitality Solutions & Smart Hotel Guide",
     category: "Hospitality",
-    fileSize: "3.2 MB (PDF)",
+    fileSize: "Technical Guide · Email Delivery",
     description: "Specifications overview on RFID/BLE smart locks, PMS workflows, room automation, and hospitality staff training.",
-    filePath: "#"
+    filePath: ""
   }
 ];
 

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Clear Impact Services Limited</title>
+    <script>
+      // Static GitHub Pages SPA deep-link redirect (restores routes like /admin, /education, /contact)
+      (function () {
+        var path = window.location.pathname;
+        var search = window.location.search;
+        var hash = window.location.hash;
+        if (path && path !== '/' && path !== '/index.html') {
+          var target = '/?p=' + encodeURIComponent(path + search) + hash;
+          window.location.replace(target);
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

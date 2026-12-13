@@ -15,6 +15,8 @@ import {
   WaecEStudyLogo,
   WaecVerifyLogo
 } from '../components/PartnerLogos';
+import ScrollReveal from '../components/ScrollReveal';
+import EditableImage from '../components/EditableImage';
 
 interface HomeViewProps {
   setActivePage: (page: PageId) => void;
@@ -76,11 +78,11 @@ export default function HomeView({
       <section className="bg-[#FAF8F4] border-b border-[#E4DDD1] py-14 sm:py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-6 space-y-6 text-left">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold">
+            <p className="text-sm font-medium tracking-wide text-[#C23B22]">
               Clear Impact Services Limited · Nigeria
             </p>
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-extrabold text-[#0B2545] tracking-tight leading-[1.08]">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-semibold text-[#0B2545] tracking-tight leading-[1.06]">
               Practical expertise. Lasting impact.
             </h1>
 
@@ -136,19 +138,16 @@ export default function HomeView({
 
           <div className="lg:col-span-6">
             <figure className="space-y-3">
-              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#EFE9DD] aspect-[4/3]">
-                <img
-                  src={EDITORIAL_MEDIA.heroEnterprise}
-                  alt="Clear Impact Services leadership and advisory team collaborating in Port Harcourt"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
+              <EditableImage
+                slotId="home-hero"
+                fallbackSrc={EDITORIAL_MEDIA.heroEnterprise}
+                fallbackAlt="Clear Impact Services leadership and advisory team collaborating in Port Harcourt"
+                defaultAspectClass="aspect-[4/3]"
+                containerClassName="rounded-lg border border-[#E4DDD1] bg-[#EFE9DD]"
+              />
               <figcaption className="flex items-center justify-between text-xs text-[#4A5A70] px-1">
-                <span>Advisory, systems deployment & institutional capability</span>
-                <span className="font-mono">Port Harcourt · Nigeria</span>
+                <span>Advisory, systems deployment &amp; institutional capability</span>
+                <span className="font-medium text-[#0B2545]">Port Harcourt · Nigeria</span>
               </figcaption>
             </figure>
           </div>
@@ -160,35 +159,32 @@ export default function HomeView({
          ===================================================================== */}
       <section id="home-business-modules" className="bg-white py-20 lg:py-24 border-b border-[#E4DDD1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 text-left">
-          <div className="max-w-3xl space-y-3">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+          <ScrollReveal className="max-w-3xl space-y-3">
+            <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
               What We Do
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B2545] tracking-tight">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B2545] tracking-tight">
               Customer-focused practices built around real operational needs.
             </h2>
             <p className="text-base text-[#4A5A70] leading-relaxed">
               Whether equipping a school for digital testing, building organizational capacity, mentoring young innovators, or modernizing a hotel property, each practice pairs technical implementation with people development.
             </p>
-          </div>
+          </ScrollReveal>
 
           {/* 1st — Education & Assessment Solutions */}
-          <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
+          <ScrollReveal as="article" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
             <div className="lg:col-span-5">
-              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#FAF8F4] aspect-[4/3]">
-                <img
-                  src={EDITORIAL_MEDIA.educationCbt}
-                  alt="Nigerian secondary school students learning inside a digital CBT workstation room"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
+              <EditableImage
+                slotId="home-practice-education"
+                fallbackSrc={EDITORIAL_MEDIA.educationCbt}
+                fallbackAlt="Nigerian secondary school students learning inside a digital CBT workstation room"
+                defaultAspectClass="aspect-[4/3]"
+                containerClassName="rounded-lg border border-[#E4DDD1] bg-[#FAF8F4]"
+              />
             </div>
 
             <div className="lg:col-span-7 space-y-5">
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
                 Education &amp; Assessment Solutions
               </h3>
 
@@ -222,16 +218,16 @@ export default function HomeView({
                 <button
                   type="button"
                   onClick={() => onOpenInquiry('Education & Assessment Solutions')}
-                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                  className="text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] cursor-pointer"
                 >
                   Enquire on education →
                 </button>
               </div>
             </div>
-          </article>
+          </ScrollReveal>
 
           {/* 2nd — Corporate Advisory & Public Sector */}
-          <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
+          <ScrollReveal as="article" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
             <div className="lg:col-span-7 order-2 lg:order-1 space-y-5">
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
                 Corporate &amp; Public Sector Advisory
@@ -267,7 +263,7 @@ export default function HomeView({
                 <button
                   type="button"
                   onClick={() => onOpenInquiry('Corporate Advisory')}
-                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                  className="text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] cursor-pointer"
                 >
                   Enquire on advisory →
                 </button>
@@ -275,36 +271,30 @@ export default function HomeView({
             </div>
 
             <div className="lg:col-span-5 order-1 lg:order-2">
-              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#FAF8F4] aspect-[4/3]">
-                <img
-                  src={EDITORIAL_MEDIA.corporateAdvisory}
-                  alt="Senior professionals participating in an executive strategy and training session"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
+              <EditableImage
+                slotId="home-practice-advisory"
+                fallbackSrc={EDITORIAL_MEDIA.corporateAdvisory}
+                fallbackAlt="Senior professionals participating in an executive strategy and training session"
+                defaultAspectClass="aspect-[4/3]"
+                containerClassName="rounded-lg border border-[#E4DDD1] bg-[#FAF8F4]"
+              />
             </div>
-          </article>
+          </ScrollReveal>
 
           {/* 3rd — Youth Development & Initiatives */}
-          <article className="bg-[#FAF8F4] border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <ScrollReveal as="article" className="bg-[#FAF8F4] border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-5">
-              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-white aspect-[4/3]">
-                <img
-                  src={EDITORIAL_MEDIA.teenTalent}
-                  alt="Secondary school students presenting applied innovation concepts at Teen Talent Arena"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
+              <EditableImage
+                slotId="home-practice-youth"
+                fallbackSrc={EDITORIAL_MEDIA.teenTalent}
+                fallbackAlt="Secondary school students presenting applied innovation concepts at Teen Talent Arena"
+                defaultAspectClass="aspect-[4/3]"
+                containerClassName="rounded-lg border border-[#E4DDD1] bg-white"
+              />
             </div>
 
             <div className="lg:col-span-7 space-y-5">
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
                 Youth Development &amp; Initiatives
               </h3>
 
@@ -338,16 +328,16 @@ export default function HomeView({
                 <button
                   type="button"
                   onClick={() => onOpenInquiry('Youth Development & Initiatives')}
-                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                  className="text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] cursor-pointer"
                 >
                   Enquire on youth programmes →
                 </button>
               </div>
             </div>
-          </article>
+          </ScrollReveal>
 
           {/* 4th — Hospitality Solutions */}
-          <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
+          <ScrollReveal as="article" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
             <div className="lg:col-span-7 order-2 lg:order-1 space-y-5">
               <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
                 Hospitality Solutions
@@ -383,7 +373,7 @@ export default function HomeView({
                 <button
                   type="button"
                   onClick={() => onOpenInquiry('Hospitality Solutions')}
-                  className="text-sm font-semibold text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                  className="text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] cursor-pointer"
                 >
                   Enquire on hospitality →
                 </button>
@@ -391,18 +381,15 @@ export default function HomeView({
             </div>
 
             <div className="lg:col-span-5 order-1 lg:order-2">
-              <div className="rounded-lg overflow-hidden border border-[#E4DDD1] bg-[#FAF8F4] aspect-[4/3]">
-                <img
-                  src={EDITORIAL_MEDIA.hospitalityLock}
-                  alt="Commercial smart RFID hotel door lock installed on a timber guest suite door"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
+              <EditableImage
+                slotId="home-practice-hospitality"
+                fallbackSrc={EDITORIAL_MEDIA.hospitalityLock}
+                fallbackAlt="Commercial smart RFID hotel door lock installed on a timber guest suite door"
+                defaultAspectClass="aspect-[4/3]"
+                containerClassName="rounded-lg border border-[#E4DDD1] bg-[#FAF8F4]"
+              />
             </div>
-          </article>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -410,13 +397,13 @@ export default function HomeView({
           3. SELECTED PROJECTS (WITH WORKING CATEGORY FILTER)
          ===================================================================== */}
       <section className="bg-[#FAF8F4] py-20 lg:py-24 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-2 max-w-2xl">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+              <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
                 Selected Work &amp; Programmes
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0B2545] tracking-tight">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B2545] tracking-tight">
                 Projects and initiatives across our core sectors.
               </h2>
             </div>
@@ -424,7 +411,7 @@ export default function HomeView({
             <button
               type="button"
               onClick={() => navigate('projects')}
-              className="self-start lg:self-auto text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer"
+              className="self-start lg:self-auto text-sm font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <span>View all projects</span>
               <ArrowRight className="w-4 h-4" />
@@ -460,24 +447,21 @@ export default function HomeView({
                 className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between transition-colors hover:border-[#0B2545]"
               >
                 <div>
-                  <div className="aspect-[16/10] bg-[#EFE9DD] overflow-hidden border-b border-[#E4DDD1]">
-                    <img
-                      src={project.imageUrl}
-                      alt={project.title}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                  </div>
+                  <EditableImage
+                    slotId={`project-${project.id}`}
+                    fallbackSrc={project.imageUrl}
+                    fallbackAlt={project.title}
+                    defaultAspectClass="aspect-[16/10]"
+                    containerClassName="bg-[#EFE9DD] border-b border-[#E4DDD1]"
+                  />
                   <div className="p-6 sm:p-7 space-y-3">
-                    <div className="flex items-center justify-between text-xs font-mono text-[#4A5A70]">
-                      <span className="text-[#EF5A3F] font-semibold uppercase">
+                    <div className="flex items-center justify-between text-xs text-[#4A5A70]">
+                      <span className="text-[#C23B22] font-semibold">
                         {getCategoryName(project.category)}
                       </span>
                       <span>{project.location}</span>
                     </div>
-                    <h3 className="font-display text-xl font-bold text-[#0B2545] leading-snug">
+                    <h3 className="font-display text-xl font-semibold text-[#0B2545] leading-snug">
                       {project.title}
                     </h3>
                     <p className="text-sm text-[#4A5A70] leading-relaxed">
@@ -487,11 +471,11 @@ export default function HomeView({
                 </div>
 
                 <div className="px-6 sm:px-7 py-4 border-t border-[#EEE8DE] flex items-center justify-between text-xs">
-                  <span className="font-mono text-[#4A5A70]">{project.year}</span>
+                  <span className="font-medium text-[#4A5A70]">{project.year}</span>
                   <button
                     type="button"
                     onClick={() => onOpenInquiry(`Project Enquiry: ${project.title}`)}
-                    className="font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1 cursor-pointer"
+                    className="font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1 cursor-pointer"
                   >
                     <span>Discuss similar project</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -500,19 +484,19 @@ export default function HomeView({
               </article>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* =====================================================================
           4. PURPOSEFUL NAVY SECTION: COMPANY & APPROACH
          ===================================================================== */}
       <section className="bg-[#0B2545] text-white py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left">
           <div className="lg:col-span-6 space-y-5">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+            <span className="text-xs font-semibold tracking-wide text-[#EF5A3F] block">
               Company &amp; Approach
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight leading-tight">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-white tracking-tight leading-tight">
               Built on professionalism, disciplined delivery, and strategic global alliances.
             </h2>
             <p className="text-base text-slate-300 leading-relaxed">
@@ -522,7 +506,7 @@ export default function HomeView({
               <button
                 type="button"
                 onClick={() => navigate('about')}
-                className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
               >
                 <span>About CISL &amp; Team Directory</span>
                 <ArrowRight className="w-4 h-4" />
@@ -539,14 +523,14 @@ export default function HomeView({
 
           <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div className="border-t border-[#EF5A3F] pt-5 space-y-2">
-              <span className="font-mono text-xs text-slate-400 uppercase tracking-wider">Our Vision</span>
+              <span className="text-xs font-semibold text-slate-300">Our Vision</span>
               <p className="text-sm text-slate-200 leading-relaxed">
                 To become Africa&apos;s leading impact-driven corporate, educational, and technology solutions provider, renowned for driving structural transformations across sectors.
               </p>
             </div>
 
             <div className="border-t border-slate-600 pt-5 space-y-2">
-              <span className="font-mono text-xs text-slate-400 uppercase tracking-wider">Our Mission</span>
+              <span className="text-xs font-semibold text-slate-300">Our Mission</span>
               <p className="text-sm text-slate-200 leading-relaxed">
                 To deliver innovative, sustainable, and result-oriented solutions that transform organizations, schools, businesses, and communities through professionalism and state-of-the-art technology.
               </p>
@@ -554,40 +538,40 @@ export default function HomeView({
 
             <div className="sm:col-span-2 border-t border-slate-700 pt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-300">
               <div>
-                <span className="font-display font-bold text-white block mb-1">01. Practical Scoping</span>
+                <span className="font-display font-semibold text-white block mb-1">01. Practical Scoping</span>
                 Clear assessment of existing workflows, infrastructure, and institutional goals before deployment.
               </div>
               <div>
-                <span className="font-display font-bold text-white block mb-1">02. Systems &amp; Training</span>
+                <span className="font-display font-semibold text-white block mb-1">02. Systems &amp; Training</span>
                 Pairing software and hardware commissioning with structured staff capability building.
               </div>
               <div>
-                <span className="font-display font-bold text-white block mb-1">03. Ongoing Support</span>
+                <span className="font-display font-semibold text-white block mb-1">03. Ongoing Support</span>
                 Direct local follow-through from our Port Harcourt operations team.
               </div>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* =====================================================================
           5. VERIFIED STRATEGIC ALLIANCES
          ===================================================================== */}
       <section className="bg-white py-16 lg:py-20 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+              <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
                 Strategic Alliances
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
-                Verified institutional and technology relationships.
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
+                Institutional channels and technology collaborations.
               </h2>
             </div>
             <button
               type="button"
               onClick={() => navigate('partners')}
-              className="text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
+              className="text-sm font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1.5 cursor-pointer self-start md:self-auto"
             >
               <span>Inspect alliance scopes</span>
               <ArrowRight className="w-4 h-4" />
@@ -614,7 +598,7 @@ export default function HomeView({
               <NUSAEmblem className="h-7" />
             </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* =====================================================================
@@ -623,21 +607,21 @@ export default function HomeView({
       <section className="bg-[#FAF8F4] py-20 lg:py-24 border-b border-[#E4DDD1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 text-left">
           {/* Gallery Preview */}
-          <div className="space-y-8">
+          <ScrollReveal className="space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold flex items-center gap-1.5">
+                <span className="text-xs font-semibold tracking-wide text-[#C23B22] flex items-center gap-1.5">
                   <Images className="w-3.5 h-3.5" />
                   Project Gallery
                 </span>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
                   Highlights across education, training, youth &amp; hospitality
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('gallery')}
-                className="text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+                className="text-sm font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
               >
                 <span>Open full gallery</span>
                 <ArrowRight className="w-4 h-4" />
@@ -657,6 +641,7 @@ export default function HomeView({
                       <img
                         src={item.imageUrl}
                         alt={item.title}
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
@@ -671,14 +656,14 @@ export default function HomeView({
                   <div className="p-5 space-y-1.5">
                     <div className="flex items-center justify-between text-xs text-[#4A5A70]">
                       <span className="flex items-center gap-1 truncate">
-                        <MapPin className="w-3 h-3 text-[#EF5A3F] shrink-0" />
+                        <MapPin className="w-3 h-3 text-[#C23B22] shrink-0" />
                         {item.location}
                       </span>
-                      <span className="font-mono uppercase text-[10px] text-[#0B2545] font-semibold">
+                      <span className="capitalize text-[11px] text-[#0B2545] font-semibold">
                         {item.category}
                       </span>
                     </div>
-                    <h3 className="font-display font-bold text-base text-[#0B2545] group-hover:text-[#EF5A3F] transition-colors line-clamp-1">
+                    <h3 className="font-display font-semibold text-base text-[#0B2545] group-hover:text-[#C23B22] transition-colors line-clamp-1">
                       {item.title}
                     </h3>
                     <p className="text-xs text-[#4A5A70] line-clamp-2 leading-relaxed">
@@ -688,24 +673,24 @@ export default function HomeView({
                 </button>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
 
           {/* Insights / Articles Preview */}
-          <div className="space-y-8 pt-10 border-t border-[#E4DDD1]">
+          <ScrollReveal className="space-y-8 pt-10 border-t border-[#E4DDD1]">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-1.5">
-                <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold flex items-center gap-1.5">
+                <span className="text-xs font-semibold tracking-wide text-[#C23B22] flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" />
                   Insights &amp; Briefings
                 </span>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
                   Practical perspectives from our consulting &amp; technology desks
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('blog')}
-                className="text-sm font-semibold text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+                className="text-sm font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
               >
                 <span>Read all insights</span>
                 <ArrowRight className="w-4 h-4" />
@@ -721,14 +706,14 @@ export default function HomeView({
                   className="bg-white border border-[#E4DDD1] rounded-lg p-6 text-left group hover:border-[#0B2545] transition-colors cursor-pointer flex flex-col justify-between space-y-4"
                 >
                   <div className="space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs text-[#4A5A70]">
-                      <span className="font-mono uppercase text-[#EF5A3F] font-semibold">
+                    <div className="flex items-center gap-2 text-xs text-[#4A5A70] tabular-nums">
+                      <span className="text-[#C23B22] font-semibold">
                         {article.category}
                       </span>
                       <span>·</span>
                       <span>{article.date}</span>
                     </div>
-                    <h3 className="font-display font-bold text-lg text-[#0B2545] group-hover:text-[#EF5A3F] transition-colors leading-snug line-clamp-2">
+                    <h3 className="font-display font-semibold text-lg text-[#0B2545] group-hover:text-[#C23B22] transition-colors leading-snug line-clamp-2">
                       {article.title}
                     </h3>
                     <p className="text-sm text-[#4A5A70] leading-relaxed line-clamp-3">
@@ -738,14 +723,14 @@ export default function HomeView({
 
                   <div className="pt-3 border-t border-[#EEE8DE] flex items-center justify-between text-xs font-semibold text-[#0B2545]">
                     <span className="text-[#4A5A70] font-normal">{article.author}</span>
-                    <span className="group-hover:text-[#EF5A3F] inline-flex items-center gap-1">
+                    <span className="group-hover:text-[#C23B22] inline-flex items-center gap-1">
                       Read briefing <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
                 </button>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -753,12 +738,12 @@ export default function HomeView({
           7. CLOSING CONTACT BAND
          ===================================================================== */}
       <section className="bg-[#F2EDE4] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-left">
           <div className="space-y-2 max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] font-semibold block">
+            <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
               Direct Engagement
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
               Tell us which part of your organization you want to strengthen.
             </h2>
             <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
@@ -770,7 +755,7 @@ export default function HomeView({
             <button
               type="button"
               onClick={() => onOpenInquiry('')}
-              className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+              className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
             >
               <span>Make an enquiry</span>
               <ArrowRight className="w-4 h-4" />
@@ -783,7 +768,7 @@ export default function HomeView({
               Visit Contact Page
             </button>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

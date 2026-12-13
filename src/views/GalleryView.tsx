@@ -3,10 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Eye, Images, X, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { GalleryItem } from '../types';
-import { getStoredPortfolio } from '../utils/contentStore';
+import { GALLERY_ITEMS } from '../data';
+import { fetchAlbumPhotos } from '../lib/firestoreStore';
+import ScrollReveal from '../components/ScrollReveal';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 type GalleryFilter = 'all' | 'hospitality' | 'training' | 'youth' | 'school';
 
@@ -17,9 +20,38 @@ interface GalleryViewProps {
 export default function GalleryView({ galleryItems }: GalleryViewProps) {
   const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all');
   const [activePhoto, setActivePhoto] = useState<GalleryItem | null>(null);
+  const [activeAlbumPhotos, setActiveAlbumPhotos] = useState<string[]>([]);
   const [activeAlbumIndex, setActiveAlbumIndex] = useState(0);
+  const lightboxRef = useAccessibleModal(Boolean(activePhoto), () => setActivePhoto(null));
 
-  const items = galleryItems && galleryItems.length > 0 ? galleryItems : getStoredPortfolio();
+  const items = galleryItems && galleryItems.length > 0 ? galleryItems : GALLERY_ITEMS;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!activePhoto) {
+      setActiveAlbumPhotos([]);
+      return;
+    }
+    const basePhotos = [
+      ...(activePhoto.imageUrl ? [activePhoto.imageUrl] : []),
+      ...(activePhoto.galleryImages || [])
+    ];
+    setActiveAlbumPhotos(basePhotos);
+
+    if (activePhoto.isCloudSynced && (activePhoto.photoCount || 0) > 0) {
+      fetchAlbumPhotos(activePhoto.id).then((extra) => {
+        if (!cancelled && extra.length > 0) {
+          setActiveAlbumPhotos([
+            ...(activePhoto.imageUrl ? [activePhoto.imageUrl] : []),
+            ...extra
+          ]);
+        }
+      });
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [activePhoto]);
 
   const filteredGallery =
     galleryFilter === 'all' ? items : items.filter((item) => item.category === galleryFilter);
@@ -36,10 +68,10 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
     <div className="animate-fade-in font-sans text-[#0B2545]">
       <section className="bg-[#0B2545] text-white py-16 sm:py-20 border-b border-[#183862]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-5">
-          <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EF5A3F] block">
             Visual Documentation &amp; Albums
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white">
             Project Gallery
           </h1>
           <p className="text-base text-slate-300 max-w-2xl leading-relaxed">
@@ -54,7 +86,7 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
                 onClick={() => setGalleryFilter(tab.id)}
                 className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   galleryFilter === tab.id
-                    ? 'bg-[#EF5A3F] text-white'
+                    ? 'bg-[#C23B22] text-white'
                     : 'bg-[#13335C] text-slate-200 hover:bg-[#1A4275]'
                 }`}
               >
@@ -66,7 +98,7 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
       </section>
 
       <section className="bg-[#FAF8F4] py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
           {filteredGallery.length === 0 ? (
             <div className="p-12 rounded-lg border border-dashed border-[#D7CFC2] bg-white text-center space-y-2">
               <Images className="w-8 h-8 text-[#4A5A70] mx-auto" />
@@ -77,72 +109,79 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredGallery.map((item) => {
-                const extraCount = item.galleryImages?.length || 0;
+                const extraCount = item.photoCount ?? item.galleryImages?.length ?? 0;
                 return (
                   <article
                     key={item.id}
-                    onClick={() => {
-                      setActivePhoto(item);
-                      setActiveAlbumIndex(0);
-                    }}
-                    className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-lg overflow-hidden cursor-pointer group transition-colors flex flex-col"
+                    className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-lg overflow-hidden group transition-colors flex flex-col"
                   >
-                    <div className="aspect-[16/10] bg-[#EFE9DD] relative overflow-hidden border-b border-[#E4DDD1]">
-                      {item.imageUrl ? (
-                        <img
-                          src={item.imageUrl}
-                          alt={item.title}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-[#4A5A70]">
-                          <Images className="w-8 h-8" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePhoto(item);
+                        setActiveAlbumIndex(0);
+                      }}
+                      className="text-left flex flex-col flex-grow cursor-pointer w-full"
+                    >
+                      <div className="aspect-[16/10] w-full bg-[#EFE9DD] relative overflow-hidden border-b border-[#E4DDD1]">
+                        {item.imageUrl ? (
+                          <img
+                            src={item.imageUrl}
+                            alt={item.title}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[#4A5A70]">
+                            <Images className="w-8 h-8" aria-hidden="true" />
+                          </div>
+                        )}
+                        {extraCount > 0 && (
+                          <div className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#0B2545]/90 text-[11px] font-semibold text-white flex items-center gap-1.5">
+                            <Images className="w-3.5 h-3.5 text-[#EF5A3F]" aria-hidden="true" />
+                            <span>{extraCount + (item.imageUrl ? 1 : 0)} photos</span>
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-[#0B2545]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                          <span className="text-xs text-white font-semibold flex items-center gap-1.5">
+                            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                            {extraCount > 0 ? 'Browse Photo Album' : 'View Photo & Details'}
+                          </span>
                         </div>
-                      )}
-                      {extraCount > 0 && (
-                        <div className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#0B2545]/90 text-[11px] font-semibold text-white flex items-center gap-1.5">
-                          <Images className="w-3.5 h-3.5 text-[#EF5A3F]" />
-                          <span>{extraCount + (item.imageUrl ? 1 : 0)} photos</span>
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-[#0B2545]/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                        <span className="text-xs text-white font-semibold flex items-center gap-1.5">
-                          <Eye className="w-3.5 h-3.5" />
-                          {extraCount > 0 ? 'Browse Photo Album' : 'View Photo & Details'}
-                        </span>
                       </div>
-                    </div>
 
-                    <div className="p-5 space-y-2 flex-grow">
-                      <div className="flex items-center justify-between text-xs text-[#4A5A70] gap-2">
-                        <span className="flex items-center gap-1 truncate">
-                          <MapPin className="w-3.5 h-3.5 text-[#EF5A3F] shrink-0" />
-                          {item.location}
-                        </span>
-                        <span className="font-mono text-[#EF5A3F] uppercase font-semibold text-[10px] shrink-0">
-                          {item.category}
-                        </span>
+                      <div className="p-5 space-y-2 flex-grow w-full">
+                        <div className="flex items-center justify-between text-xs text-[#4A5A70] gap-2">
+                          <span className="flex items-center gap-1 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-[#C23B22] shrink-0" aria-hidden="true" />
+                            {item.location}
+                          </span>
+                          <span className="text-[#C23B22] uppercase font-semibold tracking-wider text-[10px] shrink-0">
+                            {item.category}
+                          </span>
+                        </div>
+                        <h2 className="font-display font-semibold text-base text-[#0B2545] line-clamp-1">
+                          {item.title}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-[#4A5A70] line-clamp-2 leading-relaxed">
+                          {item.description}
+                        </p>
                       </div>
-                      <h2 className="font-display font-bold text-base text-[#0B2545] line-clamp-1">
-                        {item.title}
-                      </h2>
-                      <p className="text-xs sm:text-sm text-[#4A5A70] line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    </div>
+                    </button>
                   </article>
                 );
               })}
             </div>
           )}
-        </div>
+        </ScrollReveal>
       </section>
 
       {activePhoto && (() => {
-        const albumPhotos = [
-          ...(activePhoto.imageUrl ? [activePhoto.imageUrl] : []),
-          ...(activePhoto.galleryImages || [])
-        ];
+        const albumPhotos = activeAlbumPhotos.length > 0
+          ? activeAlbumPhotos
+          : [
+              ...(activePhoto.imageUrl ? [activePhoto.imageUrl] : []),
+              ...(activePhoto.galleryImages || [])
+            ];
         const currentSrc = albumPhotos[activeAlbumIndex] || activePhoto.imageUrl;
         return (
           <div
@@ -150,8 +189,11 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
             onClick={() => setActivePhoto(null)}
           >
             <div
+              ref={lightboxRef}
               role="dialog"
               aria-modal="true"
+              aria-labelledby="gallery-lightbox-title"
+              tabIndex={-1}
               className="bg-white text-[#0B2545] rounded-lg max-w-4xl w-full overflow-hidden border border-[#E4DDD1] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
@@ -165,9 +207,9 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
                   type="button"
                   onClick={() => setActivePhoto(null)}
                   className="absolute top-3 right-3 p-2 rounded-full bg-black/70 hover:bg-black text-white cursor-pointer"
-                  aria-label="Close lightbox"
+                  aria-label="Close photo lightbox"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
                 {albumPhotos.length > 1 && (
                   <>
@@ -176,18 +218,18 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
                       onClick={() =>
                         setActiveAlbumIndex((activeAlbumIndex - 1 + albumPhotos.length) % albumPhotos.length)
                       }
-                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-[#EF5A3F] text-white cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-[#C23B22] text-white cursor-pointer"
                       aria-label="Previous photo"
                     >
-                      <ChevronLeft className="w-5 h-5" />
+                      <ChevronLeft className="w-5 h-5" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveAlbumIndex((activeAlbumIndex + 1) % albumPhotos.length)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-[#EF5A3F] text-white cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/70 hover:bg-[#C23B22] text-white cursor-pointer"
                       aria-label="Next photo"
                     >
-                      <ChevronRight className="w-5 h-5" />
+                      <ChevronRight className="w-5 h-5" aria-hidden="true" />
                     </button>
                   </>
                 )}
@@ -200,8 +242,10 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
                       key={idx}
                       type="button"
                       onClick={() => setActiveAlbumIndex(idx)}
+                      aria-label={`View photo ${idx + 1} of ${albumPhotos.length}`}
+                      aria-current={activeAlbumIndex === idx ? 'true' : undefined}
                       className={`w-16 h-11 rounded overflow-hidden shrink-0 border-2 cursor-pointer transition-all ${
-                        activeAlbumIndex === idx ? 'border-[#EF5A3F]' : 'border-[#E4DDD1] opacity-70 hover:opacity-100'
+                        activeAlbumIndex === idx ? 'border-[#C23B22]' : 'border-[#E4DDD1] opacity-70 hover:opacity-100'
                       }`}
                     >
                       <img src={thumb} alt="" className="w-full h-full object-cover" />
@@ -213,12 +257,12 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
               <div className="p-6 space-y-2 text-left bg-white">
                 <div className="flex items-center justify-between text-xs text-[#4A5A70]">
                   <span>{activePhoto.location}</span>
-                  <span className="font-mono text-[#EF5A3F] font-semibold uppercase">
+                  <span className="text-[#C23B22] font-semibold uppercase tracking-wider tabular-nums">
                     {activePhoto.category}
                     {albumPhotos.length > 1 ? ` · ${activeAlbumIndex + 1}/${albumPhotos.length}` : ''}
                   </span>
                 </div>
-                <h3 className="font-display text-xl font-bold text-[#0B2545]">
+                <h3 id="gallery-lightbox-title" className="font-display text-xl font-semibold text-[#0B2545]">
                   {activePhoto.title}
                 </h3>
                 <p className="text-sm text-[#4A5A70] leading-relaxed">

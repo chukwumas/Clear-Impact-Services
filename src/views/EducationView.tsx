@@ -14,6 +14,8 @@ import {
   WaecVerifyLogo,
   NUSAEmblem
 } from '../components/PartnerLogos';
+import ScrollReveal from '../components/ScrollReveal';
+import EditableImage from '../components/EditableImage';
 
 interface EducationViewProps {
   onOpenInquiry: (service: string) => void;
@@ -59,10 +61,10 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
       <section className="bg-[#0B2545] text-white py-16 sm:py-20 border-b border-[#183862]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5 text-left">
-            <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+            <span className="text-xs font-semibold tracking-wide text-[#EF5A3F] block">
               Learning Platforms, CBT &amp; International Exams
             </span>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-white">
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight leading-tight text-white">
               Education &amp; Assessment Solutions
             </h1>
             <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
@@ -73,7 +75,7 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
               <button
                 type="button"
                 onClick={() => onOpenInquiry('Education & Assessment Solutions')}
-                className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+                className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Enquire for your school or cohort</span>
                 <ArrowRight className="w-4 h-4" />
@@ -94,33 +96,30 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
           </div>
 
           <div className="lg:col-span-5">
-            <div className="rounded-lg overflow-hidden border border-[#1E4373] bg-[#07111F] aspect-[4/3]">
-              <img
-                src={EDITORIAL_MEDIA.educationCbt}
-                alt="Secondary school students working with instructors in a computerized CBT classroom"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
-              />
-            </div>
+            <EditableImage
+              slotId="education-hero"
+              fallbackSrc={EDITORIAL_MEDIA.educationCbt}
+              fallbackAlt="Secondary school students working with instructors in a computerized CBT classroom"
+              defaultAspectClass="aspect-[4/3]"
+              containerClassName="rounded-lg border border-[#1E4373] bg-[#07111F]"
+            />
           </div>
         </div>
       </section>
 
       {/* WAEC E-Study & Verification via Sidmach Technologies */}
       <section className="bg-[#FAF8F4] py-20 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
           <div className="bg-white border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
-              <span className="font-mono text-xs uppercase tracking-widest text-[#087A55] font-semibold block">
+              <span className="text-xs font-semibold tracking-wide text-[#087A55] block">
                 Sidmach Technologies Alliance
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
                 WAEC E-Study &amp; Verification Systems
               </h2>
               <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
-                Working directly with Sidmach Technologies Limited, CISL helps secondary schools and academic coordinators onboard official WAEC E-Study digital preparation software, academic result verification workflows, and computerized testing classrooms.
+                Working directly with Sidmach Technologies Limited, CISL helps secondary schools and academic coordinators onboard WAEC E-Study digital preparation software, academic result verification workflows, and computerized testing classrooms.
               </p>
             </div>
 
@@ -168,15 +167,15 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
               </div>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Core Capabilities: CBT Setup, STEM Enterprise Challenge, International Exams */}
       <section className="bg-white py-20 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-lg p-8 space-y-4">
-              <Monitor className="w-6 h-6 text-[#EF5A3F]" />
+              <Monitor className="w-6 h-6 text-[#C23B22]" />
               <h3 className="font-display text-2xl font-bold text-[#0B2545]">
                 CBT Examination Centres &amp; School Tech
               </h3>
@@ -207,16 +206,13 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
               <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
                 Organizing applied student competitions and mentorship arenas including the Secondary STEM Enterprise Challenge and Teen Talent Arena in Rivers State.
               </p>
-              <div className="rounded-md overflow-hidden border border-[#E4DDD1] aspect-[16/9]">
-                <img
-                  src={EDITORIAL_MEDIA.teenTalent}
-                  alt="Nigerian secondary school students presenting an enterprise STEM prototype"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-              </div>
+              <EditableImage
+                slotId="education-international"
+                fallbackSrc={EDITORIAL_MEDIA.teenTalent}
+                fallbackAlt="Nigerian secondary school students presenting an enterprise STEM prototype"
+                defaultAspectClass="aspect-[16/10]"
+                containerClassName="rounded-md border border-[#E4DDD1]"
+              />
             </div>
           </div>
 
@@ -224,12 +220,12 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
           <div className="border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
               <div className="flex items-center gap-3">
-                <Globe className="w-5 h-5 text-[#EF5A3F]" />
-                <span className="font-mono text-xs uppercase tracking-wider text-[#EF5A3F] font-semibold">
+                <Globe className="w-5 h-5 text-[#C23B22]" />
+                <span className="text-xs font-semibold tracking-wide text-[#C23B22]">
                   International Examination Support
                 </span>
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
                 IELTS Guidance, Cambridge TKT &amp; Global Study Advisory
               </h3>
               <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
@@ -262,7 +258,7 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
 
               {tktProgram && (
                 <div className="bg-[#FAF8F4] border border-[#E4DDD1] rounded-md p-5 space-y-2">
-                  <div className="flex items-center justify-between text-xs font-mono text-[#4A5A70]">
+                  <div className="flex items-center justify-between text-xs text-[#4A5A70] tabular-nums">
                     <span className="text-[#0B2545] font-semibold">{tktProgram.title}</span>
                     <span>{tktProgram.duration}</span>
                   </div>
@@ -272,7 +268,7 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
                   <button
                     type="button"
                     onClick={() => onOpenInquiry('International Examination Support (IELTS / Cambridge TKT)')}
-                    className="text-xs font-semibold text-[#EF5A3F] hover:text-[#D9482E] inline-flex items-center gap-1 cursor-pointer pt-1"
+                    className="text-xs font-semibold text-[#C23B22] hover:text-[#A32F1A] inline-flex items-center gap-1 cursor-pointer pt-1"
                   >
                     <span>Enquire about TKT or IELTS preparation</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -286,7 +282,7 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
             <button
               type="button"
               onClick={() => onOpenInquiry('Education & Assessment Solutions')}
-              className="bg-[#EF5A3F] hover:bg-[#D9482E] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+              className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
             >
               <GraduationCap className="w-4 h-4" />
               <span>Speak with Education &amp; Assessment Desk</span>
@@ -305,7 +301,7 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
               </button>
             )}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
     </div>
   );

@@ -18,7 +18,12 @@ export type PageId =
   | 'waec'
   | 'training'
   | 'partners'
-  | 'downloads';
+  | 'downloads'
+  | 'privacy'
+  | 'terms'
+  | 'cookies'
+  | 'refunds'
+  | 'accessibility';
 
 export interface ServicePillar {
   id: string;
@@ -75,6 +80,8 @@ export interface GalleryItem {
   description: string;
   imageUrl?: string;
   galleryImages?: string[];
+  photoCount?: number;
+  isCloudSynced?: boolean;
 }
 
 export interface BlogArticle {
@@ -87,6 +94,8 @@ export interface BlogArticle {
   content: string;
   imageUrl?: string;
   galleryImages?: string[];
+  photoCount?: number;
+  isCloudSynced?: boolean;
 }
 
 export interface DownloadItem {
@@ -101,6 +110,7 @@ export interface DownloadItem {
 export interface InquirySubmission {
   id: string;
   timestamp: string;
+  createdAtMs?: number;
   fullName: string;
   organization: string;
   email: string;
@@ -108,6 +118,34 @@ export interface InquirySubmission {
   serviceCategory: string;
   message: string;
   status: 'New' | 'Contacted' | 'Closed';
+  source?: 'modal' | 'contact_page' | 'chat_offline';
+  privacyAccepted?: boolean;
+  privacyNoticeVersion?: string;
+  marketingOptIn?: boolean;
+  consentSource?: string;
+  consentWording?: string;
+  guardianConfirmed?: boolean;
+}
+
+export interface DownloadRequestRecord {
+  id: string;
+  name: string;
+  email: string;
+  requestedDocument?: string;
+  timestamp: string;
+  createdAtMs?: number;
+  privacyAccepted?: boolean;
+  privacyNoticeVersion?: string;
+  marketingOptIn?: boolean;
+  consentSource?: string;
+  consentWording?: string;
+}
+
+export interface ApprovedAdminRecord {
+  email: string;
+  label: string;
+  addedBy: string;
+  timestamp: string;
 }
 
 export interface TeamMember {
@@ -118,4 +156,29 @@ export interface TeamMember {
   bio: string;
   imageUrl?: string;
   tier: 'directorate' | 'team';
+  order?: number;
+  isCloudSynced?: boolean;
+}
+
+export type SiteImageAspectMode = 'default' | 'landscape' | 'wide' | 'portrait' | 'square' | 'auto';
+export type SiteImageObjectPosition = 'center' | 'top' | 'bottom';
+
+export interface SiteImageOverride {
+  slotId: string;
+  imageUrl: string;
+  aspectMode: SiteImageAspectMode;
+  objectPosition: SiteImageObjectPosition;
+  alt?: string;
+  updatedBy?: string;
+  updatedAtLabel?: string;
+}
+
+export interface SiteImageSlotDefinition {
+  slotId: string;
+  label: string;
+  pageGroup: 'Homepage' | 'Education & Assessment' | 'Corporate Advisory' | 'Projects & Youth' | 'Hospitality Solutions' | 'About & Solutions';
+  defaultImageUrl: string;
+  defaultAlt: string;
+  defaultAspectClass: string;
+  recommendedNote: string;
 }

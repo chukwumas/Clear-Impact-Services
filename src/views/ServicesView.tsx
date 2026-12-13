@@ -18,6 +18,8 @@ import {
 import { CORE_SERVICES, TRAINING_PROGRAMS, PROJECTS_EVENTS } from '../data';
 import { WaecEStudyLogo, WaecVerifyLogo } from '../components/PartnerLogos';
 import { PageId } from '../types';
+import ScrollReveal from '../components/ScrollReveal';
+import EditableImage from '../components/EditableImage';
 
 type ServicesTab = 'pillars' | 'waec' | 'training' | 'projects';
 type ProjectCategory = 'all' | 'hospitality' | 'academic' | 'corporate' | 'youth';
@@ -46,11 +48,11 @@ export default function ServicesView({
   const getIcon = (id: string) => {
     switch (id) {
       case 'consulting':
-        return <Briefcase className="w-5 h-5 text-[#EF5A3F]" />;
+        return <Briefcase className="w-5 h-5 text-[#C23B22]" />;
       case 'digital-learning':
         return <GraduationCap className="w-5 h-5 text-[#087A55]" />;
       case 'hospitality':
-        return <Hotel className="w-5 h-5 text-[#EF5A3F]" />;
+        return <Hotel className="w-5 h-5 text-[#C23B22]" />;
       case 'international-exams':
         return <Globe className="w-5 h-5 text-[#0B2545]" />;
       case 'cybersecurity':
@@ -58,7 +60,7 @@ export default function ServicesView({
       case 'branding':
         return <Palette className="w-5 h-5 text-[#0B2545]" />;
       default:
-        return <HelpCircle className="w-5 h-5 text-[#EF5A3F]" />;
+        return <HelpCircle className="w-5 h-5 text-[#C23B22]" />;
     }
   };
 
@@ -113,10 +115,10 @@ export default function ServicesView({
       {/* Header Band */}
       <section className="bg-[#0B2545] text-white py-16 sm:py-20 border-b border-[#183862]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left space-y-5">
-          <span className="font-mono text-xs uppercase tracking-widest text-[#EF5A3F] block">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#EF5A3F] block">
             Complete Capability Directory
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
+          <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white">
             Solutions Matrix
           </h1>
           <p className="text-base text-slate-300 max-w-2xl leading-relaxed">
@@ -136,7 +138,7 @@ export default function ServicesView({
                 onClick={() => setActiveTab(tab.id as ServicesTab)}
                 className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === tab.id
-                    ? 'bg-[#EF5A3F] text-white'
+                    ? 'bg-[#C23B22] text-white'
                     : 'bg-[#13335C] text-slate-200 hover:bg-[#1A4275]'
                 }`}
               >
@@ -148,7 +150,7 @@ export default function ServicesView({
       </section>
 
       <div className="bg-[#FAF8F4] py-16 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left">
           {activeTab === 'pillars' && (
             <div className="space-y-10 animate-fade-in">
               {/* Quick Links to Dedicated Practices */}
@@ -160,8 +162,8 @@ export default function ServicesView({
                     className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
                   >
                     <div>
-                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Academic &amp; STEM</span>
-                      <span className="font-display font-bold text-sm text-[#0B2545]">Education &amp; Assessment</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C23B22] block">Academic &amp; STEM</span>
+                      <span className="font-display font-semibold text-sm text-[#0B2545]">Education &amp; Assessment</span>
                     </div>
                     <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
                   </button>
@@ -171,8 +173,8 @@ export default function ServicesView({
                     className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
                   >
                     <div>
-                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Corporate &amp; Public Sector</span>
-                      <span className="font-display font-bold text-sm text-[#0B2545]">Corporate Advisory</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C23B22] block">Corporate &amp; Public Sector</span>
+                      <span className="font-display font-semibold text-sm text-[#0B2545]">Corporate Advisory</span>
                     </div>
                     <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
                   </button>
@@ -182,8 +184,8 @@ export default function ServicesView({
                     className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
                   >
                     <div>
-                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Youth Initiatives</span>
-                      <span className="font-display font-bold text-sm text-[#0B2545]">Youth Development</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C23B22] block">Youth Initiatives</span>
+                      <span className="font-display font-semibold text-sm text-[#0B2545]">Youth Development</span>
                     </div>
                     <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
                   </button>
@@ -193,8 +195,8 @@ export default function ServicesView({
                     className="bg-white border border-[#E4DDD1] hover:border-[#0B2545] rounded-md p-4 text-left flex items-center justify-between cursor-pointer transition-colors"
                   >
                     <div>
-                      <span className="font-mono text-[10px] uppercase text-[#EF5A3F] block">Hotel Technology</span>
-                      <span className="font-display font-bold text-sm text-[#0B2545]">Hospitality Solutions</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#C23B22] block">Hotel Technology</span>
+                      <span className="font-display font-semibold text-sm text-[#0B2545]">Hospitality Solutions</span>
                     </div>
                     <ArrowRight className="w-4 h-4 text-[#0B2545] shrink-0" />
                   </button>
@@ -207,39 +209,48 @@ export default function ServicesView({
                   return (
                     <div
                       key={pillar.id}
-                      className="bg-white border border-[#E4DDD1] rounded-lg p-6 sm:p-7 flex flex-col justify-between space-y-6"
+                      className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between"
                     >
-                      <div className="space-y-4">
-                        <div className="w-11 h-11 rounded-md bg-[#FAF8F4] border border-[#E4DDD1] flex items-center justify-center">
-                          {getIcon(pillar.id)}
-                        </div>
-                        <div>
-                          <h2 className="font-display text-xl font-bold text-[#0B2545]">
-                            {pillar.title}
-                          </h2>
-                          <p className="text-sm text-[#4A5A70] mt-2 leading-relaxed">
-                            {pillar.shortDescription}
-                          </p>
-                        </div>
+                      <div>
+                        <EditableImage
+                          slotId={`service-${pillar.id}`}
+                          fallbackSrc={pillar.imageUrl}
+                          alt={pillar.title}
+                          defaultAspectClass="aspect-[16/9]"
+                          className="bg-[#EFE9DD] border-b border-[#E4DDD1]"
+                        />
+                        <div className="p-6 sm:p-7 space-y-4">
+                          <div className="w-10 h-10 rounded-md bg-[#FAF8F4] border border-[#E4DDD1] flex items-center justify-center">
+                            {getIcon(pillar.id)}
+                          </div>
+                          <div>
+                            <h2 className="font-display text-xl font-semibold text-[#0B2545]">
+                              {pillar.title}
+                            </h2>
+                            <p className="text-sm text-[#4A5A70] mt-2 leading-relaxed">
+                              {pillar.shortDescription}
+                            </p>
+                          </div>
 
-                        <div className="pt-3 border-t border-[#EEE8DE] space-y-2">
-                          <span className="font-mono text-[11px] uppercase tracking-wider text-[#4A5A70] block">
-                            Core Capabilities
-                          </span>
-                          {pillar.details.slice(0, 5).map((detail) => (
-                            <div key={detail} className="flex items-start gap-2 text-xs text-[#334660]">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#087A55] shrink-0 mt-0.5" />
-                              <span>{detail}</span>
-                            </div>
-                          ))}
+                          <div className="pt-3 border-t border-[#EEE8DE] space-y-2">
+                            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4A5A70] block">
+                              Core Capabilities
+                            </span>
+                            {pillar.details.slice(0, 5).map((detail) => (
+                              <div key={detail} className="flex items-start gap-2 text-xs text-[#334660]">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#087A55] shrink-0 mt-0.5" />
+                                <span>{detail}</span>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </div>
 
-                      <div className="pt-4 border-t border-[#EEE8DE] flex items-center justify-between text-xs font-semibold">
+                      <div className="px-6 sm:px-7 py-4 border-t border-[#EEE8DE] flex items-center justify-between text-xs font-semibold">
                         <button
                           type="button"
                           onClick={() => navigate(targetPage)}
-                          className="text-[#0B2545] hover:text-[#EF5A3F] inline-flex items-center gap-1 cursor-pointer"
+                          className="text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1 cursor-pointer"
                         >
                           <span>View module</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -247,7 +258,7 @@ export default function ServicesView({
                         <button
                           type="button"
                           onClick={() => onOpenInquiry(pillar.title)}
-                          className="text-[#EF5A3F] hover:text-[#D9482E] cursor-pointer"
+                          className="text-[#C23B22] hover:text-[#A32F1A] cursor-pointer"
                         >
                           Enquire
                         </button>
@@ -263,10 +274,10 @@ export default function ServicesView({
             <div className="space-y-10 animate-fade-in">
               <div className="bg-white border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-8 space-y-3">
-                  <span className="font-mono text-xs uppercase tracking-wider text-[#087A55] font-semibold block">
+                  <span className="text-xs uppercase tracking-[0.12em] text-[#087A55] font-semibold block">
                     Sidmach Technologies Partnership
                   </span>
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2545]">
+                  <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
                     WAEC E-Study &amp; Verification Suite
                   </h2>
                   <p className="text-sm sm:text-base text-[#334660] leading-relaxed max-w-2xl">
@@ -290,10 +301,10 @@ export default function ServicesView({
                     className="bg-white border border-[#E4DDD1] rounded-lg p-6 sm:p-7 flex flex-col justify-between space-y-6"
                   >
                     <div className="space-y-3">
-                      <span className="font-mono text-xs uppercase tracking-wider text-[#087A55] font-semibold block">
+                      <span className="text-xs uppercase tracking-[0.12em] text-[#087A55] font-semibold block">
                         {plan.tierLabel}
                       </span>
-                      <h3 className="font-display text-xl font-bold text-[#0B2545]">
+                      <h3 className="font-display text-xl font-semibold text-[#0B2545]">
                         {plan.title}
                       </h3>
                       <p className="text-sm text-[#4A5A70] leading-relaxed">{plan.desc}</p>
@@ -327,21 +338,18 @@ export default function ServicesView({
                   className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="aspect-[16/9] bg-[#EFE9DD] border-b border-[#E4DDD1] overflow-hidden">
-                      <img
-                        src={prog.imageUrl}
-                        alt={prog.title}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    </div>
+                    <EditableImage
+                      slotId={`training-${prog.id}`}
+                      fallbackSrc={prog.imageUrl}
+                      alt={prog.title}
+                      defaultAspectClass="aspect-[16/9]"
+                      className="bg-[#EFE9DD] border-b border-[#E4DDD1]"
+                    />
                     <div className="p-6 space-y-3">
-                      <span className="font-mono text-xs uppercase text-[#EF5A3F] font-semibold block">
+                      <span className="text-xs uppercase tracking-[0.1em] text-[#C23B22] font-semibold block tabular-nums">
                         {prog.duration}
                       </span>
-                      <h3 className="font-display text-lg font-bold text-[#0B2545]">
+                      <h3 className="font-display text-lg font-semibold text-[#0B2545]">
                         {prog.title}
                       </h3>
                       <p className="text-xs text-[#4A5A70] leading-relaxed">
@@ -403,22 +411,19 @@ export default function ServicesView({
                     className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between"
                   >
                     <div>
-                      <div className="aspect-[16/9] bg-[#EFE9DD] border-b border-[#E4DDD1] overflow-hidden">
-                        <img
-                          src={project.imageUrl}
-                          alt={project.title}
-                          className="w-full h-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.style.display = 'none';
-                          }}
-                        />
-                      </div>
+                      <EditableImage
+                        slotId={`project-${project.id}`}
+                        fallbackSrc={project.imageUrl}
+                        alt={project.title}
+                        defaultAspectClass="aspect-[16/9]"
+                        className="bg-[#EFE9DD] border-b border-[#E4DDD1]"
+                      />
                       <div className="p-6 space-y-2">
-                        <div className="flex items-center justify-between text-xs font-mono text-[#4A5A70]">
+                        <div className="flex items-center justify-between text-xs font-medium text-[#4A5A70] tabular-nums">
                           <span>{project.location}</span>
-                          <span>{project.year}</span>
+                          <span className="font-semibold text-[#0B2545]">{project.year}</span>
                         </div>
-                        <h3 className="font-display text-lg font-bold text-[#0B2545]">
+                        <h3 className="font-display text-lg font-semibold text-[#0B2545]">
                           {project.title}
                         </h3>
                         <p className="text-sm text-[#4A5A70] leading-relaxed">
@@ -430,7 +435,7 @@ export default function ServicesView({
                       <button
                         type="button"
                         onClick={() => onOpenInquiry(`Project Enquiry — ${project.title}`)}
-                        className="text-xs font-semibold text-[#EF5A3F] hover:text-[#D9482E] inline-flex items-center gap-1 cursor-pointer"
+                        className="text-xs font-semibold text-[#C23B22] hover:text-[#A32F1A] inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>Enquire on this programme</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -441,7 +446,7 @@ export default function ServicesView({
               </div>
             </div>
           )}
-        </div>
+        </ScrollReveal>
       </div>
     </div>
   );

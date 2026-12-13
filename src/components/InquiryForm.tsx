@@ -3,17 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Send, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
-import { InquirySubmission } from '../types';
+import { PageId } from '../types';
+import { submitInquiryToCloud } from '../lib/firestoreStore';
+import { MARKETING_OPT_IN_LABEL } from '../lib/privacy';
+import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface InquiryFormProps {
   isOpen: boolean;
   onClose: () => void;
   initialService?: string;
+  setActivePage?: (page: PageId) => void;
 }
 
-export default function InquiryForm({ isOpen, onClose, initialService = '' }: InquiryFormProps) {
+export default function InquiryForm({
+  isOpen,
+  onClose,
+  initialService = '',
+  setActivePage
+}: InquiryFormProps) {
   const [step, setStep] = useState<1 | 2>(1);
   const [fullName, setFullName] = useState('');
   const [organization, setOrganization] = useState('');
@@ -21,9 +30,16 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
   const [phone, setPhone] = useState('');
   const [serviceCategory, setServiceCategory] = useState(initialService);
   const [message, setMessage] = useState('');
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [referenceId, setReferenceId] = useState('');
+  const [confirmationNote, setConfirmationNote] = useState('');
+  const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -31,13 +47,45 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
     }
   }, [initialService, isOpen]);
 
+  const handleResetAndClose = useCallback(() => {
+    setFullName('');
+    setOrganization('');
+    setEmail('');
+    setPhone('');
+    setServiceCategory('');
+    setMessage('');
+    setPrivacyAccepted(false);
+    setMarketingOptIn(false);
+    setHoneypot('');
+    setStep(1);
+    setIsSuccess(false);
+    setReferenceId('');
+    setConfirmationNote('');
+    setSubmitError('');
+    setErrors({});
+    onClose();
+  }, [onClose]);
+
+  useAccessibleModal(isOpen, handleResetAndClose, modalRef);
+
   if (!isOpen) return null;
+
+  const openLegalPage = (page: PageId) => {
+    handleResetAndClose();
+    if (setActivePage) {
+      setActivePage(page);
+    }
+  };
 
   const validateStep1 = () => {
     const errs: Record<string, string> = {};
-    if (!fullName.trim()) errs.fullName = 'Full name is required';
-    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) errs.email = 'Valid email address is required';
-    if (!phone.trim()) errs.phone = 'Phone or WhatsApp number is required';
+    if (!fullName.trim()) errs.fullName = 'Full name is required.';
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errs.email = 'Please enter a valid email address.';
+    }
+    if (phone.trim().length > 0 && phone.trim().length < 5) {
+      errs.phone = 'If provided, phone number must be at least 5 characters.';
+    }
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -49,56 +97,48 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
-    if (!serviceCategory.trim()) errs.serviceCategory = 'Please choose the business area for your enquiry';
-    if (!message.trim()) errs.message = 'Please briefly describe what you need help with';
+    if (!serviceCategory.trim()) errs.serviceCategory = 'Please choose the business area for your enquiry.';
+    if (!message.trim()) errs.message = 'Please briefly describe what you need help with.';
+    if (!privacyAccepted) {
+      errs.privacyAccepted = 'Please confirm the Privacy Policy & eligibility notice before submitting.';
+    }
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
     }
 
     setIsSubmitting(true);
+    setSubmitError('');
 
-    setTimeout(() => {
-      const submission: InquirySubmission = {
-        id: 'inq_' + Math.random().toString(36).slice(2, 11),
-        timestamp: new Date().toLocaleString(),
+    try {
+      const result = await submitInquiryToCloud({
         fullName,
-        organization: organization || '[Individual]',
+        organization,
         email,
         phone,
         serviceCategory,
         message,
-        status: 'New'
-      };
-
-      try {
-        const existingStr = localStorage.getItem('clear_impact_inquiries');
-        const existing: InquirySubmission[] = existingStr ? JSON.parse(existingStr) : [];
-        existing.unshift(submission);
-        localStorage.setItem('clear_impact_inquiries', JSON.stringify(existing));
-      } catch {
-        // Storage quota fallback
-      }
-
-      setIsSubmitting(false);
+        source: 'modal',
+        privacyAccepted: true,
+        marketingOptIn,
+        guardianConfirmed: true,
+        honeypot
+      });
+      setReferenceId(result.id);
+      setConfirmationNote(result.emailMessage);
       setIsSuccess(true);
-    }, 600);
-  };
-
-  const handleResetAndClose = () => {
-    setFullName('');
-    setOrganization('');
-    setEmail('');
-    setPhone('');
-    setServiceCategory('');
-    setMessage('');
-    setStep(1);
-    setIsSuccess(false);
-    setErrors({});
-    onClose();
+    } catch (err: any) {
+      setSubmitError(
+        err?.message && !String(err.message).startsWith('{')
+          ? err.message
+          : 'We could not log your enquiry right now. Please try again or email info@cisl.africa directly.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -107,19 +147,21 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
       onClick={handleResetAndClose}
     >
       <div
+        ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="inquiry-modal-title"
+        tabIndex={-1}
         className="relative bg-white text-[#0B2545] rounded-lg max-w-xl w-full shadow-2xl border border-[#E4DDD1] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="bg-[#0B2545] text-white px-6 py-5 flex items-center justify-between">
           <div>
-            <span className="font-mono text-[11px] uppercase tracking-widest text-[#EF5A3F] block">
-              Consultation & Proposal Desk
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#EF5A3F] block">
+              Consultation &amp; Proposal Desk
             </span>
-            <h3 id="inquiry-modal-title" className="font-display text-lg font-bold tracking-tight text-white mt-0.5">
+            <h3 id="inquiry-modal-title" className="font-display text-lg font-semibold tracking-tight text-white mt-0.5">
               Start an Enquiry
             </h3>
           </div>
@@ -144,24 +186,34 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
             <div className={`flex-1 py-3 px-4 text-center ${
               step === 2 ? 'text-[#0B2545] bg-white' : 'text-[#4A5A70]'
             }`}>
-              2. Service Area & Brief
+              2. Service Area &amp; Brief
             </div>
           </div>
         )}
 
-        <div className="p-6 sm:p-8">
+        <div className="p-6 sm:p-8 max-h-[82vh] overflow-y-auto">
           {isSuccess ? (
-            <div className="py-6 text-center space-y-4 animate-fade-in">
+            <div className="py-6 text-center space-y-4 animate-fade-in" role="status" aria-live="polite">
               <div className="w-14 h-14 rounded-full bg-[#087A55]/10 text-[#087A55] mx-auto flex items-center justify-center">
-                <CheckCircle2 className="w-7 h-7" />
+                <CheckCircle2 className="w-7 h-7" aria-hidden="true" />
               </div>
               <h4 className="font-display text-xl font-bold text-[#0B2545]">
-                Enquiry Logged
+                Enquiry Received
               </h4>
               <p className="text-sm text-[#4A5A70] max-w-sm mx-auto leading-relaxed">
-                Thank you, <span className="font-semibold text-[#0B2545]">{fullName}</span>. Our team has recorded your request regarding{' '}
-                <span className="font-semibold text-[#EF5A3F]">{serviceCategory}</span> and will follow up promptly.
+                Thank you, <span className="font-semibold text-[#0B2545]">{fullName}</span>. Your request regarding{' '}
+                <span className="font-semibold text-[#C23B22]">{serviceCategory}</span> has been recorded.
               </p>
+              {confirmationNote && (
+                <p className="text-xs text-[#334660] max-w-sm mx-auto leading-relaxed bg-[#FAF8F4] border border-[#E4DDD1] rounded-md px-3.5 py-2.5">
+                  {confirmationNote}
+                </p>
+              )}
+              {referenceId && (
+                <p className="text-[11px] text-[#4A5A70] tabular-nums">
+                  Reference: <span className="font-semibold text-[#0B2545]">{referenceId}</span>
+                </p>
+              )}
               <button
                 type="button"
                 onClick={handleResetAndClose}
@@ -171,61 +223,126 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
               </button>
             </div>
           ) : step === 1 ? (
-            <form onSubmit={handleNextStep} className="space-y-4 text-left">
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
-                  Full Name *
-                </label>
+            <form onSubmit={handleNextStep} className="space-y-4 text-left" noValidate>
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="modal-company-website">Website</label>
                 <input
+                  id="modal-company-website"
                   type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Enter your full name"
-                  className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
                 />
-                {errors.fullName && <p className="text-xs text-red-600 mt-1">{errors.fullName}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
-                  Organization / School / Hotel
+                <label
+                  htmlFor="modal-full-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5"
+                >
+                  Full Name *
                 </label>
                 <input
+                  id="modal-full-name"
                   type="text"
+                  autoComplete="name"
+                  required
+                  aria-invalid={Boolean(errors.fullName)}
+                  aria-describedby={errors.fullName ? 'modal-full-name-error' : undefined}
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    setErrors((prev) => ({ ...prev, fullName: '' }));
+                  }}
+                  placeholder="Enter your full name"
+                  maxLength={120}
+                  className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
+                />
+                {errors.fullName && (
+                  <p id="modal-full-name-error" role="alert" className="text-xs text-red-700 font-medium mt-1">
+                    {errors.fullName}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="modal-organization"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5"
+                >
+                  Organization / School / Hotel <span className="font-normal normal-case">(optional)</span>
+                </label>
+                <input
+                  id="modal-organization"
+                  type="text"
+                  autoComplete="organization"
                   value={organization}
                   onChange={(e) => setOrganization(e.target.value)}
                   placeholder="Optional organization or institution name"
+                  maxLength={160}
                   className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                  <label
+                    htmlFor="modal-email"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5"
+                  >
                     Email Address *
                   </label>
                   <input
+                    id="modal-email"
                     type="email"
+                    autoComplete="email"
+                    required
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'modal-email-error' : undefined}
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setErrors((prev) => ({ ...prev, email: '' }));
+                    }}
                     placeholder="name@organization.com"
+                    maxLength={254}
                     className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
                   />
-                  {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email}</p>}
+                  {errors.email && (
+                    <p id="modal-email-error" role="alert" className="text-xs text-red-700 font-medium mt-1">
+                      {errors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
-                    Phone / WhatsApp *
+                  <label
+                    htmlFor="modal-phone"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5"
+                  >
+                    Phone / WhatsApp <span className="font-normal normal-case">(optional)</span>
                   </label>
                   <input
+                    id="modal-phone"
                     type="tel"
+                    autoComplete="tel"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? 'modal-phone-error' : undefined}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setErrors((prev) => ({ ...prev, phone: '' }));
+                    }}
                     placeholder="e.g. 0803 776 2620"
+                    maxLength={40}
                     className="w-full text-sm rounded-md px-3.5 py-2.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545]"
                   />
-                  {errors.phone && <p className="text-xs text-red-600 mt-1">{errors.phone}</p>}
+                  {errors.phone && (
+                    <p id="modal-phone-error" role="alert" className="text-xs text-red-700 font-medium mt-1">
+                      {errors.phone}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -240,12 +357,25 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
               </div>
             </form>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4 text-left">
+            <form onSubmit={handleSubmit} className="space-y-4 text-left" noValidate>
+              {submitError && (
+                <div role="alert" className="p-3 rounded-md bg-red-50 border border-red-200 text-xs text-red-800 font-semibold">
+                  {submitError}
+                </div>
+              )}
+
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                <label
+                  htmlFor="modal-service-category"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5"
+                >
                   Business Area / Service *
                 </label>
                 <select
+                  id="modal-service-category"
+                  required
+                  aria-invalid={Boolean(errors.serviceCategory)}
+                  aria-describedby={errors.serviceCategory ? 'modal-service-error' : undefined}
                   value={serviceCategory}
                   onChange={(e) => {
                     setServiceCategory(e.target.value);
@@ -269,24 +399,99 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
                     <option value="Total Hospitality Solutions">Total Hospitality Solutions</option>
                   </optgroup>
                 </select>
-                {errors.serviceCategory && <p className="text-xs text-red-600 mt-1">{errors.serviceCategory}</p>}
+                {errors.serviceCategory && (
+                  <p id="modal-service-error" role="alert" className="text-xs text-red-700 font-medium mt-1">
+                    {errors.serviceCategory}
+                  </p>
+                )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5">
+                <label
+                  htmlFor="modal-message"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#4A5A70] mb-1.5"
+                >
                   Project or Training Requirements *
                 </label>
                 <textarea
+                  id="modal-message"
                   rows={4}
+                  required
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'modal-message-error' : undefined}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    setErrors((prev) => ({ ...prev, message: '' }));
+                  }}
                   placeholder="Share your goals, timeline, school, organization, or hotel size, or training cohort needs..."
+                  maxLength={2000}
                   className="w-full text-sm rounded-md p-3.5 border border-[#D7CFC2] bg-[#FAF8F4] text-[#0B2545] resize-none"
                 />
-                {errors.message && <p className="text-xs text-red-600 mt-1">{errors.message}</p>}
+                {errors.message && (
+                  <p id="modal-message-error" role="alert" className="text-xs text-red-700 font-medium mt-1">
+                    {errors.message}
+                  </p>
+                )}
               </div>
 
-              <div className="flex gap-3 pt-2">
+              {/* Privacy Purpose & Unbundled Consent Checkboxes */}
+              <div className="p-3.5 rounded-md bg-[#FAF8F4] border border-[#E4DDD1] space-y-3 text-xs text-[#334660]">
+                <p className="leading-relaxed">
+                  <strong>How we use your details:</strong> Clear Impact Services Limited uses this information solely to respond to your enquiry and prepare requested proposals. We do not sell your data.
+                </p>
+
+                <label htmlFor="modal-privacy-accepted" className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    id="modal-privacy-accepted"
+                    type="checkbox"
+                    checked={privacyAccepted}
+                    onChange={(e) => {
+                      setPrivacyAccepted(e.target.checked);
+                      setErrors((prev) => ({ ...prev, privacyAccepted: '' }));
+                    }}
+                    aria-invalid={Boolean(errors.privacyAccepted)}
+                    className="mt-0.5 h-4 w-4 accent-[#0B2545] cursor-pointer shrink-0"
+                  />
+                  <span className="leading-relaxed">
+                    I confirm I am at least 18 years old (or an authorized parent, guardian, or institutional representative) and have read the{' '}
+                    <button
+                      type="button"
+                      onClick={() => openLegalPage('privacy')}
+                      className="text-[#C23B22] font-semibold underline hover:text-[#A32F1A] cursor-pointer"
+                    >
+                      Privacy Policy
+                    </button>{' '}
+                    and{' '}
+                    <button
+                      type="button"
+                      onClick={() => openLegalPage('terms')}
+                      className="text-[#C23B22] font-semibold underline hover:text-[#A32F1A] cursor-pointer"
+                    >
+                      Terms of Use
+                    </button>
+                    . *
+                  </span>
+                </label>
+                {errors.privacyAccepted && (
+                  <p role="alert" className="text-xs text-red-700 font-medium">
+                    {errors.privacyAccepted}
+                  </p>
+                )}
+
+                <label htmlFor="modal-marketing-opt-in" className="flex items-start gap-2.5 cursor-pointer pt-1 border-t border-[#E4DDD1]">
+                  <input
+                    id="modal-marketing-opt-in"
+                    type="checkbox"
+                    checked={marketingOptIn}
+                    onChange={(e) => setMarketingOptIn(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[#0B2545] cursor-pointer shrink-0"
+                  />
+                  <span className="leading-relaxed text-[#4A5A70]">{MARKETING_OPT_IN_LABEL}</span>
+                </label>
+              </div>
+
+              <div className="flex gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
@@ -298,7 +503,7 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-2/3 bg-[#EF5A3F] hover:bg-[#D9482E] text-white font-semibold text-sm py-3 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-2/3 bg-[#C23B22] hover:bg-[#A32F1A] text-white font-semibold text-sm py-3 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <span>{isSubmitting ? 'Submitting...' : 'Submit Enquiry'}</span>
                   <Send className="w-4 h-4" />
@@ -306,7 +511,7 @@ export default function InquiryForm({ isOpen, onClose, initialService = '' }: In
               </div>
 
               <div className="flex items-center justify-center gap-1.5 text-xs text-[#4A5A70] pt-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#087A55]" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#087A55]" aria-hidden="true" />
                 <span>Handled directly by the Clear Impact Services advisory team.</span>
               </div>
             </form>

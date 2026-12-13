@@ -6,14 +6,16 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Fraunces Variable", "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Public Sans Variable", "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Public Sans Variable", "Public Sans", system-ui, -apple-system, sans-serif;
 
   --color-cisl-navy: #0B2545;
   --color-cisl-navy-deep: #07111F;
   --color-cisl-coral: #EF5A3F;
   --color-cisl-coral-dark: #D9482E;
+  --color-cisl-coral-aa: #C23B22;
+  --color-cisl-coral-aa-dark: #A32F1A;
   --color-cisl-green: #087A55;
   --color-cisl-paper: #FAF8F4;
   --color-cisl-sand: #F2EDE4;
@@ -55,22 +57,31 @@ html, body {
 }
 
 body {
-  font-family: var(--font-sans, "DM Sans", sans-serif);
+  font-family: var(--font-sans, "Public Sans Variable", "Public Sans", sans-serif);
+  font-feature-settings: "cv02", "cv03", "cv04";
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display, "Plus Jakarta Sans", sans-serif);
-  letter-spacing: -0.025em;
-  font-weight: 700;
+  font-family: var(--font-display, "Fraunces Variable", "Fraunces", Georgia, serif);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 40, "WONK" 0;
+  letter-spacing: -0.02em;
+  font-weight: 600;
   text-wrap: balance;
+}
+
+/* Clean tabular alignment for figures, dates, and reference numbers without monospace aesthetics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid #EF5A3F;
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #C23B22;
   outline-offset: 2px;
 }
 
