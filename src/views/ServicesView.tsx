@@ -284,12 +284,10 @@ export default function ServicesView({
                     Clear Impact Services Limited helps secondary schools, learning centres, and candidates deploy WAEC E-Study digital preparation software and electronic result verification tools.
                   </p>
                 </div>
-                <div className="lg:col-span-4 flex flex-wrap gap-3 justify-start lg:justify-end">
-                  <div className="p-3 rounded-md bg-[#FAF8F4] border border-[#E4DDD1]">
-                    <WaecEStudyLogo className="h-9" />
-                  </div>
-                  <div className="p-3 rounded-md bg-[#FAF8F4] border border-[#E4DDD1]">
-                    <WaecVerifyLogo className="h-9" />
+                <div className="lg:col-span-4 flex flex-wrap gap-3 items-center justify-start lg:justify-end">
+                  <WaecEStudyLogo className="h-12" />
+                  <div className="border border-[#E4DDD1] bg-white rounded-md px-3.5 py-2">
+                    <WaecVerifyLogo className="h-10" />
                   </div>
                 </div>
               </div>

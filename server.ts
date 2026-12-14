@@ -7,6 +7,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI } from '@google/genai';
+import nodemailer, { type Transporter } from 'nodemailer';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -151,9 +152,22 @@ const enquiryEmailRateLimiter = createRateLimiter({
 });
 
 // ============================================================================
-// Enquiry Email Automation (Team Alert to info@cisl.africa + Visitor No-Reply)
+// Enquiry Email Automation via Zoho Mail SMTP (info@cisl.africa + Confirmation)
 // ============================================================================
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const ALLOWED_ZOHO_SMTP_HOSTS = new Set([
+  'smtp.zoho.com',
+  'smtppro.zoho.com',
+  'smtp.zoho.eu',
+  'smtppro.zoho.eu',
+  'smtp.zoho.in',
+  'smtppro.zoho.in',
+  'smtp.zoho.com.au',
+  'smtp.zoho.jp',
+  'smtp.zoho.sa',
+  'smtp.zohocloud.ca'
+]);
 
 function escapeHtml(raw: string): string {
   return raw
@@ -168,34 +182,115 @@ function stripHeaderControls(raw: string): string {
   return raw.replace(/[\r\n\u0000-\u001F\u007F]/g, ' ').trim();
 }
 
-async function sendResendEmail(payload: {
-  from: string;
-  to: string[];
-  reply_to?: string;
-  subject: string;
-  html: string;
-  text: string;
-}): Promise<{ ok: boolean; status: number }> {
-  const apiKey = (process.env.RESEND_API_KEY || '').trim();
-  if (!apiKey) {
-    return { ok: false, status: 0 };
+let cachedZohoTransporter: Transporter | null = null;
+let cachedZohoConfigKey = '';
+
+function getZohoConfig() {
+  const user = stripHeaderControls(process.env.ZOHO_SMTP_USER || '');
+  const pass = (process.env.ZOHO_SMTP_PASS || '').trim();
+  const rawHost = stripHeaderControls(process.env.ZOHO_SMTP_HOST || '').toLowerCase();
+  const host = rawHost && ALLOWED_ZOHO_SMTP_HOSTS.has(rawHost) ? rawHost : '';
+  const parsedPort = Number.parseInt(process.env.ZOHO_SMTP_PORT || '465', 10);
+  const port = parsedPort === 587 ? 587 : 465;
+
+  return { user, pass, host, port };
+}
+
+async function getWorkingZohoTransporter(): Promise<{
+  transporter: Transporter | null;
+  configured: boolean;
+  lastError?: string;
+}> {
+  const { user, pass, host, port } = getZohoConfig();
+  if (!user || !pass || !EMAIL_PATTERN.test(user)) {
+    return { transporter: null, configured: false };
   }
 
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  });
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '');
-    console.error(`Resend email dispatch failed (${response.status}):`, errText.slice(0, 300));
+  const configKey = `${host || 'auto'}:${port}:${user}`;
+  if (cachedZohoTransporter && cachedZohoConfigKey === configKey) {
+    return { transporter: cachedZohoTransporter, configured: true };
   }
 
-  return { ok: response.ok, status: response.status };
+  const candidateHosts = Array.from(
+    new Set(
+      [
+        host,
+        'smtppro.zoho.com',
+        'smtp.zoho.com',
+        'smtppro.zoho.eu',
+        'smtp.zoho.eu',
+        'smtppro.zoho.in',
+        'smtp.zoho.in'
+      ].filter((h): h is string => Boolean(h) && ALLOWED_ZOHO_SMTP_HOSTS.has(h))
+    )
+  );
+
+  const compactPass = pass.replace(/\s+/g, '');
+  const candidatePasses = compactPass && compactPass !== pass ? [pass, compactPass] : [pass];
+  const candidatePorts = port === 587 ? [587, 465] : [465, 587];
+
+  let lastError = 'Unable to authenticate with Zoho SMTP.';
+
+  for (const candidateHost of candidateHosts) {
+    for (const candidatePort of candidatePorts) {
+      for (const candidatePass of candidatePasses) {
+        const transporter = nodemailer.createTransport({
+          host: candidateHost,
+          port: candidatePort,
+          secure: candidatePort === 465,
+          requireTLS: candidatePort === 587,
+          auth: { user, pass: candidatePass },
+          connectionTimeout: 8000,
+          greetingTimeout: 8000,
+          socketTimeout: 15000
+        });
+
+        try {
+          await transporter.verify();
+          cachedZohoTransporter = transporter;
+          cachedZohoConfigKey = configKey;
+          console.log(`Zoho SMTP verified cleanly via ${candidateHost}:${candidatePort}`);
+          return { transporter, configured: true };
+        } catch (err: any) {
+          lastError = `${candidateHost}:${candidatePort} -> ${err?.responseCode || err?.code || 'ERR'} ${err?.response || err?.message || ''}`.slice(0, 200);
+          transporter.close?.();
+        }
+      }
+    }
+  }
+
+  console.error('All Zoho SMTP verification attempts failed. Last error:', lastError);
+  return { transporter: null, configured: true, lastError };
+}
+
+async function sendZohoEmail(
+  transporter: Transporter,
+  payload: {
+    from: string;
+    to: string;
+    replyTo?: string;
+    subject: string;
+    html: string;
+    text: string;
+  }
+): Promise<{ ok: boolean }> {
+  try {
+    await transporter.sendMail({
+      from: payload.from,
+      to: payload.to,
+      replyTo: payload.replyTo,
+      subject: payload.subject,
+      html: payload.html,
+      text: payload.text
+    });
+    return { ok: true };
+  } catch (err: any) {
+    console.error('Zoho SMTP dispatch failed:', err?.code || err?.responseCode || err?.message || 'Unknown error');
+    // Reset cached transporter in case Zoho closed an idle connection
+    cachedZohoTransporter = null;
+    cachedZohoConfigKey = '';
+    return { ok: false };
+  }
 }
 
 app.post('/api/enquiries/notify', enquiryEmailRateLimiter.middleware, async (req: Request, res: Response) => {
@@ -226,19 +321,25 @@ app.post('/api/enquiries/notify', enquiryEmailRateLimiter.middleware, async (req
       return res.status(400).json({ error: 'Invalid enquiry details provided.' });
     }
 
-    const resendKey = (process.env.RESEND_API_KEY || '').trim();
-    if (!resendKey) {
+    const { transporter, configured } = await getWorkingZohoTransporter();
+    if (!transporter) {
       return res.json({
         emailDispatched: false,
         visitorAutoReplySent: false,
-        configured: false
+        configured
       });
     }
 
-    const teamInbox = stripHeaderControls(process.env.ENQUIRY_TO_EMAIL || 'info@cisl.africa');
-    const fromSender = stripHeaderControls(
-      process.env.ENQUIRY_FROM_EMAIL || 'Clear Impact Services <noreply@cisl.africa>'
-    );
+    const { user: zohoUser } = getZohoConfig();
+    const rawTeamInbox = stripHeaderControls(process.env.ENQUIRY_TO_EMAIL || zohoUser || 'info@cisl.africa');
+    const teamInbox = EMAIL_PATTERN.test(rawTeamInbox) ? rawTeamInbox : zohoUser;
+
+    // Zoho Mail rejects SMTP sends if From does not match the authenticated account or alias
+    const configuredFrom = stripHeaderControls(process.env.ENQUIRY_FROM_EMAIL || '');
+    const fromSender =
+      configuredFrom && configuredFrom.toLowerCase().includes(zohoUser.toLowerCase())
+        ? configuredFrom
+        : `Clear Impact Services Limited <${zohoUser}>`;
 
     const safeRef = escapeHtml(referenceId || 'CISL-ENQ');
     const safeName = escapeHtml(fullName);
@@ -314,7 +415,7 @@ app.post('/api/enquiries/notify', enquiryEmailRateLimiter.middleware, async (req
           </p>
           <hr style="border: 0; border-top: 1px solid #E4DDD1; margin: 18px 0;" />
           <p style="margin: 0; font-size: 12px; color: #4A5A70;">
-            This is an automated confirmation email from Clear Impact Services Limited — please do not reply directly to this message.<br />
+            This is an automated confirmation from Clear Impact Services Limited. You may reply directly to this email if you have additional details to share.<br />
             Plot 114 Rumuosi / Rumuagholu Road, Off Airport Road, Rumuosi, Port Harcourt, Rivers State, Nigeria.
           </p>
         </div>
@@ -330,21 +431,22 @@ app.post('/api/enquiries/notify', enquiryEmailRateLimiter.middleware, async (req
       'Our Port Harcourt advisory team will review your requirements and respond during business hours (Mon - Fri, 8:00 AM - 5:00 PM WAT).',
       'For urgent assistance, call 0803 776 2620 / 0902 014 7466 or email info@cisl.africa.',
       '',
-      'This is an automated no-reply confirmation from Clear Impact Services Limited (CISL Africa).'
+      'Clear Impact Services Limited (CISL Africa)'
     ].join('\n');
 
     const [teamResult, visitorResult] = await Promise.all([
-      sendResendEmail({
+      sendZohoEmail(transporter, {
         from: fromSender,
-        to: [teamInbox],
-        reply_to: email,
+        to: teamInbox,
+        replyTo: email,
         subject: `[CISL Enquiry] ${serviceCategory} — ${fullName}`,
         html: teamEmailHtml,
         text: teamEmailText
       }),
-      sendResendEmail({
+      sendZohoEmail(transporter, {
         from: fromSender,
-        to: [email],
+        to: email,
+        replyTo: teamInbox,
         subject: `We received your enquiry — Clear Impact Services Limited (${referenceId || 'CISL'})`,
         html: visitorEmailHtml,
         text: visitorEmailText

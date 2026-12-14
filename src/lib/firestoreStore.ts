@@ -113,6 +113,14 @@ export async function checkIsApprovedAdmin(email: string | null | undefined, ema
 // ============================================================================
 // PUBLIC CMS READS (Bounded Queries + Graceful Baseline Fallback)
 // ============================================================================
+function isLegacyPlaceholderTeamDoc(member: Pick<TeamMember, 'id' | 'name'>): boolean {
+  return (
+    (member.id === 'dir-management' && member.name === 'Executive Director') ||
+    (member.id === 'dir-it' && member.name === 'Chief Technology Officer') ||
+    (member.id === 'dir-edu' && member.name === 'International Exams Specialist')
+  );
+}
+
 export async function fetchPublicTeam(): Promise<{ items: TeamMember[]; fromCloud: boolean }> {
   const path = 'team';
   try {
@@ -125,9 +133,19 @@ export async function fetchPublicTeam(): Promise<{ items: TeamMember[]; fromClou
     if (snap.empty) {
       return { items: TEAM_MEMBERS, fromCloud: false };
     }
-    const items: TeamMember[] = snap.docs
+    const cloudItems: TeamMember[] = snap.docs
       .map((d) => {
         const data = d.data();
+        const rawImageUrl = sanitizeImageUrl(data.imageUrl, '');
+        let resolvedImageUrl = rawImageUrl;
+        if (
+          rawImageUrl.includes('Ifeoma_Ferdy-Iheagwam_-_Director_f8c70b8b.jpeg') ||
+          rawImageUrl.includes('Ifeoma_Ferdy-Iheagwam_-_Director_portrait.jpeg')
+        ) {
+          resolvedImageUrl = '/assets/aistudio/Ifeoma_Ferdy-Iheagwam_-_Director_portrait_hd.jpeg';
+        } else if (rawImageUrl.includes('Glory_Tariebi_Samuel_-_Head_Hospitality_Solutions_4bc4ccd8.jpeg')) {
+          resolvedImageUrl = '/assets/aistudio/Glory_Tariebi_Samuel_-_Head_Hospitality_Solutions_portrait.jpeg';
+        }
         return {
           id: d.id,
           department: String(data.department || ''),
@@ -136,12 +154,18 @@ export async function fetchPublicTeam(): Promise<{ items: TeamMember[]; fromClou
           bio: String(data.bio || ''),
           tier: (data.tier === 'directorate' ? 'directorate' : 'team') as TeamMember['tier'],
           order: typeof data.order === 'number' ? data.order : 999,
-          imageUrl: sanitizeImageUrl(data.imageUrl, ''),
+          imageUrl: resolvedImageUrl,
           isCloudSynced: true
         };
       })
+      .filter((m) => !isLegacyPlaceholderTeamDoc(m))
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
-    return { items, fromCloud: true };
+
+    if (cloudItems.length === 0) {
+      return { items: TEAM_MEMBERS, fromCloud: false };
+    }
+
+    return { items: cloudItems, fromCloud: true };
   } catch (err) {
     console.warn('Could not load cloud team directory, using baseline:', err);
     return { items: TEAM_MEMBERS, fromCloud: false };
@@ -160,19 +184,33 @@ export async function fetchPublicGallery(): Promise<{ items: GalleryItem[]; from
     if (snap.empty) {
       return { items: GALLERY_ITEMS, fromCloud: false };
     }
+    const legacyPracticePattern =
+      /(hero_cisl_enterprise|module_hospitality_lock|module_education_cbt|module_corporate_advisory|project_teen_talent|gallery_exec_workshop|gallery_youth_arena|gallery_hotel_pms|skyscraper-418189|teamwork-4338944)/i;
+    const defaultGalleryById = new Map(GALLERY_ITEMS.map((item) => [item.id, item]));
+    const defaultGalleryByCategory = new Map(GALLERY_ITEMS.map((item) => [item.category, item]));
+
     const items: GalleryItem[] = snap.docs
       .map((d) => {
         const data = d.data();
         const createdMs = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0;
+        const category = (['training', 'hospitality', 'youth', 'school'].includes(data.category)
+          ? data.category
+          : 'school') as GalleryItem['category'];
+        const fallbackImg =
+          defaultGalleryById.get(d.id)?.imageUrl ||
+          defaultGalleryByCategory.get(category)?.imageUrl ||
+          EDITORIAL_MEDIA.galleryStemLab;
+        const rawUrl = typeof data.imageUrl === 'string' ? data.imageUrl : '';
+        const shouldUseUniqueGalleryPhoto = !rawUrl || legacyPracticePattern.test(rawUrl);
         return {
           id: d.id,
           title: String(data.title || ''),
-          category: (['training', 'hospitality', 'youth', 'school'].includes(data.category)
-            ? data.category
-            : 'school') as GalleryItem['category'],
+          category,
           location: String(data.location || ''),
           description: String(data.description || ''),
-          imageUrl: sanitizeImageUrl(data.imageUrl, EDITORIAL_MEDIA.educationCbt),
+          imageUrl: shouldUseUniqueGalleryPhoto
+            ? fallbackImg
+            : sanitizeImageUrl(rawUrl, fallbackImg),
           photoCount: typeof data.photoCount === 'number' ? data.photoCount : 0,
           galleryImages: [],
           isCloudSynced: true,
@@ -228,6 +266,12 @@ export async function fetchPublicArticles(): Promise<{ items: BlogArticle[]; fro
       .map((d) => {
         const data = d.data();
         const createdMs = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0;
+        const rawImg = sanitizeImageUrl(data.imageUrl, EDITORIAL_MEDIA.galleryExecRow);
+        const resolvedImg =
+          (d.id === 'blog-3' || data.category === 'Cybersecurity') &&
+          /hero_cisl_enterprise/i.test(rawImg)
+            ? EDITORIAL_MEDIA.galleryExecRow
+            : rawImg;
         return {
           id: d.id,
           title: String(data.title || ''),
@@ -243,7 +287,7 @@ export async function fetchPublicArticles(): Promise<{ items: BlogArticle[]; fro
           date: String(data.date || ''),
           summary: String(data.summary || ''),
           content: String(data.content || ''),
-          imageUrl: sanitizeImageUrl(data.imageUrl, EDITORIAL_MEDIA.corporateAdvisory),
+          imageUrl: resolvedImg,
           photoCount: typeof data.photoCount === 'number' ? data.photoCount : 0,
           galleryImages: [],
           isCloudSynced: true,
@@ -667,7 +711,7 @@ export async function upsertTeamMemberCloud(
     department: member.department.trim().slice(0, 100),
     name: member.name.trim().slice(0, 120),
     role: (member.role.trim() || 'Specialist').slice(0, 120),
-    bio: member.bio.trim().slice(0, 1000),
+    bio: (member.bio.trim() || member.role.trim() || 'Key Team Member').slice(0, 1000),
     tier: member.tier === 'directorate' ? 'directorate' : 'team',
     order: typeof member.order === 'number' ? Math.max(0, Math.min(10000, Math.round(member.order))) : 10,
     imageUrl: normalizeCloudImageUrl(member.imageUrl, 350000),
@@ -938,12 +982,20 @@ export async function seedDefaultsToCloud(): Promise<{
   let articlesSeeded = 0;
 
   const existingTeam = await getDocs(
-    query(collection(db, 'team'), where('tier', 'in', ['directorate', 'team']), limit(1))
+    query(collection(db, 'team'), where('tier', 'in', ['directorate', 'team']), limit(50))
   );
-  if (existingTeam.empty) {
+  const realCloudTeamDocs = existingTeam.docs.filter(
+    (d) => !isLegacyPlaceholderTeamDoc({ id: d.id, name: String(d.data().name || '') })
+  );
+  if (realCloudTeamDocs.length === 0) {
+    for (const oldDoc of existingTeam.docs) {
+      if (isLegacyPlaceholderTeamDoc({ id: oldDoc.id, name: String(oldDoc.data().name || '') })) {
+        await deleteDoc(oldDoc.ref);
+      }
+    }
     for (let i = 0; i < TEAM_MEMBERS.length && i < 10; i++) {
       const m = TEAM_MEMBERS[i];
-      await upsertTeamMemberCloud({ ...m, order: i }, false);
+      await upsertTeamMemberCloud({ ...m, order: m.order ?? i + 1 }, false);
       teamSeeded++;
     }
   }

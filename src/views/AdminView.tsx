@@ -1022,7 +1022,7 @@ export default function AdminView({
             CISL Africa Administration
           </h1>
           <p className="text-sm text-slate-300 max-w-2xl">
-            Cloud-synced management for consultation leads, every site photograph, Executive Directorate &amp; team profiles, project gallery albums, insights articles, and approved administrator accounts.
+            Cloud-synced management for consultation leads, every site photograph, Executive Management &amp; Key Team Member profiles, project gallery albums, insights articles, and approved administrator accounts.
           </p>
         </div>
       </section>
@@ -1496,7 +1496,7 @@ export default function AdminView({
                       Incoming Consultation Enquiries
                     </h3>
                     <p className="text-xs text-[#4A5A70]">
-                      Shared across all devices from the Make an Enquiry modal, Contact page, and after-hours desk. Alerts route to info@cisl.africa when RESEND_API_KEY is configured.
+                      Shared across all devices from the Make an Enquiry modal, Contact page, and after-hours desk. Email alerts route to info@cisl.africa via Zoho Mail SMTP when ZOHO_SMTP_USER and ZOHO_SMTP_PASS are configured.
                     </p>
                   </div>
 
@@ -1753,10 +1753,10 @@ export default function AdminView({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <h3 className="font-display font-bold text-lg text-[#0B2545]">
-                      Executive Directorate &amp; Team Directory
+                      Executive Management &amp; Key Team Directory
                     </h3>
                     <p className="text-xs text-[#4A5A70]">
-                      Add or update directorate leaders, staff roles, biographies, and verified portrait photographs.
+                      Add or update executive management leaders, key team members, roles, biographies, and verified portrait photographs.
                     </p>
                   </div>
                   <button
@@ -1855,8 +1855,8 @@ export default function AdminView({
                           }
                           className={inputClass}
                         >
-                          <option value="directorate">Executive Directorate &amp; Advisors</option>
-                          <option value="team">Company Employees &amp; Specialists</option>
+                          <option value="directorate">CISL — Executive Management</option>
+                          <option value="team">CISL — Key Team Members</option>
                         </select>
                       </div>
                       <div>

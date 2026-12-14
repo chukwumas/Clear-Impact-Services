@@ -4,10 +4,11 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { X, Send, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { X, Send, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, MessageSquare } from 'lucide-react';
 import { PageId } from '../types';
 import { submitInquiryToCloud } from '../lib/firestoreStore';
 import { MARKETING_OPT_IN_LABEL } from '../lib/privacy';
+import { buildEnquiryWhatsAppUrl } from '../utils/sanitize';
 import { useAccessibleModal } from '../utils/useAccessibleModal';
 
 interface InquiryFormProps {
@@ -214,13 +215,35 @@ export default function InquiryForm({
                   Reference: <span className="font-semibold text-[#0B2545]">{referenceId}</span>
                 </p>
               )}
-              <button
-                type="button"
-                onClick={handleResetAndClose}
-                className="bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-sm py-2.5 px-6 rounded-md transition-colors cursor-pointer mt-2"
-              >
-                Done
-              </button>
+              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <a
+                  href={buildEnquiryWhatsAppUrl({
+                    referenceId,
+                    fullName,
+                    organization,
+                    email,
+                    phone,
+                    serviceCategory,
+                    message
+                  })}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#087A55] hover:bg-[#066345] text-white font-semibold text-sm py-2.5 px-5 rounded-md transition-colors"
+                >
+                  <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                  <span>Also Send via WhatsApp</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleResetAndClose}
+                  className="w-full sm:w-auto bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-sm py-2.5 px-6 rounded-md transition-colors cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+              <p className="text-[11px] text-[#4A5A70] max-w-xs mx-auto">
+                Optional: open WhatsApp with your enquiry details pre-filled for faster desk follow-up.
+              </p>
             </div>
           ) : step === 1 ? (
             <form onSubmit={handleNextStep} className="space-y-4 text-left" noValidate>

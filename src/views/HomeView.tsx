@@ -3,20 +3,26 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, MapPin, Images, BookOpen } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  MapPin,
+  Images,
+  BookOpen
+} from 'lucide-react';
 import { BlogArticle, GalleryItem, PageId, ProjectEvent } from '../types';
-import { CONTACT_INFO, EDITORIAL_MEDIA, PROJECTS_EVENTS } from '../data';
+import { EDITORIAL_MEDIA, PROJECTS_EVENTS } from '../data';
 import {
   SidmachLogo,
   BritishCouncilLogo,
   SmartHostLogo,
-  NUSAEmblem,
-  WaecEStudyLogo,
-  WaecVerifyLogo
+  NUSAEmblem
 } from '../components/PartnerLogos';
 import ScrollReveal from '../components/ScrollReveal';
 import EditableImage from '../components/EditableImage';
+import { useSiteMedia } from '../components/SiteMediaContext';
 
 interface HomeViewProps {
   setActivePage: (page: PageId) => void;
@@ -25,35 +31,35 @@ interface HomeViewProps {
   articles: BlogArticle[];
 }
 
-type ProjectFilter = 'all' | 'hospitality' | 'academic' | 'corporate' | 'youth';
-
 export default function HomeView({
   setActivePage,
   onOpenInquiry,
   galleryItems,
   articles
 }: HomeViewProps) {
-  const [projectFilter, setProjectFilter] = useState<ProjectFilter>('all');
+  const { overrides } = useSiteMedia();
+  const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
+  const heroVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const heroPosterUrl = overrides['home-hero']?.imageUrl || EDITORIAL_MEDIA.heroEnterprise;
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    video.muted = true;
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {});
+    }
+  }, []);
 
   const navigate = (page: PageId) => {
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const filteredProjects = PROJECTS_EVENTS.filter((p) =>
-    projectFilter === 'all' ? true : p.category === projectFilter
-  );
-
   const previewGallery = galleryItems.slice(0, 3);
   const previewArticles = articles.slice(0, 3);
-
-  const projectCategoryLabels: { id: ProjectFilter; label: string }[] = [
-    { id: 'all', label: 'All Projects' },
-    { id: 'academic', label: 'Academic & STEM' },
-    { id: 'corporate', label: 'Corporate & Public Sector' },
-    { id: 'youth', label: 'Youth Development' },
-    { id: 'hospitality', label: 'Hospitality' }
-  ];
 
   const getCategoryName = (cat: ProjectEvent['category']) => {
     switch (cat) {
@@ -73,83 +79,130 @@ export default function HomeView({
   return (
     <div className="animate-fade-in font-sans text-[#0B2545]">
       {/* =====================================================================
-          1. EDITORIAL HERO
+          1. CINEMATIC BLENDED EDITORIAL HERO (LOOPING VIDEO)
          ===================================================================== */}
-      <section className="bg-[#FAF8F4] border-b border-[#E4DDD1] py-14 sm:py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-          <div className="lg:col-span-6 space-y-6 text-left">
-            <p className="text-sm font-medium tracking-wide text-[#C23B22]">
-              Clear Impact Services Limited · Nigeria
-            </p>
+      <section className="relative bg-[#071529] text-white overflow-hidden border-b border-[#0B2545]">
+        {/* Responsive video carrier:
+            - Mobile (< lg): crisp full-width 16:9 stage that blends smoothly down into the navy copy panel
+            - Desktop (lg+): full-bleed background across the hero with directional scrim leaving the right side crystal clear */}
+        <div className="relative aspect-video w-full lg:aspect-auto lg:absolute lg:inset-0 bg-[#071529]">
+          <video
+            ref={heroVideoRef}
+            src={EDITORIAL_MEDIA.heroVideo}
+            poster={heroPosterUrl}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            aria-label="Clear Impact Services advisory and consulting teams collaborating"
+            className="w-full h-full object-cover object-center lg:object-[70%_center]"
+          />
 
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-semibold text-[#0B2545] tracking-tight leading-[1.06]">
-              Practical expertise. Lasting impact.
-            </h1>
+          {/* Mobile bottom fade into the navy hero text section */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#071529] via-[#071529]/55 to-transparent lg:hidden"
+          />
 
-            <p className="text-base sm:text-lg text-[#334660] leading-relaxed max-w-xl">
-              Clear Impact Services partners with schools, public and private organizations, youth communities, and hotels to deliver dependable educational assessment systems, practical corporate training, youth innovation programmes, and modern hospitality technology.
-            </p>
+          {/* Desktop directional scrim: high-contrast left copy zone fading to clear video showcase on the right */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-0 bg-[linear-gradient(90deg,rgba(7,21,41,0.96)_0%,rgba(7,21,41,0.88)_36%,rgba(7,21,41,0.46)_57%,rgba(7,21,41,0.14)_78%,rgba(7,21,41,0.06)_100%)]"
+          />
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const target = document.getElementById('home-business-modules');
-                  if (target) {
-                    target.scrollIntoView({ behavior: 'smooth' });
-                  } else {
-                    navigate('services');
-                  }
-                }}
-                className="bg-[#0B2545] hover:bg-[#07111F] text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
-              >
-                <span>Explore our services</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+          {/* Desktop subtle top and bottom edge vignettes for crisp framing */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute inset-0 bg-gradient-to-t from-[#071529]/90 via-transparent to-[#071529]/30"
+          />
+        </div>
 
-              <button
-                type="button"
-                onClick={() => onOpenInquiry('')}
-                className="border border-[#0B2545] hover:bg-[#0B2545] text-[#0B2545] hover:text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer"
-              >
-                Talk to our team
-              </button>
-            </div>
+        {/* Hero Copy */}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 sm:pt-8 sm:pb-12 lg:py-20 xl:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-7 xl:col-span-6 space-y-6 text-left">
+              <p className="text-sm font-semibold tracking-wide text-[#FF8A75]">
+                Clear Impact Services Limited · Nigeria
+              </p>
 
-            <div className="pt-6 border-t border-[#E4DDD1] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#4A5A70]">
-              <div>
-                <span className="font-semibold text-[#0B2545] block">Education &amp; Assessment</span>
-                WAEC E-Study, CBT, STEM, IELTS &amp; TKT
-              </div>
-              <div>
-                <span className="font-semibold text-[#0B2545] block">Corporate Advisory</span>
-                Leadership, public sector &amp; cybersecurity
-              </div>
-              <div>
-                <span className="font-semibold text-[#0B2545] block">Youth Development</span>
-                Teen Talent Arena &amp; innovation platforms
-              </div>
-              <div>
-                <span className="font-semibold text-[#0B2545] block">Hospitality Solutions</span>
-                Smart locks, PMS &amp; staff standards
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-semibold text-white tracking-tight leading-[1.06] text-balance">
+                Practical expertise. Lasting impact.
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-200 leading-relaxed max-w-xl">
+                Clear Impact Services partners with schools, public and private organizations, youth communities, and hotels to deliver dependable educational assessment systems, practical corporate training, youth innovation programmes, and modern hospitality technology.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = document.getElementById('home-business-modules');
+                    if (target) {
+                      target.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      navigate('services');
+                    }
+                  }}
+                  className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                >
+                  <span>Explore our services</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenInquiry('')}
+                  className="border border-white/50 hover:border-white hover:bg-white/10 text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Talk to our team
+                </button>
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="lg:col-span-6">
-            <figure className="space-y-3">
-              <EditableImage
-                slotId="home-hero"
-                fallbackSrc={EDITORIAL_MEDIA.heroEnterprise}
-                fallbackAlt="Clear Impact Services leadership and advisory team collaborating in Port Harcourt"
-                defaultAspectClass="aspect-[4/3]"
-                containerClassName="rounded-lg border border-[#E4DDD1] bg-[#EFE9DD]"
-              />
-              <figcaption className="flex items-center justify-between text-xs text-[#4A5A70] px-1">
-                <span>Advisory, systems deployment &amp; institutional capability</span>
-                <span className="font-medium text-[#0B2545]">Port Harcourt · Nigeria</span>
-              </figcaption>
-            </figure>
+        {/* Integrated 4-Practice Quick-Jump Bar */}
+        <div className="relative z-10 border-t border-white/15 bg-[#071529]/80 backdrop-blur-sm">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 text-left">
+            {[
+              {
+                title: 'Education & Assessment',
+                detail: 'WAEC E-Study, CBT, STEM, IELTS & TKT',
+                page: 'education' as PageId
+              },
+              {
+                title: 'Corporate Advisory',
+                detail: 'Leadership, public sector & cybersecurity',
+                page: 'advisory' as PageId
+              },
+              {
+                title: 'Youth Development',
+                detail: 'Teen Talent Arena & innovation platforms',
+                page: 'projects' as PageId
+              },
+              {
+                title: 'Hospitality Solutions',
+                detail: 'Smart locks, PMS, hotel carts & maintenance',
+                page: 'hospitality' as PageId
+              }
+            ].map((practice) => (
+              <button
+                key={practice.title}
+                type="button"
+                onClick={() => navigate(practice.page)}
+                className="group text-left cursor-pointer space-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8A75] rounded-sm"
+              >
+                <span className="text-xs font-semibold text-white group-hover:text-[#FF8A75] transition-colors inline-flex items-center gap-1">
+                  <span>{practice.title}</span>
+                  <ArrowRight className="w-3 h-3 opacity-70 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                </span>
+                <span className="block text-xs text-slate-300 leading-snug">
+                  {practice.detail}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -157,9 +210,9 @@ export default function HomeView({
       {/* =====================================================================
           2. CUSTOMER-FOCUSED PRACTICES
          ===================================================================== */}
-      <section id="home-business-modules" className="bg-white py-20 lg:py-24 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 text-left">
-          <ScrollReveal className="max-w-3xl space-y-3">
+      <section id="home-business-modules" className="bg-white py-14 lg:py-16 border-b border-[#E4DDD1]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
+          <ScrollReveal className="max-w-3xl space-y-2.5">
             <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
               What We Do
             </span>
@@ -172,12 +225,12 @@ export default function HomeView({
           </ScrollReveal>
 
           {/* 1st — Education & Assessment Solutions */}
-          <ScrollReveal as="article" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-12">
+          <ScrollReveal as="article" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center border-t border-[#E4DDD1] pt-10">
             <div className="lg:col-span-5">
               <EditableImage
                 slotId="home-practice-education"
-                fallbackSrc={EDITORIAL_MEDIA.educationCbt}
-                fallbackAlt="Nigerian secondary school students learning inside a digital CBT workstation room"
+                fallbackSrc={EDITORIAL_MEDIA.homeEducationStudents}
+                fallbackAlt="African students collaborating around a laptop during a digital learning and assessment session"
                 defaultAspectClass="aspect-[4/3]"
                 containerClassName="rounded-lg border border-[#E4DDD1] bg-[#FAF8F4]"
               />
@@ -273,8 +326,8 @@ export default function HomeView({
             <div className="lg:col-span-5 order-1 lg:order-2">
               <EditableImage
                 slotId="home-practice-advisory"
-                fallbackSrc={EDITORIAL_MEDIA.corporateAdvisory}
-                fallbackAlt="Senior professionals participating in an executive strategy and training session"
+                fallbackSrc={EDITORIAL_MEDIA.homeAdvisoryBoardroom}
+                fallbackAlt="Nigerian corporate and public-sector executives collaborating in a boardroom strategy session"
                 defaultAspectClass="aspect-[4/3]"
                 containerClassName="rounded-lg border border-[#E4DDD1] bg-[#FAF8F4]"
               />
@@ -286,10 +339,11 @@ export default function HomeView({
             <div className="lg:col-span-5">
               <EditableImage
                 slotId="home-practice-youth"
-                fallbackSrc={EDITORIAL_MEDIA.teenTalent}
-                fallbackAlt="Secondary school students presenting applied innovation concepts at Teen Talent Arena"
+                fallbackSrc={EDITORIAL_MEDIA.homeYouthCohort}
+                fallbackAlt="African youth programme participants smiling together outdoors at a leadership initiative"
                 defaultAspectClass="aspect-[4/3]"
                 containerClassName="rounded-lg border border-[#E4DDD1] bg-white"
+                imgClassName="object-top"
               />
             </div>
 
@@ -344,15 +398,15 @@ export default function HomeView({
               </h3>
 
               <p className="text-base text-[#334660] leading-relaxed max-w-2xl">
-                End-to-end systems and operational standards for new and existing hotels—covering keyless RFID and mobile smart door locks, Property Management Software (PMS), zoned access control, equipment procurement, and front-desk staff training.
+                End-to-end systems, equipment, and technical support for new and existing hotels—covering RFID and mobile smart door locks, PMS &amp; POS software, housekeeping and luggage carts, staff training, and preventive maintenance for locks, safes, PBX telephony, and CCTV.
               </p>
 
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-[#334660]">
                 {[
-                  'Smart locks & keyless room access',
-                  'Cloud hotel management software (PMS)',
-                  'Retrofit upgrades & new hotel commissioning',
-                  'Front-desk service & systems training'
+                  'Smart locks, PMS, POS & hotel Wi-Fi',
+                  'Housekeeping, luggage & dining carts',
+                  'Smart lock, safe, PBX & CCTV maintenance',
+                  'Pre-opening setup & front-desk training'
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-[#087A55] shrink-0 mt-0.5" />
@@ -394,95 +448,99 @@ export default function HomeView({
       </section>
 
       {/* =====================================================================
-          3. SELECTED PROJECTS (WITH WORKING CATEGORY FILTER)
+          3. COMPACT INTERACTIVE PROJECTS INDEX (CLICK TO EXPAND DETAILS)
          ===================================================================== */}
-      <section className="bg-[#FAF8F4] py-20 lg:py-24 border-b border-[#E4DDD1]">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
+      <section className="bg-[#FAF8F4] py-14 lg:py-16 border-b border-[#E4DDD1]">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 text-left">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
               <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
-                Selected Work &amp; Programmes
+                Flagship Programmes &amp; Projects
               </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0B2545] tracking-tight">
-                Projects and initiatives across our core sectors.
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545] tracking-tight">
+                Select a project to inspect its scope and delivery focus.
               </h2>
             </div>
 
             <button
               type="button"
               onClick={() => navigate('projects')}
-              className="self-start lg:self-auto text-sm font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1.5 cursor-pointer"
+              className="self-start sm:self-auto text-sm font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span>View all projects</span>
+              <span>View full projects page</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Working Category Filter */}
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by sector">
-            {projectCategoryLabels.map((cat) => {
-              const active = projectFilter === cat.id;
+          <div className="bg-white border border-[#E4DDD1] rounded-lg divide-y divide-[#EEE8DE]">
+            {PROJECTS_EVENTS.map((project, index) => {
+              const isOpen = expandedProjectId === project.id;
+              const panelId = `home-project-panel-${project.id}`;
               return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setProjectFilter(cat.id)}
-                  className={`px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer border ${
-                    active
-                      ? 'bg-[#0B2545] text-white border-[#0B2545]'
-                      : 'bg-white text-[#334660] border-[#D7CFC2] hover:border-[#0B2545] hover:text-[#0B2545]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Projects Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {filteredProjects.map((project) => (
-              <article
-                key={project.id}
-                className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col justify-between transition-colors hover:border-[#0B2545]"
-              >
-                <div>
-                  <EditableImage
-                    slotId={`project-${project.id}`}
-                    fallbackSrc={project.imageUrl}
-                    fallbackAlt={project.title}
-                    defaultAspectClass="aspect-[16/10]"
-                    containerClassName="bg-[#EFE9DD] border-b border-[#E4DDD1]"
-                  />
-                  <div className="p-6 sm:p-7 space-y-3">
-                    <div className="flex items-center justify-between text-xs text-[#4A5A70]">
-                      <span className="text-[#C23B22] font-semibold">
-                        {getCategoryName(project.category)}
-                      </span>
-                      <span>{project.location}</span>
-                    </div>
-                    <h3 className="font-display text-xl font-semibold text-[#0B2545] leading-snug">
-                      {project.title}
-                    </h3>
-                    <p className="text-sm text-[#4A5A70] leading-relaxed">
-                      {project.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-6 sm:px-7 py-4 border-t border-[#EEE8DE] flex items-center justify-between text-xs">
-                  <span className="font-medium text-[#4A5A70]">{project.year}</span>
+                <div key={project.id}>
                   <button
                     type="button"
-                    onClick={() => onOpenInquiry(`Project Enquiry: ${project.title}`)}
-                    className="font-semibold text-[#0B2545] hover:text-[#C23B22] inline-flex items-center gap-1 cursor-pointer"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setExpandedProjectId(isOpen ? null : project.id)}
+                    className="w-full px-5 sm:px-7 py-4 sm:py-5 text-left flex items-center justify-between gap-4 hover:bg-[#FAF8F4]/70 transition-colors cursor-pointer group"
                   >
-                    <span>Discuss similar project</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <div className="min-w-0 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                      <span className="text-xs font-semibold tabular-nums text-[#C23B22] shrink-0">
+                        0{index + 1}.
+                      </span>
+                      <div className="min-w-0 space-y-0.5">
+                        <h3 className="font-display text-base sm:text-lg font-semibold text-[#0B2545] group-hover:text-[#C23B22] transition-colors">
+                          {project.title}
+                        </h3>
+                        <p className="text-xs text-[#4A5A70]">
+                          <span>{getCategoryName(project.category)}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{project.location}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{project.year}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <ChevronDown
+                      className={`w-5 h-5 text-[#4A5A70] group-hover:text-[#0B2545] shrink-0 transition-transform duration-150 ${
+                        isOpen ? 'rotate-180 text-[#C23B22]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
                   </button>
+
+                  {isOpen && (
+                    <div
+                      id={panelId}
+                      className="px-5 sm:px-7 pb-5 sm:pb-6 pt-1 bg-[#FAF8F4]/50 border-t border-[#EEE8DE] space-y-4 animate-fade-in"
+                    >
+                      <p className="text-sm sm:text-base text-[#334660] leading-relaxed max-w-3xl sm:pl-9">
+                        {project.description}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-4 sm:pl-9 text-xs sm:text-sm font-semibold">
+                        <button
+                          type="button"
+                          onClick={() => onOpenInquiry(`Project Enquiry: ${project.title}`)}
+                          className="text-[#C23B22] hover:text-[#A32F1A] inline-flex items-center gap-1.5 cursor-pointer"
+                        >
+                          <span>Discuss similar project</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigate('projects')}
+                          className="text-[#0B2545] hover:text-[#C23B22] cursor-pointer"
+                        >
+                          Open Projects &amp; Initiatives →
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              </article>
-            ))}
+              );
+            })}
           </div>
         </ScrollReveal>
       </section>
@@ -490,7 +548,7 @@ export default function HomeView({
       {/* =====================================================================
           4. PURPOSEFUL NAVY SECTION: COMPANY & APPROACH
          ===================================================================== */}
-      <section className="bg-[#0B2545] text-white py-20 lg:py-24">
+      <section className="bg-[#0B2545] text-white py-14 lg:py-18">
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start text-left">
           <div className="lg:col-span-6 space-y-5">
             <span className="text-xs font-semibold tracking-wide text-[#EF5A3F] block">
@@ -557,8 +615,8 @@ export default function HomeView({
       {/* =====================================================================
           5. VERIFIED STRATEGIC ALLIANCES
          ===================================================================== */}
-      <section className="bg-white py-16 lg:py-20 border-b border-[#E4DDD1]">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left">
+      <section className="bg-white py-14 lg:py-16 border-b border-[#E4DDD1]">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7 text-left">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
@@ -578,23 +636,33 @@ export default function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
-              <SidmachLogo className="h-6" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="border border-[#E4DDD1] bg-white rounded-md p-4 flex items-center justify-center min-h-[88px]">
+              <SidmachLogo className="h-10" />
             </div>
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
-              <BritishCouncilLogo className="h-7" />
+            <div className="border border-[#E4DDD1] bg-[#1B123F] rounded-md p-3.5 flex items-center justify-center min-h-[88px]">
+              <img
+                src="/assets/aistudio/WAEC-eStudy-App-logo.9d11927335e1bfd9cc3d_b13c4467.png"
+                alt="WAEC eStudy"
+                referrerPolicy="no-referrer"
+                className="h-10 w-auto max-w-full object-contain"
+              />
             </div>
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
-              <div className="flex items-center gap-2">
-                <WaecEStudyLogo className="h-7" />
-                <WaecVerifyLogo className="h-7" />
-              </div>
+            <div className="border border-[#E4DDD1] bg-white rounded-md p-3 flex items-center justify-center min-h-[88px]">
+              <img
+                src="/assets/aistudio/WAEC-Verify-Image__1__033b6d2c.png"
+                alt="WAEC Verify"
+                referrerPolicy="no-referrer"
+                className="h-12 w-auto max-w-full object-contain"
+              />
             </div>
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
+            <div className="border border-[#E4DDD1] bg-white rounded-md px-3 py-3 flex items-center justify-center min-h-[88px]">
+              <BritishCouncilLogo />
+            </div>
+            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[88px]">
               <SmartHostLogo className="h-7" />
             </div>
-            <div className="col-span-2 sm:col-span-1 border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[84px]">
+            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[88px]">
               <NUSAEmblem className="h-7" />
             </div>
           </div>
@@ -604,8 +672,8 @@ export default function HomeView({
       {/* =====================================================================
           6. LIVE GALLERY & INSIGHTS PREVIEW
          ===================================================================== */}
-      <section className="bg-[#FAF8F4] py-20 lg:py-24 border-b border-[#E4DDD1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 text-left">
+      <section className="bg-[#FAF8F4] py-14 lg:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
           {/* Gallery Preview */}
           <ScrollReveal className="space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -732,43 +800,6 @@ export default function HomeView({
             </div>
           </ScrollReveal>
         </div>
-      </section>
-
-      {/* =====================================================================
-          7. CLOSING CONTACT BAND
-         ===================================================================== */}
-      <section className="bg-[#F2EDE4] py-16">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-8 text-left">
-          <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
-              Direct Engagement
-            </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
-              Tell us which part of your organization you want to strengthen.
-            </h2>
-            <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
-              Reach our Port Harcourt team on {CONTACT_INFO.phones[0]} or submit an enquiry specifying Education &amp; Assessment, Corporate Advisory, Youth Development, or Hospitality Solutions.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenInquiry('')}
-              className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
-            >
-              <span>Make an enquiry</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('contact')}
-              className="bg-white border border-[#0B2545] text-[#0B2545] hover:bg-[#0B2545] hover:text-white text-sm font-semibold px-6 py-3.5 rounded-md transition-colors cursor-pointer"
-            >
-              Visit Contact Page
-            </button>
-          </div>
-        </ScrollReveal>
       </section>
     </div>
   );

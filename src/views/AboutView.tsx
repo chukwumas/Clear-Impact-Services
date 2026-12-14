@@ -15,7 +15,9 @@ import {
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-  FileText
+  FileText,
+  Download,
+  ExternalLink
 } from 'lucide-react';
 import { CONTACT_INFO, DOWNLOADS_CATALOG, EDITORIAL_MEDIA, GALLERY_ITEMS, TEAM_MEMBERS } from '../data';
 import { DownloadItem, GalleryItem, PageId, TeamMember } from '../types';
@@ -176,15 +178,12 @@ export default function AboutView({
         key={member.id}
         className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden flex flex-col"
       >
-        <div
-          className={`${
-            compact ? 'aspect-square' : 'aspect-[4/3]'
-          } bg-[#EFE9DD] relative overflow-hidden border-b border-[#E4DDD1] flex items-center justify-center`}
-        >
+        <div className="aspect-[4/5] bg-[#EFE9DD] relative overflow-hidden border-b border-[#E4DDD1] flex items-center justify-center">
           {member.imageUrl ? (
             <img
               src={member.imageUrl}
-              alt={member.name}
+              alt={`${member.name} — ${member.role}`}
+              referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-top"
             />
           ) : (
@@ -197,16 +196,27 @@ export default function AboutView({
           )}
         </div>
 
-        <div className={`${compact ? 'p-5' : 'p-6'} space-y-1.5 flex-grow text-left`}>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C23B22] block">
-            {member.department}
-          </span>
-          <h4 className={`font-display ${compact ? 'text-base' : 'text-lg'} font-semibold text-[#0B2545]`}>
-            {member.name}
-          </h4>
-          <p className="text-xs font-semibold text-[#087A55]">{member.role}</p>
-          <p className="text-xs sm:text-sm text-[#4A5A70] leading-relaxed pt-1">{member.bio}</p>
-        </div>
+        {compact ? (
+          <div className="px-5 py-4 space-y-1 text-left">
+            <h4 className="font-display text-lg font-semibold text-[#0B2545] leading-snug">
+              {member.name}
+            </h4>
+            <p className="text-xs font-semibold text-[#087A55]">{member.role}</p>
+          </div>
+        ) : (
+          <div className="p-6 space-y-1.5 flex-grow text-left">
+            <span className="text-xs font-semibold text-[#C23B22] block">
+              {member.department}
+            </span>
+            <h4 className="font-display text-xl font-semibold text-[#0B2545]">
+              {member.name}
+            </h4>
+            <p className="text-xs font-semibold text-[#087A55]">{member.role}</p>
+            {member.bio && (
+              <p className="text-xs sm:text-sm text-[#4A5A70] leading-relaxed pt-1.5">{member.bio}</p>
+            )}
+          </div>
+        )}
       </article>
     );
   };
@@ -276,13 +286,10 @@ export default function AboutView({
 
                   <div className="p-5 rounded-md bg-white border border-[#E4DDD1] space-y-1.5">
                     <span className="text-[11px] font-semibold text-[#C23B22] uppercase tracking-[0.1em] block">
-                      Registered Headquarters
+                      Headquarters
                     </span>
                     <span className="text-sm text-[#0B2545] font-medium block">
                       {CONTACT_INFO.address}
-                    </span>
-                    <span className="text-xs text-[#4A5A70] block pt-1">
-                      {CONTACT_INFO.cacRcNumber} · {CONTACT_INFO.tin}
                     </span>
                   </div>
                 </div>
@@ -290,10 +297,10 @@ export default function AboutView({
                 <div className="lg:col-span-5">
                   <EditableImage
                     slotId="about-overview"
-                    fallbackSrc={EDITORIAL_MEDIA.heroEnterprise}
-                    alt="Clear Impact Services advisory session"
+                    fallbackSrc={EDITORIAL_MEDIA.aboutPartnershipHands}
+                    alt="Interlocked hands symbolizing Clear Impact Services institutional partnerships and collaboration"
                     defaultAspectClass="aspect-[4/3]"
-                    className="rounded-lg bg-[#EFE9DD] border border-[#E4DDD1]"
+                    className="rounded-lg bg-white border border-[#E4DDD1]"
                   />
                 </div>
               </ScrollReveal>
@@ -354,24 +361,24 @@ export default function AboutView({
                 </div>
               </ScrollReveal>
 
-              {/* Executive Directorate Preview */}
+              {/* Executive Management Preview */}
               <ScrollReveal className="space-y-6 pt-8 border-t border-[#E4DDD1]">
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                   <div className="space-y-1">
-                    <span className="text-xs font-semibold text-[#C23B22] uppercase tracking-[0.12em]">
-                      Leadership Registry
+                    <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
+                      CISL
                     </span>
                     <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
-                      Executive Directorate &amp; Advisors
+                      Executive Management
                     </h3>
                     <p className="text-sm text-[#4A5A70] max-w-2xl">
-                      Experienced team coordinating public capacity, technology, and international examination preparation tracks.
+                      Leadership steering institutional strategy, business development, and multi-state operational execution across Clear Impact Services Limited.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveTab('team')}
-                    className="self-start sm:self-auto text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] cursor-pointer"
+                    className="self-start sm:self-auto text-sm font-semibold text-[#C23B22] hover:text-[#A32F1A] cursor-pointer whitespace-nowrap shrink-0"
                   >
                     Open full team directory →
                   </button>
@@ -388,14 +395,14 @@ export default function AboutView({
           {activeTab === 'team' && (
             <ScrollReveal className="space-y-12 animate-fade-in">
               <div className="space-y-2 max-w-2xl">
-                <span className="text-xs font-semibold text-[#C23B22] uppercase tracking-[0.12em]">
-                  Governance &amp; Specialists
+                <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
+                  CISL
                 </span>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
-                  Executive Directorate &amp; Advisors
+                  Executive Management
                 </h2>
                 <p className="text-sm text-[#4A5A70]">
-                  Executive leadership and specialist advisors guiding Clear Impact Services Limited across education, advisory, youth development, and hospitality programmes.
+                  Executive leadership guiding Clear Impact Services Limited across education, corporate advisory, youth development, and hospitality programmes.
                 </p>
               </div>
 
@@ -405,12 +412,12 @@ export default function AboutView({
 
               <div className="space-y-6 pt-8 border-t border-[#E4DDD1]">
                 <div className="space-y-1">
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#087A55] uppercase tracking-[0.12em]">
+                  <div className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-[#087A55]">
                     <Users className="w-4 h-4" aria-hidden="true" />
-                    <span>Operations &amp; Delivery Specialists</span>
+                    <span>CISL</span>
                   </div>
                   <h3 className="font-display text-2xl font-semibold text-[#0B2545]">
-                    Company Employees &amp; Team Members
+                    Key Team Members
                   </h3>
                 </div>
 
@@ -421,7 +428,7 @@ export default function AboutView({
                     </p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
                     {staffMembers.map((member) => renderMemberCard(member, true))}
                   </div>
                 )}
@@ -634,7 +641,7 @@ export default function AboutView({
                   Resource Library &amp; Programme Briefs
                 </h2>
                 <p className="text-sm text-[#4A5A70] leading-relaxed">
-                  Review our available institutional profiles, WAEC E-Study onboarding briefs, executive training schedules, and hospitality technical guides below. Select any brief to request the latest formal copy directly by email from our Port Harcourt office.
+                  Download our published Hospitality PDF brochures directly, or request formal email delivery of our corporate profile, WAEC E-Study onboarding brief, and executive training schedules from our Port Harcourt office.
                 </p>
               </div>
 
@@ -651,6 +658,7 @@ export default function AboutView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {DOWNLOADS_CATALOG.map((doc) => {
+                  const hasDirectPdf = Boolean(doc.filePath);
                   const isSelected = selectedBrief?.id === doc.id;
                   return (
                     <article
@@ -677,22 +685,44 @@ export default function AboutView({
                         </p>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedBrief(doc);
-                          setBriefError('');
-                          setBriefNotice('');
-                        }}
-                        className={`flex items-center justify-center gap-2 font-semibold text-xs py-2.5 px-4 rounded-md transition-colors cursor-pointer ${
-                          isSelected
-                            ? 'bg-[#C23B22] hover:bg-[#A32F1A] text-white'
-                            : 'bg-[#0B2545] hover:bg-[#07111F] text-white'
-                        }`}
-                      >
-                        <Mail className="w-4 h-4" aria-hidden="true" />
-                        <span>{isSelected ? 'Selected — Complete Request Below' : 'Request Official Brief by Email'}</span>
-                      </button>
+                      {hasDirectPdf ? (
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <a
+                            href={doc.filePath}
+                            download={doc.downloadFilename || true}
+                            className="flex-1 inline-flex items-center justify-center gap-2 font-semibold text-xs py-2.5 px-4 rounded-md bg-[#C23B22] hover:bg-[#A32F1A] text-white transition-colors whitespace-nowrap"
+                          >
+                            <Download className="w-4 h-4" aria-hidden="true" />
+                            <span>Download PDF</span>
+                          </a>
+                          <a
+                            href={doc.filePath}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 font-semibold text-xs py-2.5 px-4 rounded-md border border-[#D7CFC2] hover:border-[#0B2545] text-[#0B2545] transition-colors whitespace-nowrap"
+                          >
+                            <span>Preview</span>
+                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                          </a>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedBrief(doc);
+                            setBriefError('');
+                            setBriefNotice('');
+                          }}
+                          className={`flex items-center justify-center gap-2 font-semibold text-xs py-2.5 px-4 rounded-md transition-colors cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#C23B22] hover:bg-[#A32F1A] text-white'
+                              : 'bg-[#0B2545] hover:bg-[#07111F] text-white'
+                          }`}
+                        >
+                          <Mail className="w-4 h-4" aria-hidden="true" />
+                          <span>{isSelected ? 'Selected — Complete Request Below' : 'Request Official Brief by Email'}</span>
+                        </button>
+                      )}
                     </article>
                   );
                 })}

@@ -66,8 +66,8 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
           <div className="lg:col-span-5">
             <EditableImage
               slotId="advisory-hero"
-              fallbackSrc={EDITORIAL_MEDIA.corporateAdvisory}
-              fallbackAlt="Senior leadership cohort reviewing strategy briefs in a sunlit studio"
+              fallbackSrc={EDITORIAL_MEDIA.advisoryBoardroomLead}
+              fallbackAlt="Executive facilitator leading a corporate strategy and capacity-building workshop"
               defaultAspectClass="aspect-[4/3]"
               containerClassName="rounded-lg border border-[#1E4373] bg-[#07111F]"
             />
@@ -100,6 +100,7 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
                     fallbackAlt={prog.title}
                     defaultAspectClass="aspect-[16/10]"
                     containerClassName="bg-[#EFE9DD] border-b border-[#E4DDD1]"
+                    imgClassName={prog.id === 'op-excellence' ? 'object-[center_62%]' : ''}
                   />
                   <div className="p-6 sm:p-8 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#4A5A70]">

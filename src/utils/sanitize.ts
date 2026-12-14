@@ -59,3 +59,47 @@ export function sanitizeEmailForMailto(email: string | undefined | null): string
   if (!SIMPLE_EMAIL_REGEX.test(trimmed) || trimmed.length > 254) return '';
   return `mailto:${encodeURIComponent(trimmed)}`;
 }
+
+const CISL_WHATSAPP_NUMBER = '2348037762620';
+
+/**
+ * Builds a safe https://wa.me link targeting CISL's verified WhatsApp desk
+ * with a clean, URL-encoded summary of a submitted enquiry.
+ */
+export function buildEnquiryWhatsAppUrl(details: {
+  referenceId?: string;
+  fullName: string;
+  organization?: string;
+  email: string;
+  phone?: string;
+  serviceCategory: string;
+  message: string;
+}): string {
+  const clean = (value: string | undefined, max: number) =>
+    (value || '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max);
+
+  const lines = [
+    'Hello Clear Impact Services, I just submitted an enquiry on your website.',
+    ''
+  ];
+
+  const ref = clean(details.referenceId, 60);
+  if (ref) lines.push(`Reference: ${ref}`);
+
+  lines.push(`Business Area: ${clean(details.serviceCategory, 120)}`);
+  lines.push(`Name: ${clean(details.fullName, 120)}`);
+
+  const org = clean(details.organization, 140);
+  if (org) lines.push(`Organization: ${org}`);
+
+  lines.push(`Email: ${clean(details.email, 200)}`);
+
+  const phone = clean(details.phone, 40);
+  if (phone) lines.push(`Phone: ${phone}`);
+
+  lines.push('');
+  lines.push(`Details: ${clean(details.message, 800)}`);
+
+  return `https://wa.me/${CISL_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+

@@ -12,19 +12,19 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
   // =========================================================================
   {
     slotId: 'home-hero',
-    label: 'Homepage Hero Photo',
+    label: 'Homepage Hero Video Poster / Fallback',
     pageGroup: 'Homepage',
     defaultImageUrl: EDITORIAL_MEDIA.heroEnterprise,
     defaultAlt: 'Clear Impact Services leadership and advisory team collaborating in Port Harcourt',
-    defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Landscape 4:3 or portrait 3:4 real team or office photo'
+    defaultAspectClass: 'aspect-[16/9]',
+    recommendedNote: 'Shown while the looping homepage hero video loads or if video playback is unavailable'
   },
   {
     slotId: 'home-practice-education',
     label: 'Homepage — Education & Assessment Panel',
     pageGroup: 'Homepage',
-    defaultImageUrl: EDITORIAL_MEDIA.educationCbt,
-    defaultAlt: 'Nigerian secondary school students learning inside a digital CBT workstation room',
+    defaultImageUrl: EDITORIAL_MEDIA.homeEducationStudents,
+    defaultAlt: 'African students collaborating around a laptop during a digital learning and assessment session',
     defaultAspectClass: 'aspect-[4/3]',
     recommendedNote: 'Students, CBT lab, or teacher workshop photo'
   },
@@ -32,8 +32,8 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'home-practice-advisory',
     label: 'Homepage — Corporate & Public Sector Panel',
     pageGroup: 'Homepage',
-    defaultImageUrl: EDITORIAL_MEDIA.corporateAdvisory,
-    defaultAlt: 'Senior professionals participating in an executive strategy and training session',
+    defaultImageUrl: EDITORIAL_MEDIA.homeAdvisoryBoardroom,
+    defaultAlt: 'Nigerian corporate and public-sector executives collaborating in a boardroom strategy session',
     defaultAspectClass: 'aspect-[4/3]',
     recommendedNote: 'Executive training or corporate consulting photo'
   },
@@ -41,10 +41,10 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'home-practice-youth',
     label: 'Homepage — Youth Development Panel',
     pageGroup: 'Homepage',
-    defaultImageUrl: EDITORIAL_MEDIA.teenTalent,
-    defaultAlt: 'Secondary school students presenting applied innovation concepts at Teen Talent Arena',
+    defaultImageUrl: EDITORIAL_MEDIA.homeYouthCohort,
+    defaultAlt: 'African youth programme participants smiling together outdoors at a leadership initiative',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Teen Talent Arena or student STEM showcase photo'
+    recommendedNote: 'Teen Talent Arena or youth leadership photo'
   },
   {
     slotId: 'home-practice-hospitality',
@@ -63,19 +63,19 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'education-hero',
     label: 'Education Page — Hero Feature',
     pageGroup: 'Education & Assessment',
-    defaultImageUrl: EDITORIAL_MEDIA.educationCbt,
-    defaultAlt: 'Secondary school students preparing for computer-based examinations inside a CBT lab',
+    defaultImageUrl: EDITORIAL_MEDIA.educationHallChairs,
+    defaultAlt: 'Rows of structured seminar and examination hall chairs prepared for testing and educator training',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'CBT centre or digital classroom photo'
+    recommendedNote: 'CBT centre, seminar hall, or digital classroom photo'
   },
   {
     slotId: 'education-international',
-    label: 'Education Page — International Exams & TKT',
+    label: 'Education Page — STEM & Youth Programmes',
     pageGroup: 'Education & Assessment',
-    defaultImageUrl: EDITORIAL_MEDIA.teenTalent,
-    defaultAlt: 'Educators and candidates collaborating on international assessment preparation',
+    defaultImageUrl: EDITORIAL_MEDIA.educationYouthVision,
+    defaultAlt: 'Forward-looking young African innovator representing STEM enterprise and youth talent programmes',
     defaultAspectClass: 'aspect-[16/10]',
-    recommendedNote: 'Educators, candidates, or classroom seminar photo'
+    recommendedNote: 'Educators, students, or youth innovation photo'
   },
 
   // =========================================================================
@@ -85,17 +85,17 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'advisory-hero',
     label: 'Corporate Advisory Page — Hero Feature',
     pageGroup: 'Corporate Advisory',
-    defaultImageUrl: EDITORIAL_MEDIA.corporateAdvisory,
-    defaultAlt: 'Corporate executives and public administrators in a structured training workshop',
+    defaultImageUrl: EDITORIAL_MEDIA.advisoryBoardroomLead,
+    defaultAlt: 'Executive facilitator leading a corporate strategy and capacity-building workshop',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Boardroom advisory or staff workshop photo'
+    recommendedNote: 'Boardroom advisory or executive workshop photo'
   },
   {
     slotId: 'training-tkt-prep',
     label: 'Training — Teacher Knowledge Test (TKT)',
     pageGroup: 'Corporate Advisory',
-    defaultImageUrl: EDITORIAL_MEDIA.educationCbt,
-    defaultAlt: 'Teacher Knowledge Test (TKT) Support',
+    defaultImageUrl: EDITORIAL_MEDIA.trainingEducatorPanel,
+    defaultAlt: 'Educators and professionals collaborating during a Cambridge TKT preparation workshop',
     defaultAspectClass: 'aspect-[16/10]',
     recommendedNote: 'Teacher training cohort photo'
   },
@@ -103,8 +103,8 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'training-op-excellence',
     label: 'Training — Operational Excellence',
     pageGroup: 'Corporate Advisory',
-    defaultImageUrl: EDITORIAL_MEDIA.corporateAdvisory,
-    defaultAlt: 'Operational Excellence Training',
+    defaultImageUrl: EDITORIAL_MEDIA.trainingOpConsult,
+    defaultAlt: 'Two corporate consultants reviewing operational workflows over a laptop',
     defaultAspectClass: 'aspect-[16/10]',
     recommendedNote: 'Management operations workshop photo'
   },
@@ -112,8 +112,8 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'training-leadership-dev',
     label: 'Training — Leadership Development',
     pageGroup: 'Corporate Advisory',
-    defaultImageUrl: EDITORIAL_MEDIA.heroEnterprise,
-    defaultAlt: 'Leadership Development Programmes',
+    defaultImageUrl: EDITORIAL_MEDIA.trainingLeadershipWalk,
+    defaultAlt: 'Overhead editorial view of corporate professionals navigating a business district',
     defaultAspectClass: 'aspect-[16/10]',
     recommendedNote: 'Executive leadership session photo'
   },
@@ -134,8 +134,8 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'project-gov-excellence',
     label: 'Project — Corporate & Public Sector Capacity',
     pageGroup: 'Projects & Youth',
-    defaultImageUrl: EDITORIAL_MEDIA.corporateAdvisory,
-    defaultAlt: 'Corporate & Public Sector Capacity Building',
+    defaultImageUrl: EDITORIAL_MEDIA.projectCorporateTower,
+    defaultAlt: 'Modern curved glass corporate headquarters representing institutional capacity building',
     defaultAspectClass: 'aspect-[16/10]',
     recommendedNote: 'Public or corporate seminar photo'
   },
@@ -166,16 +166,16 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     label: 'Hospitality Page — Hero Feature',
     pageGroup: 'Hospitality Solutions',
     defaultImageUrl: EDITORIAL_MEDIA.hospitalityLock,
-    defaultAlt: 'Commercial RFID and Bluetooth hotel door lock installed on a timber guest suite door',
+    defaultAlt: 'Commercial RFID and mobile-enabled smart hotel door lock installed on a timber guest suite door',
     defaultAspectClass: 'aspect-[4/3]',
     recommendedNote: 'Real installed hotel smart lock or hotel lobby photo'
   },
   {
     slotId: 'hosp-smart-locks',
-    label: 'Hospitality — Smart Locks & Technology',
+    label: 'Hospitality — Smart Door Locks & Room Automation',
     pageGroup: 'Hospitality Solutions',
     defaultImageUrl: EDITORIAL_MEDIA.hospitalityLock,
-    defaultAlt: 'Smart Locks & Hotel Technology',
+    defaultAlt: 'Smart Door Locks & Room Automation',
     defaultAspectClass: 'aspect-[4/3]',
     recommendedNote: 'Door lock hardware or mobile key photo'
   },
@@ -183,55 +183,136 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'hosp-pms-software',
     label: 'Hospitality — Hotel Management Software (PMS)',
     pageGroup: 'Hospitality Solutions',
-    defaultImageUrl: EDITORIAL_MEDIA.heroEnterprise,
-    defaultAlt: 'Hotel Management Software',
+    defaultImageUrl: EDITORIAL_MEDIA.galleryHotelPms,
+    defaultAlt: 'Hotel Management Software (PMS)',
     defaultAspectClass: 'aspect-[4/3]',
     recommendedNote: 'Front-desk reception software or operations photo'
   },
   {
     slotId: 'hosp-security-access',
-    label: 'Hospitality — Security & Access Control',
+    label: 'Hospitality — Hotel Security, CCTV & Digital Safes',
     pageGroup: 'Hospitality Solutions',
-    defaultImageUrl: EDITORIAL_MEDIA.hospitalityLock,
-    defaultAlt: 'Security & Access Control',
+    defaultImageUrl: EDITORIAL_MEDIA.hospTechInspection,
+    defaultAlt: 'Hotel Security, CCTV & Digital Safes',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Keycard access or zoned facility security photo'
+    recommendedNote: 'CISL engineers inspecting security or access systems'
   },
   {
     slotId: 'hosp-digital-transformation',
-    label: 'Hospitality — Digital Transformation',
+    label: 'Hospitality — Hotel Network, Wi-Fi & ICT Infrastructure',
     pageGroup: 'Hospitality Solutions',
-    defaultImageUrl: EDITORIAL_MEDIA.heroEnterprise,
-    defaultAlt: 'Digital Transformation',
+    defaultImageUrl: EDITORIAL_MEDIA.hospTechLabFloorplan,
+    defaultAlt: 'Hotel Network, Wi-Fi & ICT Infrastructure',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Hotel Wi-Fi, networking, or digital desk photo'
+    recommendedNote: 'Hotel floorplan networking or ICT engineering photo'
   },
   {
     slotId: 'hosp-hotel-setup',
-    label: 'Hospitality — Hotel Setup & Upgrading',
+    label: 'Hospitality — Financial & POS Business Automation',
     pageGroup: 'Hospitality Solutions',
-    defaultImageUrl: EDITORIAL_MEDIA.hospitalityLock,
-    defaultAlt: 'Hotel Setup & Upgrading',
+    defaultImageUrl: EDITORIAL_MEDIA.hospTechWorkshopTeam,
+    defaultAlt: 'Financial & POS Business Automation',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Hotel commissioning or retrofit work photo'
+    recommendedNote: 'Hotel automation engineering or POS terminal photo'
   },
   {
     slotId: 'hosp-staff-training',
-    label: 'Hospitality — Staff Training',
+    label: 'Hospitality — Staff Training & Operational Standards',
     pageGroup: 'Hospitality Solutions',
     defaultImageUrl: EDITORIAL_MEDIA.corporateAdvisory,
-    defaultAlt: 'Staff Training',
+    defaultAlt: 'Staff Training & Operational Standards',
     defaultAspectClass: 'aspect-[4/3]',
     recommendedNote: 'Front-desk or hospitality staff training photo'
   },
   {
     slotId: 'hosp-procurement-partnerships',
-    label: 'Hospitality — Procurement & Partnerships',
+    label: 'Hospitality — Turnkey Setup, Retrofits & Procurement',
     pageGroup: 'Hospitality Solutions',
-    defaultImageUrl: EDITORIAL_MEDIA.hospitalityLock,
-    defaultAlt: 'Procurement & Partnerships',
+    defaultImageUrl: EDITORIAL_MEDIA.hospTechLockService,
+    defaultAlt: 'Turnkey Setup, Retrofits & Procurement',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Hotel equipment, safes, or hardware supply photo'
+    recommendedNote: 'CISL technician installing hotel hardware'
+  },
+  {
+    slotId: 'hosp-equipment-housekeeping',
+    label: 'Hospitality Equipment — Housekeeping Carts',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospCorridorHousekeeping,
+    defaultAlt: 'Commercial housekeeping cart in a hotel guest corridor',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Housekeeping cart or maid trolley photo'
+  },
+  {
+    slotId: 'hosp-equipment-luggage',
+    label: 'Hospitality Equipment — Luggage & Bellman Carts',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospLobbyLuggageCart,
+    defaultAlt: 'Stainless steel hotel bellman luggage cart in lobby',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Hotel bellman or luggage trolley photo'
+  },
+  {
+    slotId: 'hosp-equipment-room-service',
+    label: 'Hospitality Equipment — Room Service & Beverage Trolleys',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospRoomServiceTrolley,
+    defaultAlt: 'Wood and brass hotel room service beverage trolley',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Room service dining or beverage cart photo'
+  },
+  {
+    slotId: 'hosp-equipment-laundry',
+    label: 'Hospitality Equipment — Laundry & Linen Carts',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospEnclosedHousekeeping,
+    defaultAlt: 'Enclosed hotel housekeeping and linen cart',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Laundry or enclosed linen trolley photo'
+  },
+  {
+    slotId: 'hosp-equipment-utility',
+    label: 'Hospitality Equipment — Guestroom & Utility Supply',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospWoodLobbyCart,
+    defaultAlt: 'Chrome hotel lobby luggage trolley',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Hotel lobby or guestroom operational equipment photo'
+  },
+  {
+    slotId: 'hosp-maint-locks',
+    label: 'Hospitality Maintenance — Smart Door Locks',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospTechLockService,
+    defaultAlt: 'CISL engineer servicing a commercial hotel smart door lock',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Technician installing or servicing hotel smart door lock'
+  },
+  {
+    slotId: 'hosp-maint-safes',
+    label: 'Hospitality Maintenance — Digital Hotel Safes',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospTechBoardRepair,
+    defaultAlt: 'CISL technician servicing electronic control board hardware',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Digital safe or electronic board diagnostics photo'
+  },
+  {
+    slotId: 'hosp-maint-telecom',
+    label: 'Hospitality Maintenance — Telephone & PBX Systems',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospHotelTelephone,
+    defaultAlt: 'Commercial hotel guestroom telephone',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Hotel guestroom telephone or PBX unit photo'
+  },
+  {
+    slotId: 'hosp-maint-cctv',
+    label: 'Hospitality Maintenance — CCTV & Video Surveillance',
+    pageGroup: 'Hospitality Solutions',
+    defaultImageUrl: EDITORIAL_MEDIA.hospTechDiagnostics,
+    defaultAlt: 'CISL engineer testing structured CCTV and security cabling',
+    defaultAspectClass: 'aspect-[4/3]',
+    recommendedNote: 'Technician performing CCTV cabling or NVR diagnostics'
   },
 
   // =========================================================================
@@ -241,10 +322,10 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'about-overview',
     label: 'About Page — Company Overview Photo',
     pageGroup: 'About & Solutions',
-    defaultImageUrl: EDITORIAL_MEDIA.heroEnterprise,
-    defaultAlt: 'Clear Impact Services advisory and operations team in Port Harcourt',
+    defaultImageUrl: EDITORIAL_MEDIA.aboutPartnershipHands,
+    defaultAlt: 'Interlocked hands symbolizing Clear Impact Services institutional partnerships and collaboration',
     defaultAspectClass: 'aspect-[4/3]',
-    recommendedNote: 'Company team or headquarters photo'
+    recommendedNote: 'Company team, partnership, or headquarters photo'
   },
   {
     slotId: 'service-digital-learning',
@@ -268,7 +349,7 @@ export const SITE_IMAGE_SLOTS: SiteImageSlotDefinition[] = [
     slotId: 'service-consulting',
     label: 'Solutions Matrix — Corporate Consulting & Training',
     pageGroup: 'About & Solutions',
-    defaultImageUrl: EDITORIAL_MEDIA.corporateAdvisory,
+    defaultImageUrl: EDITORIAL_MEDIA.serviceConsultingGrowth,
     defaultAlt: 'Corporate Consulting & Professional Training',
     defaultAspectClass: 'aspect-[16/10]',
     recommendedNote: 'Corporate consulting session photo'

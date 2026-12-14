@@ -21,6 +21,7 @@ interface EditableImageProps {
   containerClassName?: string;
   className?: string;
   imgClassName?: string;
+  objectFit?: 'cover' | 'contain';
 }
 
 export default function EditableImage({
@@ -31,7 +32,8 @@ export default function EditableImage({
   defaultAspectClass,
   containerClassName = '',
   className = '',
-  imgClassName = ''
+  imgClassName = '',
+  objectFit = 'cover'
 }: EditableImageProps) {
   const {
     overrides,
@@ -54,6 +56,7 @@ export default function EditableImage({
   const aspectClass = getAspectClass(override?.aspectMode, baseAspect);
   const objectPosClass = getObjectPositionClass(override?.objectPosition);
   const isAutoRatio = override?.aspectMode === 'auto';
+  const fitClass = objectFit === 'contain' ? 'object-contain' : 'object-cover';
 
   const canEdit = isApprovedAdmin && isPhotoEditMode;
 
@@ -106,8 +109,8 @@ export default function EditableImage({
           onError={() => setImgFailed(true)}
           className={`${
             isAutoRatio
-              ? 'w-full h-auto block object-cover'
-              : `w-full h-full object-cover ${objectPosClass}`
+              ? `w-full h-auto block ${fitClass}`
+              : `w-full h-full ${fitClass} ${objectPosClass}`
           } ${imgClassName}`}
         />
       ) : (

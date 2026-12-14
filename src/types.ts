@@ -44,6 +44,43 @@ export interface HospitalityService {
   imageUrl: string;
 }
 
+export interface HospitalityEquipmentCategory {
+  id: string;
+  slotId: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  items: string[];
+  imageUrl: string;
+  imageAlt: string;
+  imageFit?: 'cover' | 'contain';
+}
+
+export interface HospitalityMaintenancePillar {
+  id: string;
+  code: string;
+  slotId: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  supportedSystems: string[];
+  maintenanceScope: string[];
+  imageUrl: string;
+  imageAlt: string;
+  imageFit?: 'cover' | 'contain';
+}
+
+export interface HospitalityBrochure {
+  id: string;
+  title: string;
+  subtitle: string;
+  pagesLabel: string;
+  summary: string;
+  highlights: string[];
+  filePath: string;
+  downloadFilename: string;
+}
+
 export interface TrainingProgram {
   id: string;
   title: string;
@@ -105,6 +142,7 @@ export interface DownloadItem {
   fileSize: string;
   description: string;
   filePath: string;
+  downloadFilename?: string;
 }
 
 export interface InquirySubmission {

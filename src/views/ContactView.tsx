@@ -9,6 +9,7 @@ import { PageId } from '../types';
 import { CONTACT_INFO } from '../data';
 import { submitInquiryToCloud } from '../lib/firestoreStore';
 import { MARKETING_OPT_IN_LABEL } from '../lib/privacy';
+import { buildEnquiryWhatsAppUrl } from '../utils/sanitize';
 import ScrollReveal from '../components/ScrollReveal';
 
 interface ContactViewProps {
@@ -139,13 +140,35 @@ export default function ContactView({ setActivePage }: ContactViewProps) {
                       Reference: <span className="font-semibold text-[#0B2545]">{referenceId}</span>
                     </p>
                   )}
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-sm py-3 px-6 rounded-md transition-colors cursor-pointer mt-2"
-                  >
-                    Submit Another Enquiry
-                  </button>
+                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <a
+                      href={buildEnquiryWhatsAppUrl({
+                        referenceId,
+                        fullName,
+                        organization,
+                        email,
+                        phone,
+                        serviceCategory,
+                        message
+                      })}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#087A55] hover:bg-[#066345] text-white font-semibold text-sm py-3 px-6 rounded-md transition-colors"
+                    >
+                      <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                      <span>Also Send via WhatsApp</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="w-full sm:w-auto bg-[#0B2545] hover:bg-[#07111F] text-white font-semibold text-sm py-3 px-6 rounded-md transition-colors cursor-pointer"
+                    >
+                      Submit Another Enquiry
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#4A5A70] max-w-sm mx-auto">
+                    Optional: open WhatsApp with your enquiry details pre-filled for immediate desk follow-up.
+                  </p>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5" noValidate>
@@ -410,14 +433,6 @@ export default function ContactView({ setActivePage }: ContactViewProps) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[#4A5A70]">Hours:</span>
                   <span className="text-[#0B2545] font-medium">Mon – Fri, 8:00 AM – 5:00 PM WAT</span>
-                </div>
-                <div className="pt-2 border-t border-[#EEE8DE] text-xs text-[#4A5A70] space-y-1">
-                  <div>
-                    <strong className="text-[#0B2545]">Registration:</strong> {CONTACT_INFO.cacRcNumber}
-                  </div>
-                  <div>
-                    <strong className="text-[#0B2545]">Tax ID (TIN):</strong> {CONTACT_INFO.tin}
-                  </div>
                 </div>
               </div>
             </div>

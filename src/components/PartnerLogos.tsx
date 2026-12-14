@@ -5,58 +5,33 @@
 
 import React from 'react';
 
-export function SidmachLogo({ className = "h-8" }: { className?: string }) {
+export function SidmachLogo({ className = "h-10" }: { className?: string }) {
   return (
-    <div className={`inline-flex items-center gap-2.5 transition-opacity ${className}`}>
-      <svg
-        className="h-[20px] md:h-[24px] w-auto max-w-full shrink-0"
-        viewBox="0 0 390 78"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-label="Sidmach Technologies"
-      >
-        <defs>
-          <mask id="sidmach-logo-globe-mask-unique">
-            <rect x="300" y="0" width="100" height="78" fill="#FFFFFF" />
-            <rect x="304" y="32" width="46" height="14" fill="#000000" rx="1.5" />
-            <path d="M 353 10 A 28 28 0 0 1 353 68" fill="none" stroke="#000000" strokeWidth="5.5" strokeLinecap="round" />
-          </mask>
-        </defs>
-        <g fill="#116936">
-          <path d="M5 56.4c8 10 20.4 11.6 28.5 7.1C41.6 57.1 43 47.9 33.6 44.2C24.3 40.5 8 39.5 2 34.6C-4 29.7 -4.4 19.3 5 11.4c9.4-7.9 26.3-8.4 36-2C45.2 12.3 47.2 16.4 47.7 20H38.5c-.5-1.5-1.8-3.5-3.3-4.5c-4.4-2.8-12.7-2.3-16.7.7c-4 3-3.6 7.8 0 9.8c3.6 2 13 3 19 5.8c6 2.8 11.8 7.3 12.4 15.6c.7 8.3-4.4 16.8-14 20.4C26.3 71.4 12 70.3 5 63.8v-7.4z" />
-          <path d="M54.5 12h8.5v56.5h-8.5V12z" />
-          <path d="M72 12h20c15 0 26 8.5 26 28.2c0 19.5-11 28.3-26 28.3H72V12zm20 48.5c10 0 17.5-5 17.5-20.3c0-15-7.5-20.2-17.5-20.2H80.5v40.5H92z" />
-          <path d="M125 12h11.5l14 24.5l14-24.5H176v56.5h-8.5V28.5l-16.5 29H150l-16.5-29V68.5H125V12z" />
-          <path d="M185 12h12l18.5 56.5h-9L202 52.5h-18l-4.5 16h-9L185 12zm2.5 32h12l-6-20.5l-6 20.5z" />
-          <path d="M255 40.5c0-18.5-10.5-29-25-29c-14.5 0-25 10.5-25 29c0 18.5 10.5 29 25 29c10 0 17.5-4 22.5-9.5l-6-5.5c-4 4.5-10 7-16.5 7c-11 0-16.5-7.5-16.5-21c0-13.5 5.5-21 16.5-21c6.5 0 12.5 2.5 16.5 7l6-5.5z" />
-          <path d="M265.5 12H274v24h18.5v-24H301v56.5h-8.5V44.5H274v24h-8.5V12z" />
-        </g>
-        <circle cx="348" cy="39" r="32" fill="#1C2E52" mask="url(#sidmach-logo-globe-mask-unique)" />
-      </svg>
+    <div className={`inline-flex items-center justify-center ${className}`}>
+      <img
+        src="/assets/aistudio/sidmach-logo-A_33650275.png"
+        alt="Sidmach Technologies"
+        referrerPolicy="no-referrer"
+        className="h-full w-auto max-w-full object-contain"
+      />
     </div>
   );
 }
 
-export function BritishCouncilLogo({ className = "h-7" }: { className?: string }) {
+export function BritishCouncilLogo({ className = "" }: { className?: string }) {
   return (
-    <div className={`inline-flex items-center gap-2 ${className}`}>
-      <div className="grid grid-cols-2 gap-0.5 bg-[#002F6C] p-2 rounded">
-        <div className="w-1.5 h-1.5 rounded-full bg-[#00C5FF]" />
-        <div className="w-1.5 h-1.5 rounded-full bg-[#00C5FF]" />
-        <div className="w-1.5 h-1.5 rounded-full bg-[#00C5FF]" />
-        <div className="w-1.5 h-1.5 rounded-full bg-[#00C5FF]" />
+    <div className={`inline-flex flex-col items-center justify-center gap-1 ${className}`}>
+      <div className="w-[128px] max-w-full aspect-[3.4/1] overflow-hidden flex items-center justify-center">
+        <img
+          src="/assets/aistudio/british-council_718c8755.png"
+          alt="British Council"
+          referrerPolicy="no-referrer"
+          className="w-full h-auto object-cover mix-blend-multiply"
+        />
       </div>
-      <div className="flex flex-col text-left">
-        <span className="font-sans font-extrabold text-[10.5px] tracking-wider leading-none text-[#002F6C] uppercase">
-          BRITISH
-        </span>
-        <span className="font-sans font-extrabold text-[10.5px] tracking-wider leading-none text-[#002F6C] uppercase">
-          COUNCIL
-        </span>
-        <span className="text-[6.5px] font-sans font-semibold text-slate-500 tracking-wider leading-none uppercase">
-          SUPPORT AFFILIATE
-        </span>
-      </div>
+      <span className="text-[9px] font-sans font-semibold tracking-[0.14em] leading-none text-[#4A5A70] uppercase whitespace-nowrap">
+        Support Affiliate
+      </span>
     </div>
   );
 }
@@ -155,48 +130,30 @@ export function WaecEmblemLogo({ className = "h-8" }: { className?: string }) {
   );
 }
 
-export function WaecEStudyLogo({ className = "h-11" }: { className?: string }) {
+export function WaecEStudyLogo({ className = "h-10" }: { className?: string }) {
   return (
-    <div className={`inline-flex items-center ${className}`}>
-      <svg className="h-full w-auto shrink-0 max-w-full" viewBox="0 0 156 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="WAEC eStudy">
-        <g transform="translate(0, 0)">
-          <polygon points={WAEC_STARBURST_POINTS} fill="#F9D413" stroke="#D4AF37" strokeWidth="0.5" />
-          <circle cx="27" cy="27" r="18" fill="#3B156B" />
-          <circle cx="27" cy="27" r="14" fill="none" stroke="#F9D413" strokeWidth="1" />
-          <circle cx="27" cy="27" r="11" fill="none" stroke="#F9D413" strokeWidth="0.8" opacity="0.8" />
-          <text x="27" y="24" fill="#F9D413" fontSize="8" fontWeight="bold" fontFamily="Georgia, serif" textAnchor="middle">wa</text>
-          <text x="27" y="34" fill="#F9D413" fontSize="8" fontWeight="bold" fontFamily="Georgia, serif" textAnchor="middle">ec</text>
-        </g>
-        <g transform="translate(4, 0)">
-          <path d="M 54,16 C 59,12 67,12 73,17" stroke="#1D4ED8" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-          <text x="63" y="38" fill="#FF5500" fontSize="29" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif' textAnchor="middle">e</text>
-          <text x="76" y="36.5" fill="#0B2545" fontSize="22.5" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif'>study</text>
-        </g>
-      </svg>
+    <div
+      className={`inline-flex items-center justify-center rounded-md bg-[#1B123F] px-3 py-1.5 ${className}`}
+    >
+      <img
+        src="/assets/aistudio/WAEC-eStudy-App-logo.9d11927335e1bfd9cc3d_b13c4467.png"
+        alt="WAEC eStudy"
+        referrerPolicy="no-referrer"
+        className="h-full w-auto max-w-full object-contain"
+      />
     </div>
   );
 }
 
-export function WaecVerifyLogo({ className = "h-11" }: { className?: string }) {
+export function WaecVerifyLogo({ className = "h-12" }: { className?: string }) {
   return (
-    <div className={`inline-flex items-center ${className}`}>
-      <svg className="h-full w-auto shrink-0 max-w-full" viewBox="0 0 156 54" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="WAEC Verify">
-        <g transform="translate(0, 0)">
-          <polygon points={WAEC_STARBURST_POINTS} fill="#F9D413" stroke="#D4AF37" strokeWidth="0.5" />
-          <circle cx="27" cy="27" r="18" fill="#3B156B" />
-          <circle cx="27" cy="27" r="14" fill="none" stroke="#F9D413" strokeWidth="1" />
-          <circle cx="27" cy="27" r="11" fill="none" stroke="#F9D413" strokeWidth="0.8" opacity="0.8" />
-          <text x="27" y="24" fill="#F9D413" fontSize="8" fontWeight="bold" fontFamily="Georgia, serif" textAnchor="middle">wa</text>
-          <text x="27" y="34" fill="#F9D413" fontSize="8" fontWeight="bold" fontFamily="Georgia, serif" textAnchor="middle">ec</text>
-        </g>
-        <g transform="translate(4, 0)">
-          <path d="M 52,24 L 59,34 L 71,15" stroke="#3B156B" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-          <text x="74" y="36.5" fill="#0284C7" fontSize="22.5" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif'>er</text>
-          <rect x="94.5" y="24" width="3" height="12.5" fill="#0284C7" rx="0.5" />
-          <circle cx="96" cy="18.5" r="2.5" fill="#F9D413" />
-          <text x="99.5" y="36.5" fill="#0284C7" fontSize="22.5" fontWeight="900" fontFamily='"Public Sans", "Helvetica Neue", sans-serif'>fy</text>
-        </g>
-      </svg>
+    <div className={`inline-flex items-center justify-center ${className}`}>
+      <img
+        src="/assets/aistudio/WAEC-Verify-Image__1__033b6d2c.png"
+        alt="WAEC Verify"
+        referrerPolicy="no-referrer"
+        className="h-full w-auto max-w-full object-contain"
+      />
     </div>
   );
 }
@@ -241,7 +198,7 @@ export const STRATEGIC_PARTNERS: PartnerRegistryItem[] = [
     name: 'Sidmach Technologies Limited',
     role: 'EdTech & WAEC Solutions Partner',
     scope: 'WAEC E-Study, CBT setups & verification systems',
-    logo: <SidmachLogo className="h-7" />,
+    logo: <SidmachLogo className="h-11" />,
     description: 'Joint channel delivery of the WAEC E-Study platform, computer-based testing setups, school technology deployment, and secure academic verification.'
   },
   {
@@ -250,9 +207,9 @@ export const STRATEGIC_PARTNERS: PartnerRegistryItem[] = [
     role: 'Assessment & Verification Platforms',
     scope: 'Digital exam prep & academic verification',
     logo: (
-      <div className="flex items-center gap-3">
-        <WaecEStudyLogo className="h-8" />
-        <WaecVerifyLogo className="h-8" />
+      <div className="flex flex-wrap items-center gap-3">
+        <WaecEStudyLogo className="h-10" />
+        <WaecVerifyLogo className="h-11" />
       </div>
     ),
     description: 'Institutional onboarding support for WAEC E-Study digital revision software and electronic verification workflows delivered through Sidmach.'
@@ -262,7 +219,7 @@ export const STRATEGIC_PARTNERS: PartnerRegistryItem[] = [
     name: 'British Council Support Affiliate',
     role: 'International Exam Support',
     scope: 'IELTS preparation & Cambridge TKT guidance',
-    logo: <BritishCouncilLogo className="h-7" />,
+    logo: <BritishCouncilLogo />,
     description: 'Structured IELTS candidate registration and preparation guidance alongside Cambridge Teacher Knowledge Test (TKT) professional development.'
   },
   {

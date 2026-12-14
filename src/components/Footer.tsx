@@ -26,17 +26,21 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
   return (
     <footer id="app-footer" className="bg-[#0B2545] text-slate-200 border-t border-[#183862] pt-16 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Editorial Contact Strip */}
+        {/* Unified Direct Engagement & Conversation Strip */}
         <div className="pb-12 mb-12 border-b border-[#1E4373] flex flex-col lg:flex-row lg:items-center justify-between gap-6 text-left">
           <div className="space-y-2 max-w-2xl">
             <span className="text-xs font-semibold tracking-wide text-[#EF5A3F] block">
               Start a conversation
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight">
-              Need support across education systems, corporate training, youth initiatives, or hospitality technology?
+              Tell us which part of your organization you want to strengthen.
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
-              Speak directly with our advisory desk in Port Harcourt for practical scoping, demonstrations, or training schedules.
+              Reach our Port Harcourt advisory desk on{' '}
+              <a href={`tel:${CONTACT_INFO.phones[0]}`} className="text-white font-medium underline underline-offset-4 hover:text-[#EF5A3F]">
+                {CONTACT_INFO.phones[0]}
+              </a>{' '}
+              for Education &amp; Assessment, Corporate Advisory, Youth Development, or Hospitality Solutions.
             </p>
           </div>
 
@@ -44,7 +48,7 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
             <button
               type="button"
               onClick={() => onOpenInquiry('')}
-              className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
+              className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <span>Make an enquiry</span>
               <ArrowRight className="w-4 h-4" />
@@ -53,11 +57,18 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
               href={CONTACT_INFO.socials.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="border border-slate-400/50 hover:border-white text-white text-sm font-medium px-5 py-3 rounded-md transition-colors inline-flex items-center gap-2"
+              className="border border-slate-400/50 hover:border-white text-white text-sm font-medium px-5 py-3 rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <MessageSquare className="w-4 h-4 text-emerald-400" />
               <span>WhatsApp Desk</span>
             </a>
+            <button
+              type="button"
+              onClick={() => navigate('contact')}
+              className="border border-slate-400/50 hover:border-white text-white text-sm font-medium px-5 py-3 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Visit Contact Page
+            </button>
           </div>
         </div>
 
@@ -301,7 +312,7 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
           <span>
             © {currentYear} {CONTACT_INFO.companyName} ({CONTACT_INFO.tradingName}). All rights reserved.
           </span>
-          <span>Registered in Nigeria · Port Harcourt, Rivers State</span>
+          <span>Port Harcourt, Rivers, Nigeria</span>
         </div>
       </div>
     </footer>

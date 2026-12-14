@@ -98,8 +98,8 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
           <div className="lg:col-span-5">
             <EditableImage
               slotId="education-hero"
-              fallbackSrc={EDITORIAL_MEDIA.educationCbt}
-              fallbackAlt="Secondary school students working with instructors in a computerized CBT classroom"
+              fallbackSrc={EDITORIAL_MEDIA.educationHallChairs}
+              fallbackAlt="Rows of structured seminar and examination hall chairs prepared for testing and educator training"
               defaultAspectClass="aspect-[4/3]"
               containerClassName="rounded-lg border border-[#1E4373] bg-[#07111F]"
             />
@@ -123,13 +123,13 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
               </p>
             </div>
 
-            <div className="lg:col-span-5 flex flex-wrap items-center justify-start lg:justify-end gap-4">
-              <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3">
-                <SidmachLogo className="h-6" />
+            <div className="lg:col-span-5 flex flex-wrap items-center justify-start lg:justify-end gap-3">
+              <div className="border border-[#E4DDD1] bg-white rounded-md px-4 py-2.5">
+                <SidmachLogo className="h-10" />
               </div>
-              <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3 flex items-center gap-3">
-                <WaecEStudyLogo className="h-8" />
-                <WaecVerifyLogo className="h-8" />
+              <WaecEStudyLogo className="h-11" />
+              <div className="border border-[#E4DDD1] bg-white rounded-md px-3.5 py-2">
+                <WaecVerifyLogo className="h-10" />
               </div>
             </div>
           </div>
@@ -208,8 +208,8 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
               </p>
               <EditableImage
                 slotId="education-international"
-                fallbackSrc={EDITORIAL_MEDIA.teenTalent}
-                fallbackAlt="Nigerian secondary school students presenting an enterprise STEM prototype"
+                fallbackSrc={EDITORIAL_MEDIA.educationYouthVision}
+                fallbackAlt="Forward-looking young African innovator representing STEM enterprise and youth talent programmes"
                 defaultAspectClass="aspect-[16/10]"
                 containerClassName="rounded-md border border-[#E4DDD1]"
               />
@@ -248,8 +248,8 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
 
             <div className="lg:col-span-5 space-y-5">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3">
-                  <BritishCouncilLogo className="h-7" />
+                <div className="border border-[#E4DDD1] bg-white rounded-md px-4 py-2.5">
+                  <BritishCouncilLogo />
                 </div>
                 <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3">
                   <NUSAEmblem className="h-7" />
