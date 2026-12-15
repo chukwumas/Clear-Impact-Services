@@ -36,53 +36,6 @@ export function BritishCouncilLogo({ className = "" }: { className?: string }) {
   );
 }
 
-export function SmartHostLogo({ className = "h-7" }: { className?: string }) {
-  return (
-    <div className={`inline-flex items-center gap-2.5 ${className}`}>
-      <svg className="h-[26px] w-auto shrink-0 max-w-full" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Smart-Host Cyber Security USA">
-        <rect width="48" height="48" rx="8" fill="#0A1128" />
-        <path d="M24 10l12 4.5v11.5c0 7.3-5.1 14.1-12 16c-6.9-1.9-12-8.7-12-16V14.5L24 10z" fill="#1E3A8A" />
-        <path d="M24 10l-12 4.5v11.5c0 7.3 5.1 14.1 12 16h0.5V10h-0.5z" fill="#DC2626" opacity="0.85" />
-        <circle cx="24" cy="22" r="5" fill="#FFF" />
-        <path d="M24 19v4M22 22h4" stroke="#000" strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-      <div className="flex flex-col text-left">
-        <span className="font-sans font-extrabold text-[11px] tracking-tight leading-none text-[#0A1128] uppercase">
-          SMART-HOST
-        </span>
-        <span className="text-[6.5px] font-sans font-semibold text-red-600 tracking-wider leading-none uppercase mt-0.5">
-          CYBER SECURITY (USA)
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export function NUSAEmblem({ className = "h-7" }: { className?: string }) {
-  return (
-    <div className={`inline-flex items-center gap-2 ${className}`}>
-      <svg className="h-[26px] w-auto shrink-0 max-w-full" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Network USA">
-        <circle cx="24" cy="24" r="22" fill="#0B1A30" />
-        <circle cx="24" cy="24" r="18" stroke="#D4AF37" strokeWidth="1.5" />
-        <path d="M12 24h24M12 28h24M12 32h24" stroke="#EF4444" strokeWidth="1.5" />
-        <rect x="12" y="15" width="12" height="11" fill="#1E3A8A" />
-        <circle cx="15" cy="18" r="1" fill="#FFF" />
-        <circle cx="21" cy="18" r="1" fill="#FFF" />
-        <circle cx="15" cy="23" r="1" fill="#FFF" />
-        <circle cx="21" cy="23" r="1" fill="#FFF" />
-      </svg>
-      <div className="flex flex-col text-left">
-        <span className="font-sans font-extrabold text-[11px] tracking-wider leading-none text-[#0B1A30] uppercase">
-          NETWORK USA
-        </span>
-        <span className="text-[6.5px] font-sans font-semibold text-[#9E7B1C] tracking-wider leading-none uppercase mt-0.5">
-          EDUCATIONAL AFFILIATE
-        </span>
-      </div>
-    </div>
-  );
-}
-
 const generateWaecStarburstPoints = () => {
   const spikeLengths = [
     25.5, 20.5, 26.5, 19.5, 24.5, 18.5, 23.5, 20.5,
@@ -188,7 +141,7 @@ export interface PartnerRegistryItem {
   name: string;
   role: string;
   scope: string;
-  logo: React.ReactNode;
+  logo?: React.ReactNode;
   description: string;
 }
 
@@ -227,7 +180,6 @@ export const STRATEGIC_PARTNERS: PartnerRegistryItem[] = [
     name: 'Smart-Host Cyber Security USA',
     role: 'Security Advisory Alliance',
     scope: 'Cybersecurity awareness & IT security consulting',
-    logo: <SmartHostLogo className="h-7" />,
     description: 'Collaborative cybersecurity awareness training, institutional security reviews, and practical staff defense readiness for organizations and schools.'
   },
   {
@@ -235,7 +187,6 @@ export const STRATEGIC_PARTNERS: PartnerRegistryItem[] = [
     name: 'Network USA (NUSA)',
     role: 'Strategic Educational Affiliate',
     scope: 'Cross-border educational advisory & youth initiatives',
-    logo: <NUSAEmblem className="h-7" />,
     description: 'Supporting international educational guidance, cross-border institutional collaborations, and structured youth talent development programmes.'
   }
 ];
@@ -252,20 +203,36 @@ export function InteractivePartnerGrid() {
             <div className="text-[11px] uppercase tracking-[0.12em] text-[#C23B22] font-semibold">
               {partner.role}
             </div>
-            <div className="py-2 min-h-[44px] flex items-center">
-              {partner.logo}
-            </div>
-            <div className="space-y-1.5 pt-2 border-t border-[#EEE8DE]">
-              <h3 className="font-display text-base font-semibold text-[#0B2545]">
-                {partner.name}
-              </h3>
-              <p className="text-xs font-medium text-[#4A5A70]">
-                {partner.scope}
-              </p>
-              <p className="text-sm text-[#4A5A70] leading-relaxed pt-1">
-                {partner.description}
-              </p>
-            </div>
+            {partner.logo ? (
+              <>
+                <div className="py-2 min-h-[44px] flex items-center">
+                  {partner.logo}
+                </div>
+                <div className="space-y-1.5 pt-2 border-t border-[#EEE8DE]">
+                  <h3 className="font-display text-base font-semibold text-[#0B2545]">
+                    {partner.name}
+                  </h3>
+                  <p className="text-xs font-medium text-[#4A5A70]">
+                    {partner.scope}
+                  </p>
+                  <p className="text-sm text-[#4A5A70] leading-relaxed pt-1">
+                    {partner.description}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <div className="space-y-1.5 pt-2 border-t border-[#EEE8DE]">
+                <h3 className="font-display text-xl font-semibold text-[#0B2545] tracking-tight">
+                  {partner.name}
+                </h3>
+                <p className="text-xs font-medium text-[#4A5A70]">
+                  {partner.scope}
+                </p>
+                <p className="text-sm text-[#4A5A70] leading-relaxed pt-1">
+                  {partner.description}
+                </p>
+              </div>
+            )}
           </div>
         </article>
       ))}

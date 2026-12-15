@@ -11,8 +11,7 @@ import {
   SidmachLogo,
   BritishCouncilLogo,
   WaecEStudyLogo,
-  WaecVerifyLogo,
-  NUSAEmblem
+  WaecVerifyLogo
 } from '../components/PartnerLogos';
 import ScrollReveal from '../components/ScrollReveal';
 import EditableImage from '../components/EditableImage';
@@ -251,8 +250,13 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
                 <div className="border border-[#E4DDD1] bg-white rounded-md px-4 py-2.5">
                   <BritishCouncilLogo />
                 </div>
-                <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3">
-                  <NUSAEmblem className="h-7" />
+                <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3 text-left">
+                  <span className="block font-display text-sm font-semibold text-[#0B2545] leading-tight">
+                    Network USA (NUSA)
+                  </span>
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4A5A70] mt-0.5">
+                    Educational Affiliate
+                  </span>
                 </div>
               </div>
 

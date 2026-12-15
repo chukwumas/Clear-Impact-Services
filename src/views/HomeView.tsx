@@ -16,9 +16,7 @@ import { BlogArticle, GalleryItem, PageId, ProjectEvent } from '../types';
 import { EDITORIAL_MEDIA, PROJECTS_EVENTS } from '../data';
 import {
   SidmachLogo,
-  BritishCouncilLogo,
-  SmartHostLogo,
-  NUSAEmblem
+  BritishCouncilLogo
 } from '../components/PartnerLogos';
 import ScrollReveal from '../components/ScrollReveal';
 import EditableImage from '../components/EditableImage';
@@ -636,7 +634,7 @@ export default function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="border border-[#E4DDD1] bg-white rounded-md p-4 flex items-center justify-center min-h-[88px]">
               <SidmachLogo className="h-10" />
             </div>
@@ -658,12 +656,6 @@ export default function HomeView({
             </div>
             <div className="border border-[#E4DDD1] bg-white rounded-md px-3 py-3 flex items-center justify-center min-h-[88px]">
               <BritishCouncilLogo />
-            </div>
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[88px]">
-              <SmartHostLogo className="h-7" />
-            </div>
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md p-4 flex items-center justify-center min-h-[88px]">
-              <NUSAEmblem className="h-7" />
             </div>
           </div>
         </ScrollReveal>

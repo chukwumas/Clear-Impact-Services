@@ -7,7 +7,6 @@ import React from 'react';
 import { Briefcase, Shield, Palette, CheckCircle2, ArrowRight } from 'lucide-react';
 import { CORE_SERVICES, EDITORIAL_MEDIA, TRAINING_PROGRAMS } from '../data';
 import { PageId } from '../types';
-import { SmartHostLogo } from '../components/PartnerLogos';
 import ScrollReveal from '../components/ScrollReveal';
 import EditableImage from '../components/EditableImage';
 
@@ -181,7 +180,9 @@ export default function AdvisoryView({ onOpenInquiry, setActivePage }: AdvisoryV
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <Shield className="w-6 h-6 text-[#087A55]" />
-                    <SmartHostLogo className="h-6" />
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#4A5A70]">
+                      With Smart-Host USA
+                    </span>
                   </div>
                   <h3 className="font-display text-xl font-bold text-[#0B2545]">
                     {cybersecurity.title}
