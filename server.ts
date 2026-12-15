@@ -13,7 +13,7 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 // Trust the first proxy hop (Cloud Run / AI Studio reverse proxy) so req.ip is accurate
 app.set('trust proxy', 1);
@@ -40,6 +40,13 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
     return res.sendStatus(204);
   }
   next();
+});
+
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    mailConfigured: Boolean(process.env.ZOHO_SMTP_USER && process.env.ZOHO_SMTP_PASS)
+  });
 });
 
 // Security Headers Middleware (permits Firebase Auth popup + Firestore endpoints)
@@ -596,7 +603,11 @@ Keep responses clear, helpful, and concise (1-3 sentences maximum).`
 
 // Setup Vite Dev server middleware or serve production assets
 async function setupVite() {
-  if (process.env.NODE_ENV !== 'production') {
+  const isProduction =
+    process.env.NODE_ENV === 'production' ||
+    Boolean(process.argv[1]?.endsWith('server.cjs'));
+
+  if (!isProduction) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

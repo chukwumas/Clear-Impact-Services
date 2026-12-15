@@ -53,6 +53,23 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
     };
   }, [activePhoto]);
 
+  useEffect(() => {
+    if (!activePhoto || activeAlbumPhotos.length <= 1) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        setActiveAlbumIndex((prev) => (prev + 1) % activeAlbumPhotos.length);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        setActiveAlbumIndex(
+          (prev) => (prev - 1 + activeAlbumPhotos.length) % activeAlbumPhotos.length
+        );
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activePhoto, activeAlbumPhotos.length]);
+
   const filteredGallery =
     galleryFilter === 'all' ? items : items.filter((item) => item.category === galleryFilter);
 
@@ -128,7 +145,8 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
                           <img
                             src={item.imageUrl}
                             alt={item.title}
-                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-103"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#4A5A70]">
@@ -201,6 +219,7 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
                 <img
                   src={currentSrc}
                   alt={activePhoto.title}
+                  referrerPolicy="no-referrer"
                   className="w-full h-full object-contain"
                 />
                 <button
@@ -248,7 +267,12 @@ export default function GalleryView({ galleryItems }: GalleryViewProps) {
                         activeAlbumIndex === idx ? 'border-[#C23B22]' : 'border-[#E4DDD1] opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <img src={thumb} alt="" className="w-full h-full object-cover" />
+                      <img
+                        src={thumb}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top"
+                      />
                     </button>
                   ))}
                 </div>

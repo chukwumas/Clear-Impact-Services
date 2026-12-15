@@ -18,24 +18,6 @@ export function SidmachLogo({ className = "h-10" }: { className?: string }) {
   );
 }
 
-export function BritishCouncilLogo({ className = "" }: { className?: string }) {
-  return (
-    <div className={`inline-flex flex-col items-center justify-center gap-1 ${className}`}>
-      <div className="w-[128px] max-w-full aspect-[3.4/1] overflow-hidden flex items-center justify-center">
-        <img
-          src="/assets/aistudio/british-council_718c8755.png"
-          alt="British Council"
-          referrerPolicy="no-referrer"
-          className="w-full h-auto object-cover mix-blend-multiply"
-        />
-      </div>
-      <span className="text-[9px] font-sans font-semibold tracking-[0.14em] leading-none text-[#4A5A70] uppercase whitespace-nowrap">
-        Support Affiliate
-      </span>
-    </div>
-  );
-}
-
 const generateWaecStarburstPoints = () => {
   const spikeLengths = [
     25.5, 20.5, 26.5, 19.5, 24.5, 18.5, 23.5, 20.5,
@@ -172,7 +154,6 @@ export const STRATEGIC_PARTNERS: PartnerRegistryItem[] = [
     name: 'British Council Support Affiliate',
     role: 'International Exam Support',
     scope: 'IELTS preparation & Cambridge TKT guidance',
-    logo: <BritishCouncilLogo />,
     description: 'Structured IELTS candidate registration and preparation guidance alongside Cambridge Teacher Knowledge Test (TKT) professional development.'
   },
   {

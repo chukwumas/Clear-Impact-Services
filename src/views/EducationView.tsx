@@ -5,11 +5,10 @@
 
 import React from 'react';
 import { GraduationCap, Monitor, Award, Globe, CheckCircle2, ArrowRight } from 'lucide-react';
-import { EDITORIAL_MEDIA, TRAINING_PROGRAMS } from '../data';
+import { EDITORIAL_MEDIA, SCHOOL_TRANSFORMATION_SERVICES, TRAINING_PROGRAMS } from '../data';
 import { PageId } from '../types';
 import {
   SidmachLogo,
-  BritishCouncilLogo,
   WaecEStudyLogo,
   WaecVerifyLogo
 } from '../components/PartnerLogos';
@@ -169,11 +168,60 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
         </ScrollReveal>
       </section>
 
-      {/* Core Capabilities: CBT Setup, STEM Enterprise Challenge, International Exams */}
+      {/* Partner With CISL — School Technology & Education Transformation */}
       <section className="bg-white py-20 border-b border-[#E4DDD1]">
+        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 text-left">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl space-y-2.5">
+              <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
+                Partner With CISL · Technology &amp; Education Transformation Partner
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#0B2545] tracking-tight text-balance">
+                End-to-end school technology built to transform learning and administration.
+              </h2>
+              <p className="text-sm sm:text-base text-[#334660] leading-relaxed">
+                Join us to transform schools together. From automated administration and electronic fee collection to robotics labs, interactive boards, and AI literacy, CISL partners with schools, sponsors, and education networks to deliver lasting institutional impact.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onOpenInquiry('Partner With CISL — Technology & Education Transformation')}
+              className="self-start lg:self-auto bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+            >
+              <span>Partner With CISL</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SCHOOL_TRANSFORMATION_SERVICES.map((service) => (
+              <article
+                key={service.code}
+                className="bg-[#FAF8F4] border border-[#E4DDD1] rounded-lg p-6 space-y-2.5 flex flex-col justify-between"
+              >
+                <div className="space-y-2.5">
+                  <span className="text-xs font-semibold tabular-nums text-[#C23B22] block">
+                    {service.code}.
+                  </span>
+                  <h3 className="font-display text-lg font-semibold text-[#0B2545] leading-snug">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm text-[#4A5A70] leading-relaxed">
+                    {service.summary}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </ScrollReveal>
+      </section>
+
+      {/* Core Capabilities: CBT Setup, STEM Enterprise Challenge, International Exams */}
+      <section className="bg-[#FAF8F4] py-20 border-b border-[#E4DDD1]">
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 text-left">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-lg p-8 space-y-4">
+            <div className="border border-[#E4DDD1] bg-white rounded-lg p-8 space-y-4">
               <Monitor className="w-6 h-6 text-[#C23B22]" />
               <h3 className="font-display text-2xl font-bold text-[#0B2545]">
                 CBT Examination Centres &amp; School Tech
@@ -197,7 +245,7 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
               </ul>
             </div>
 
-            <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-lg p-8 space-y-4">
+            <div className="border border-[#E4DDD1] bg-white rounded-lg p-8 space-y-4">
               <Award className="w-6 h-6 text-[#087A55]" />
               <h3 className="font-display text-2xl font-bold text-[#0B2545]">
                 Secondary STEM Challenge &amp; Youth Programmes
@@ -216,7 +264,7 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
           </div>
 
           {/* International Examination Support */}
-          <div className="border border-[#E4DDD1] rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="border border-[#E4DDD1] bg-white rounded-lg p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-4">
               <div className="flex items-center gap-3">
                 <Globe className="w-5 h-5 text-[#C23B22]" />
@@ -247,8 +295,13 @@ export default function EducationView({ onOpenInquiry, setActivePage }: Educatio
 
             <div className="lg:col-span-5 space-y-5">
               <div className="flex flex-wrap items-center gap-3">
-                <div className="border border-[#E4DDD1] bg-white rounded-md px-4 py-2.5">
-                  <BritishCouncilLogo />
+                <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3 text-left">
+                  <span className="block font-display text-sm font-semibold text-[#0B2545] leading-tight">
+                    British Council
+                  </span>
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4A5A70] mt-0.5">
+                    Support Affiliate
+                  </span>
                 </div>
                 <div className="border border-[#E4DDD1] bg-[#FAF8F4] rounded-md px-4 py-3 text-left">
                   <span className="block font-display text-sm font-semibold text-[#0B2545] leading-tight">

@@ -14,10 +14,7 @@ import {
 } from 'lucide-react';
 import { BlogArticle, GalleryItem, PageId, ProjectEvent } from '../types';
 import { EDITORIAL_MEDIA, PROJECTS_EVENTS } from '../data';
-import {
-  SidmachLogo,
-  BritishCouncilLogo
-} from '../components/PartnerLogos';
+import { SidmachLogo } from '../components/PartnerLogos';
 import ScrollReveal from '../components/ScrollReveal';
 import EditableImage from '../components/EditableImage';
 import { useSiteMedia } from '../components/SiteMediaContext';
@@ -634,7 +631,7 @@ export default function HomeView({
             </button>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="border border-[#E4DDD1] bg-white rounded-md p-4 flex items-center justify-center min-h-[88px]">
               <SidmachLogo className="h-10" />
             </div>
@@ -653,9 +650,6 @@ export default function HomeView({
                 referrerPolicy="no-referrer"
                 className="h-12 w-auto max-w-full object-contain"
               />
-            </div>
-            <div className="border border-[#E4DDD1] bg-white rounded-md px-3 py-3 flex items-center justify-center min-h-[88px]">
-              <BritishCouncilLogo />
             </div>
           </div>
         </ScrollReveal>
@@ -689,20 +683,23 @@ export default function HomeView({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {previewGallery.map((item) => (
+              {previewGallery.map((item) => {
+                const extraCount = item.photoCount ?? item.galleryImages?.length ?? 0;
+                const totalPhotos = extraCount + (item.imageUrl ? 1 : 0);
+                return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => navigate('gallery')}
                   className="bg-white border border-[#E4DDD1] rounded-lg overflow-hidden text-left group hover:border-[#0B2545] transition-colors cursor-pointer flex flex-col"
                 >
-                  <div className="aspect-[16/10] w-full bg-[#EFE9DD] overflow-hidden border-b border-[#E4DDD1]">
+                  <div className="aspect-[16/10] w-full bg-[#EFE9DD] relative overflow-hidden border-b border-[#E4DDD1]">
                     {item.imageUrl ? (
                       <img
                         src={item.imageUrl}
                         alt={item.title}
                         referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+                        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-103"
                         onError={(e) => {
                           e.currentTarget.style.display = 'none';
                         }}
@@ -710,6 +707,12 @@ export default function HomeView({
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-[#4A5A70]">
                         <Images className="w-6 h-6" />
+                      </div>
+                    )}
+                    {extraCount > 0 && (
+                      <div className="absolute top-3 right-3 px-2.5 py-1 rounded bg-[#0B2545]/90 text-[11px] font-semibold text-white flex items-center gap-1.5 tabular-nums">
+                        <Images className="w-3.5 h-3.5 text-[#EF5A3F]" aria-hidden="true" />
+                        <span>{totalPhotos} photos</span>
                       </div>
                     )}
                   </div>
@@ -731,7 +734,8 @@ export default function HomeView({
                     </p>
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </ScrollReveal>
 

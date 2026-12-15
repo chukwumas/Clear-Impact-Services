@@ -285,6 +285,7 @@ export default function App() {
             galleryItems={galleryItems}
             teamMembers={teamMembers}
             setActivePage={navigateToPage}
+            onOpenInquiry={openInquiryPortal}
           />
         );
       case 'partners':
@@ -294,6 +295,7 @@ export default function App() {
             galleryItems={galleryItems}
             teamMembers={teamMembers}
             setActivePage={navigateToPage}
+            onOpenInquiry={openInquiryPortal}
           />
         );
       case 'downloads':
@@ -303,6 +305,7 @@ export default function App() {
             galleryItems={galleryItems}
             teamMembers={teamMembers}
             setActivePage={navigateToPage}
+            onOpenInquiry={openInquiryPortal}
           />
         );
       case 'gallery':

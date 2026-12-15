@@ -212,7 +212,7 @@ export default function LegalView({ activeTab, setActivePage }: LegalViewProps) 
                       <strong>Google Gemini API (via CISL server proxy):</strong> Processes prompts voluntarily submitted to Kemi, our AI Advisory Assistant, strictly to generate replies.
                     </li>
                     <li>
-                      <strong>Resend (Transactional Email API):</strong> Delivers enquiry alert emails to <strong>{CONTACT_INFO.email}</strong> and automated no-reply confirmation receipts to visitors.
+                      <strong>Zoho Mail (Transactional SMTP Email):</strong> Delivers enquiry alert emails to <strong>{CONTACT_INFO.email}</strong> and automated no-reply confirmation receipts to visitors.
                     </li>
                     <li>
                       <strong>WhatsApp (Meta Platforms):</strong> Only engaged if you actively click an external &ldquo;WhatsApp Desk&rdquo; link, at which point WhatsApp&apos;s own privacy policy applies.
@@ -601,11 +601,16 @@ export default function LegalView({ activeTab, setActivePage }: LegalViewProps) 
                 </div>
                 <div>
                   <dt className="font-semibold text-[#0B2545]">CAC RC Number</dt>
-                  <dd>{CONTACT_INFO.cacRcNumber}</dd>
+                  <dd className="tabular-nums font-medium text-[#0B2545]">
+                    {CONTACT_INFO.cacRcNumber}
+                    <span className="block text-xs font-normal text-[#4A5A70]">
+                      Incorporated {CONTACT_INFO.incorporationDate}
+                    </span>
+                  </dd>
                 </div>
                 <div>
-                  <dt className="font-semibold text-[#0B2545]">Tax Identification (TIN)</dt>
-                  <dd>{CONTACT_INFO.tin}</dd>
+                  <dt className="font-semibold text-[#0B2545]">Tax Identification Number (TIN)</dt>
+                  <dd className="tabular-nums font-medium text-[#0B2545]">{CONTACT_INFO.tin}</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-[#0B2545]">Privacy &amp; Compliance Desk</dt>

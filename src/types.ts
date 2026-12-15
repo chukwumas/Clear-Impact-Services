@@ -109,6 +109,12 @@ export interface Partnership {
   logoPlaceholder: string;
 }
 
+export interface SchoolTransformationService {
+  code: string;
+  title: string;
+  summary: string;
+}
+
 export interface GalleryItem {
   id: string;
   title: string;

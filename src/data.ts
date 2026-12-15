@@ -22,6 +22,7 @@ import {
   TrainingProgram,
   ProjectEvent,
   Partnership,
+  SchoolTransformationService,
   GalleryItem,
   BlogArticle,
   DownloadItem,
@@ -76,9 +77,10 @@ export const EDITORIAL_MEDIA = {
 export const CONTACT_INFO = {
   companyName: "Clear Impact Services Limited",
   tradingName: "CISL Africa",
-  jurisdiction: "Federal Republic of Nigeria (Corporate Affairs Commission)",
-  cacRcNumber: "Incorporated Private Limited Company (CAC, Nigeria)",
-  tin: "Corporate TIN provided on formal invoices & procurement records",
+  jurisdiction: "Federal Republic of Nigeria (Corporate Affairs Commission · CAMA 2020)",
+  cacRcNumber: "RC 8112508",
+  incorporationDate: "2 December 2024",
+  tin: "32553464-0001",
   address: "Plot 114 Rumuosi / Rumuagholu Road, Off Airport Road, Rumuosi, Port Harcourt, Rivers State, Nigeria",
   phones: ["08037762620", "09020147466"],
   email: "info@cisl.africa",
@@ -99,14 +101,14 @@ export const CORE_SERVICES: ServicePillar[] = [
     iconName: "GraduationCap",
     imageUrl: educationCbtImg,
     details: [
-      "WAEC E-Study Platform Integration",
-      "WAEC Verification Solutions",
-      "Secondary STEM Enterprise Challenge",
+      "School Management Software & Automated Administration",
+      "Electronic Attendance & Online Fee Collection",
+      "WAEC E-Study, Verification & Exam Prep Platforms",
+      "Computer, Robotics & Coding Labs",
+      "Interactive Boards, AI Education & Digital Literacy",
       "CBT Examination Systems Setup",
-      "Digital Learning Platforms",
-      "Teacher Development Programmes (TKT)",
-      "School Technology Deployment",
-      "Secondary School Academic Competitions"
+      "Teacher Development (TKT) & School Websites",
+      "Secondary STEM Enterprise Challenges"
     ]
   },
   {
@@ -474,31 +476,31 @@ export const HOSPITALITY_MAINTENANCE_PILLARS: HospitalityMaintenancePillar[] = [
 export const HOSPITALITY_BROCHURES: HospitalityBrochure[] = [
   {
     id: "brochure-hospitality-solutions",
-    title: "CISL Total Hospitality Solutions Brochure",
+    title: "CISL Total Hospitality Solutions Profile",
     subtitle: "Digital Hotel Technology · Equipment, Carts & Operational Tools",
-    pagesLabel: "Official PDF Brochure · 4 Pages",
+    pagesLabel: "Official Profile · Available by Request",
     summary: "Complete overview of CISL's hospitality technology stack (PMS, smart door locks, CCTV, Wi-Fi, POS automation) alongside commercial hotel carts, luggage trolleys, laundry equipment, and turnkey supply.",
     highlights: [
       "Digital Hospitality & Hotel Technology (Section A)",
       "Hotel Equipment, Carts & Operational Tools (Section B)",
       "Turnkey sourcing, installation, commissioning & training"
     ],
-    filePath: "/assets/aistudio/CISL_HOSPITALITY_SOLUTIONS_0ed6dccd.pdf",
-    downloadFilename: "CISL-Total-Hospitality-Solutions-Brochure.pdf"
+    filePath: "",
+    downloadFilename: ""
   },
   {
     id: "brochure-hospitality-maintenance",
-    title: "CISL Hospitality Maintenance Solutions Brochure",
+    title: "CISL Hospitality Maintenance Solutions Profile",
     subtitle: "Smart Locks · Digital Safes · PBX Telephony · CCTV Systems",
-    pagesLabel: "Official PDF Brochure · 4 Pages",
+    pagesLabel: "Official Profile · Available by Request",
     summary: "Detailed technical maintenance scope covering preventive servicing, repairs, upgrades, and support contracts for hotel smart door locks, digital safes, telephone/PBX networks, and CCTV surveillance.",
     highlights: [
       "Smart door locks, keycards, encoders & lock software",
       "Digital safes, PBX/IP telephones & CCTV NVR/DVR systems",
       "Installation, preventive maintenance, repairs & upgrades"
     ],
-    filePath: "/assets/aistudio/CISL_HOSPITALITY_MAINTENENCE_SOLUTION_f499c13d.pdf",
-    downloadFilename: "CISL-Hospitality-Maintenance-Solutions-Brochure.pdf"
+    filePath: "",
+    downloadFilename: ""
   }
 ];
 
@@ -617,7 +619,62 @@ export const PARTNERSHIPS: Partnership[] = [
   }
 ];
 
+export const SCHOOL_TRANSFORMATION_SERVICES: SchoolTransformationService[] = [
+  {
+    code: "01",
+    title: "School Management Software & Automated Administration",
+    summary: "Streamlined student records, grading, timetables, reporting, and paperless administrative workflows for modern schools."
+  },
+  {
+    code: "02",
+    title: "Electronic Attendance & Online Fee Collection",
+    summary: "Automated student and staff attendance tracking paired with transparent digital school fee billing and payment reconciliation."
+  },
+  {
+    code: "03",
+    title: "Digital Learning & Exam Prep Platforms",
+    summary: "Interactive digital learning tools, WAEC E-Study onboarding, and structured computer-based assessment preparation."
+  },
+  {
+    code: "04",
+    title: "Computer, Robotics & Coding Labs",
+    summary: "Complete planning, hardware installation, and practical programme support for school computing, robotics, and coding laboratories."
+  },
+  {
+    code: "05",
+    title: "Interactive Boards, AI Education & Digital Literacy",
+    summary: "Smart classroom interactive displays alongside structured AI education and foundational digital literacy for learners and educators."
+  },
+  {
+    code: "06",
+    title: "Teacher Development & School Websites",
+    summary: "Continuous educator capacity building (including Cambridge TKT guidance) paired with credible, well-managed school websites."
+  }
+];
+
 export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: "gal-stem-2025",
+    title: "2025 Secondary School STEM Enterprise Challenge",
+    category: "school",
+    location: "Port Harcourt, Rivers State",
+    description: "Secondary school finalists presenting applied engineering concepts on stage at the 2025 Secondary School STEM Enterprise Challenge—convened by Clear Impact Services Limited, hosted with the Rivers State Ministry of Education, and supported by Sidmach Technologies and WAEC eStudy.",
+    imageUrl: "/assets/aistudio/file_00000000acbc81f4a1923fd0d54b3ef8_4636f8cf.png"
+  },
+  {
+    id: "gal-nusa-2024",
+    title: "Network USA (NUSA) Leadership Engagement",
+    category: "training",
+    location: "Nigeria · U.S.–Nigeria Engagement",
+    description: "Clear Impact Services Limited Managing Director Ferdinand Iheagwam with institutional and international delegates during a Network USA (NUSA) leadership and partnership engagement.",
+    imageUrl: "/assets/aistudio/IMG-20240321-WA0017_f2ab97ce.jpg",
+    photoCount: 3,
+    galleryImages: [
+      "/assets/aistudio/IMG-20240326-WA0022_ed10d419.jpg",
+      "/assets/aistudio/IMG-20240321-WA0015_7e61bc24.jpg",
+      "/assets/aistudio/IMG-20240321-WA0014_47361cdb.jpg"
+    ]
+  },
   {
     id: "gal-1",
     title: "Corporate Leadership & Operations Workshop",
@@ -698,21 +755,19 @@ export const BLOG_ARTICLES: BlogArticle[] = [
 export const DOWNLOADS_CATALOG: DownloadItem[] = [
   {
     id: "doc-hospitality-solutions",
-    title: "CISL Total Hospitality Solutions Brochure",
+    title: "CISL Total Hospitality Solutions Profile",
     category: "Hospitality",
-    fileSize: "PDF Brochure · Direct Download",
-    description: "Official 4-page brochure covering Digital Hotel Technology (PMS, smart door locks, CCTV, Wi-Fi, POS) and Hotel Equipment, Carts & Operational Tools.",
-    filePath: "/assets/aistudio/CISL_HOSPITALITY_SOLUTIONS_0ed6dccd.pdf",
-    downloadFilename: "CISL-Total-Hospitality-Solutions-Brochure.pdf"
+    fileSize: "Hospitality Profile · Email Delivery",
+    description: "Overview of Digital Hotel Technology (PMS, smart door locks, CCTV, Wi-Fi, POS) and Hotel Equipment, Carts & Operational Tools.",
+    filePath: ""
   },
   {
     id: "doc-hospitality-maintenance",
-    title: "CISL Hospitality Maintenance Solutions Brochure",
+    title: "CISL Hospitality Maintenance Solutions Profile",
     category: "Hospitality",
-    fileSize: "PDF Brochure · Direct Download",
-    description: "Official 4-page technical maintenance guide covering hotel smart door locks, digital safes, PBX/IP telephones, and CCTV video surveillance servicing.",
-    filePath: "/assets/aistudio/CISL_HOSPITALITY_MAINTENENCE_SOLUTION_f499c13d.pdf",
-    downloadFilename: "CISL-Hospitality-Maintenance-Solutions-Brochure.pdf"
+    fileSize: "Maintenance Profile · Email Delivery",
+    description: "Technical maintenance scope covering hotel smart door locks, digital safes, PBX/IP telephones, and CCTV video surveillance servicing.",
+    filePath: ""
   },
   {
     id: "doc-2",

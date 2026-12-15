@@ -185,7 +185,16 @@ export default function Footer({ setActivePage, onOpenInquiry }: FooterProps) {
                   onClick={() => navigate('partners')}
                   className="text-slate-300 hover:text-white transition-colors cursor-pointer text-left"
                 >
-                  Alliances & Affiliates
+                  Alliances &amp; Affiliates
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigate('partners')}
+                  className="text-slate-300 hover:text-white transition-colors cursor-pointer text-left"
+                >
+                  Partner With CISL
                 </button>
               </li>
               <li>

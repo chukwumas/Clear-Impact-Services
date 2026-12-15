@@ -16,10 +16,16 @@ import {
   ChevronRight,
   CheckCircle2,
   FileText,
-  Download,
-  ExternalLink
+  ArrowRight
 } from 'lucide-react';
-import { CONTACT_INFO, DOWNLOADS_CATALOG, EDITORIAL_MEDIA, GALLERY_ITEMS, TEAM_MEMBERS } from '../data';
+import {
+  CONTACT_INFO,
+  DOWNLOADS_CATALOG,
+  EDITORIAL_MEDIA,
+  GALLERY_ITEMS,
+  SCHOOL_TRANSFORMATION_SERVICES,
+  TEAM_MEMBERS
+} from '../data';
 import { DownloadItem, GalleryItem, PageId, TeamMember } from '../types';
 import { fetchAlbumPhotos, submitDownloadRequestToCloud } from '../lib/firestoreStore';
 import { MARKETING_OPT_IN_LABEL } from '../lib/privacy';
@@ -36,13 +42,15 @@ interface AboutViewProps {
   galleryItems?: GalleryItem[];
   teamMembers?: TeamMember[];
   setActivePage?: (page: PageId) => void;
+  onOpenInquiry?: (service?: string) => void;
 }
 
 export default function AboutView({
   initialTab = 'profile',
   galleryItems: propGalleryItems,
   teamMembers: propTeamMembers,
-  setActivePage
+  setActivePage,
+  onOpenInquiry
 }: AboutViewProps) {
   const [activeTab, setActiveTab] = useState<AboutTab>(initialTab);
 
@@ -453,6 +461,70 @@ export default function AboutView({
 
               <InteractivePartnerGrid />
 
+              {/* Partner With CISL — Technology & Education Transformation Invitation */}
+              <div className="bg-[#0B2545] text-white rounded-lg p-6 sm:p-10 space-y-8 border border-[#183862]">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                  <div className="space-y-2.5 max-w-2xl">
+                    <span className="text-xs font-semibold tracking-wide text-[#FF8A75] block">
+                      Partner With CISL · Technology &amp; Education Transformation Partner
+                    </span>
+                    <h3 className="font-display text-2xl sm:text-3xl font-semibold text-white tracking-tight text-balance">
+                      Join us to transform schools together.
+                    </h3>
+                    <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                      We collaborate with secondary schools, institutional boards, technology vendors, and CSR education sponsors to deploy dependable digital infrastructure and educator development across Nigeria.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (onOpenInquiry) {
+                          onOpenInquiry('Partner With CISL — Technology & Education Transformation');
+                        } else if (setActivePage) {
+                          setActivePage('contact');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                      }}
+                      className="bg-[#C23B22] hover:bg-[#A32F1A] text-white text-sm font-semibold px-6 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                    >
+                      <span>Partner With CISL</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+
+                    {setActivePage && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActivePage('education');
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="border border-slate-400/50 hover:border-white text-white text-sm font-medium px-5 py-3 rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        Explore Education &amp; Assessment
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 pt-6 border-t border-[#1E4373]">
+                  {SCHOOL_TRANSFORMATION_SERVICES.map((service) => (
+                    <div key={service.code} className="space-y-1.5">
+                      <span className="text-xs font-semibold tabular-nums text-[#FF8A75] block">
+                        {service.code}.
+                      </span>
+                      <h4 className="font-display text-base font-semibold text-white leading-snug">
+                        {service.title}
+                      </h4>
+                      <p className="text-xs text-slate-300 leading-relaxed">
+                        {service.summary}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <p className="text-xs text-[#4A5A70] border-t border-[#E4DDD1] pt-4 leading-relaxed">
                 Trademark Notice: All third-party institutional names, emblems, and product names shown above remain the sole trademarks of their respective owners and are referenced strictly to describe CISL&apos;s delivery channel or preparation support scope.
               </p>
@@ -498,7 +570,8 @@ export default function AboutView({
                           <img
                             src={item.imageUrl}
                             alt={item.title}
-                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-103"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-103"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#4A5A70]">
@@ -558,6 +631,7 @@ export default function AboutView({
                         <img
                           src={currentSrc}
                           alt={activePhoto.title}
+                          referrerPolicy="no-referrer"
                           className="w-full h-full object-contain"
                         />
                         <button
@@ -603,7 +677,12 @@ export default function AboutView({
                                 activeAlbumIndex === idx ? 'border-[#C23B22]' : 'border-[#E4DDD1] opacity-70 hover:opacity-100'
                               }`}
                             >
-                              <img src={thumb} alt="" className="w-full h-full object-cover" />
+                              <img
+                                src={thumb}
+                                alt=""
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover object-top"
+                              />
                             </button>
                           ))}
                         </div>
@@ -641,7 +720,7 @@ export default function AboutView({
                   Resource Library &amp; Programme Briefs
                 </h2>
                 <p className="text-sm text-[#4A5A70] leading-relaxed">
-                  Download our published Hospitality PDF brochures directly, or request formal email delivery of our corporate profile, WAEC E-Study onboarding brief, and executive training schedules from our Port Harcourt office.
+                  Request formal email delivery of our Hospitality profiles, corporate profile, WAEC E-Study onboarding brief, and executive training schedules directly from our Port Harcourt office.
                 </p>
               </div>
 
@@ -658,7 +737,6 @@ export default function AboutView({
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {DOWNLOADS_CATALOG.map((doc) => {
-                  const hasDirectPdf = Boolean(doc.filePath);
                   const isSelected = selectedBrief?.id === doc.id;
                   return (
                     <article
@@ -685,44 +763,22 @@ export default function AboutView({
                         </p>
                       </div>
 
-                      {hasDirectPdf ? (
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <a
-                            href={doc.filePath}
-                            download={doc.downloadFilename || true}
-                            className="flex-1 inline-flex items-center justify-center gap-2 font-semibold text-xs py-2.5 px-4 rounded-md bg-[#C23B22] hover:bg-[#A32F1A] text-white transition-colors whitespace-nowrap"
-                          >
-                            <Download className="w-4 h-4" aria-hidden="true" />
-                            <span>Download PDF</span>
-                          </a>
-                          <a
-                            href={doc.filePath}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-1.5 font-semibold text-xs py-2.5 px-4 rounded-md border border-[#D7CFC2] hover:border-[#0B2545] text-[#0B2545] transition-colors whitespace-nowrap"
-                          >
-                            <span>Preview</span>
-                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                          </a>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedBrief(doc);
-                            setBriefError('');
-                            setBriefNotice('');
-                          }}
-                          className={`flex items-center justify-center gap-2 font-semibold text-xs py-2.5 px-4 rounded-md transition-colors cursor-pointer ${
-                            isSelected
-                              ? 'bg-[#C23B22] hover:bg-[#A32F1A] text-white'
-                              : 'bg-[#0B2545] hover:bg-[#07111F] text-white'
-                          }`}
-                        >
-                          <Mail className="w-4 h-4" aria-hidden="true" />
-                          <span>{isSelected ? 'Selected — Complete Request Below' : 'Request Official Brief by Email'}</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedBrief(doc);
+                          setBriefError('');
+                          setBriefNotice('');
+                        }}
+                        className={`flex items-center justify-center gap-2 font-semibold text-xs py-2.5 px-4 rounded-md transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#C23B22] hover:bg-[#A32F1A] text-white'
+                            : 'bg-[#0B2545] hover:bg-[#07111F] text-white'
+                        }`}
+                      >
+                        <Mail className="w-4 h-4" aria-hidden="true" />
+                        <span>{isSelected ? 'Selected — Complete Request Below' : 'Request Official Brief by Email'}</span>
+                      </button>
                     </article>
                   );
                 })}

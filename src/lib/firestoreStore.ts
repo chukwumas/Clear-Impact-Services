@@ -188,20 +188,27 @@ export async function fetchPublicGallery(): Promise<{ items: GalleryItem[]; from
       /(hero_cisl_enterprise|module_hospitality_lock|module_education_cbt|module_corporate_advisory|project_teen_talent|gallery_exec_workshop|gallery_youth_arena|gallery_hotel_pms|skyscraper-418189|teamwork-4338944)/i;
     const defaultGalleryById = new Map(GALLERY_ITEMS.map((item) => [item.id, item]));
     const defaultGalleryByCategory = new Map(GALLERY_ITEMS.map((item) => [item.category, item]));
+    const flagshipCuratedIds = new Set(['gal-stem-2025', 'gal-nusa-2024']);
 
-    const items: GalleryItem[] = snap.docs
+    const cloudItems: GalleryItem[] = snap.docs
       .map((d) => {
         const data = d.data();
         const createdMs = data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : 0;
         const category = (['training', 'hospitality', 'youth', 'school'].includes(data.category)
           ? data.category
           : 'school') as GalleryItem['category'];
+        const baselineMatch = defaultGalleryById.get(d.id);
         const fallbackImg =
-          defaultGalleryById.get(d.id)?.imageUrl ||
+          baselineMatch?.imageUrl ||
           defaultGalleryByCategory.get(category)?.imageUrl ||
           EDITORIAL_MEDIA.galleryStemLab;
         const rawUrl = typeof data.imageUrl === 'string' ? data.imageUrl : '';
         const shouldUseUniqueGalleryPhoto = !rawUrl || legacyPracticePattern.test(rawUrl);
+        const cloudPhotoCount = typeof data.photoCount === 'number' ? data.photoCount : 0;
+        const fallbackAlbumImages =
+          cloudPhotoCount === 0 && baselineMatch?.galleryImages?.length
+            ? baselineMatch.galleryImages
+            : [];
         return {
           id: d.id,
           title: String(data.title || ''),
@@ -211,15 +218,21 @@ export async function fetchPublicGallery(): Promise<{ items: GalleryItem[]; from
           imageUrl: shouldUseUniqueGalleryPhoto
             ? fallbackImg
             : sanitizeImageUrl(rawUrl, fallbackImg),
-          photoCount: typeof data.photoCount === 'number' ? data.photoCount : 0,
-          galleryImages: [],
+          photoCount: cloudPhotoCount > 0 ? cloudPhotoCount : fallbackAlbumImages.length,
+          galleryImages: fallbackAlbumImages,
           isCloudSynced: true,
           _createdMs: createdMs
         };
       })
       .sort((a, b) => b._createdMs - a._createdMs)
       .map(({ _createdMs: _unused, ...rest }) => rest);
-    return { items, fromCloud: true };
+
+    const existingIds = new Set(cloudItems.map((item) => item.id));
+    const missingFlagship = GALLERY_ITEMS.filter(
+      (item) => flagshipCuratedIds.has(item.id) && !existingIds.has(item.id)
+    );
+
+    return { items: [...missingFlagship, ...cloudItems], fromCloud: true };
   } catch (err) {
     console.warn('Could not load cloud gallery, using baseline:', err);
     return { items: GALLERY_ITEMS, fromCloud: false };

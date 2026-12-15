@@ -17,8 +17,7 @@ import {
   CheckCircle2,
   PhoneCall,
   Building,
-  Download,
-  ExternalLink,
+  Mail,
   FileText,
   Lock,
   Phone,
@@ -135,8 +134,8 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
                 onClick={() => scrollToSection('hospitality-brochures')}
                 className="border border-white/40 hover:border-white hover:bg-white/10 text-white text-sm font-semibold px-5 py-3 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2 whitespace-nowrap shrink-0"
               >
-                <Download className="w-4 h-4 text-[#FF8A75]" />
-                <span>Download PDF brochures</span>
+                <Mail className="w-4 h-4 text-[#FF8A75]" />
+                <span>Request hospitality profiles</span>
               </button>
 
               <a
@@ -186,8 +185,8 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
               },
               {
                 num: '04',
-                title: 'Official PDF Brochures',
-                detail: 'Direct downloads for hotel teams',
+                title: 'Hospitality Profiles',
+                detail: 'Available by formal email request',
                 target: 'hospitality-brochures'
               }
             ].map((item) => (
@@ -634,7 +633,7 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
       </section>
 
       {/* =====================================================================
-          5. OFFICIAL HOSPITALITY BROCHURES (DIRECT PDF DOWNLOADS)
+          5. OFFICIAL HOSPITALITY PROFILES (AVAILABLE BY REQUEST)
          ===================================================================== */}
       <section
         id="hospitality-brochures"
@@ -643,13 +642,13 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
         <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 text-left">
           <div className="max-w-3xl space-y-2">
             <span className="text-xs font-semibold tracking-wide text-[#C23B22] block">
-              Official Brochures · Direct PDF Download
+              Official Profiles · Available on Request
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2545]">
-              Download our hospitality profiles for management and procurement review.
+              Request our hospitality profiles for management and procurement review.
             </h2>
             <p className="text-sm sm:text-base text-[#4A5A70]">
-              Save or share our official PDF brochures directly with hotel owners, general managers, chief engineers, and procurement committees—no sign-up required.
+              Our official Hospitality Solutions and Maintenance Solutions profiles are supplied directly by our Port Harcourt advisory desk to hotel owners, general managers, chief engineers, and procurement committees.
             </p>
           </div>
 
@@ -665,7 +664,7 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
                       <FileText className="w-4 h-4 text-[#C23B22]" aria-hidden="true" />
                       {brochure.pagesLabel}
                     </span>
-                    <span className="font-semibold text-[#087A55]">PDF</span>
+                    <span className="font-semibold text-[#087A55]">Email Delivery</span>
                   </div>
 
                   <div>
@@ -688,24 +687,28 @@ export default function HospitalityView({ onOpenInquiry, setActivePage }: Hospit
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <a
-                    href={brochure.filePath}
-                    download={brochure.downloadFilename}
-                    className="bg-[#0B2545] hover:bg-[#07111F] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0"
+                  <button
+                    type="button"
+                    onClick={() => onOpenInquiry(`Profile Request — ${brochure.title}`)}
+                    className="bg-[#0B2545] hover:bg-[#07111F] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-md transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <Download className="w-4 h-4" aria-hidden="true" />
-                    <span>Download PDF</span>
-                  </a>
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    <span>Request Official Copy</span>
+                  </button>
 
-                  <a
-                    href={brochure.filePath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="border border-[#D7CFC2] hover:border-[#0B2545] text-[#0B2545] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
-                  >
-                    <span>Preview PDF</span>
-                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  </a>
+                  {setActivePage && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePage('downloads');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="border border-[#D7CFC2] hover:border-[#0B2545] text-[#0B2545] text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-md transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <span>Resource Library</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </article>
             ))}

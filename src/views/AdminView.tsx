@@ -31,6 +31,8 @@ import {
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signInWithEmailAndPassword,
   sendPasswordResetEmail,
   sendEmailVerification,
@@ -266,6 +268,41 @@ export default function AdminView({
     loadAdminCloudData();
   }, [loadAdminCloudData]);
 
+  // Resolve any Google redirect sign-in result cleanly on mount
+  useEffect(() => {
+    getRedirectResult(auth).catch((err: any) => {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setAuthError(
+          `Domain "${host}" is not yet authorized in Firebase Authentication. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains, then retry.`
+        );
+      } else if (code && code !== 'auth/popup-closed-by-user') {
+        setAuthError(`Google sign-in could not be completed (${code}). Please try again.`);
+      }
+    });
+  }, []);
+
+  const formatGoogleAuthError = (err: any): string => {
+    const code = err?.code || '';
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    if (code === 'auth/unauthorized-domain') {
+      return `Domain "${host}" is not yet authorized in Firebase Authentication. Add "${host}" (and "www.cisl.africa") under Firebase Console → Authentication → Settings → Authorized domains, then retry.`;
+    }
+    if (code === 'auth/popup-closed-by-user') {
+      return 'Sign-in popup was closed before completing authentication.';
+    }
+    if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+      return 'Your browser blocked the Google sign-in popup (common in Brave/Safari). Allow popups or use "Sign in via full-page redirect" below.';
+    }
+    if (code === 'auth/operation-not-allowed') {
+      return 'Google Sign-In is not enabled for this Firebase project. Enable Google under Firebase Console → Authentication → Sign-in method.';
+    }
+    return code
+      ? `Google sign-in could not be completed (${code}). If you are using Brave, try "Sign in via full-page redirect" below or verify "${host}" is in Firebase Authorized domains.`
+      : 'Google sign-in could not be completed. Please try again.';
+  };
+
   const handleGoogleSignIn = async () => {
     setAuthError('');
     setAuthInfo('');
@@ -273,15 +310,20 @@ export default function AdminView({
     try {
       await signInWithPopup(auth, googleAuthProvider);
     } catch (err: any) {
-      const code = err?.code || '';
-      if (code === 'auth/popup-closed-by-user') {
-        setAuthError('Sign-in popup was closed before completing authentication.');
-      } else if (code === 'auth/popup-blocked') {
-        setAuthError('Please allow popups for this site to sign in with Google.');
-      } else {
-        setAuthError('Google sign-in could not be completed. Please try again.');
-      }
+      setAuthError(formatGoogleAuthError(err));
     } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleGoogleRedirectSignIn = async () => {
+    setAuthError('');
+    setAuthInfo('');
+    setIsSigningIn(true);
+    try {
+      await signInWithRedirect(auth, googleAuthProvider);
+    } catch (err: any) {
+      setAuthError(formatGoogleAuthError(err));
       setIsSigningIn(false);
     }
   };
@@ -1060,15 +1102,25 @@ export default function AdminView({
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleGoogleSignIn}
-              disabled={isSigningIn}
-              className="w-full bg-[#0B2545] hover:bg-[#07111F] disabled:opacity-50 text-white font-semibold text-sm py-3 px-5 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2.5"
-            >
-              <ShieldCheck className="w-4 h-4 text-[#EF5A3F]" />
-              <span>{isSigningIn ? 'Signing in...' : 'Continue with Google'}</span>
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={handleGoogleSignIn}
+                disabled={isSigningIn}
+                className="w-full bg-[#0B2545] hover:bg-[#07111F] disabled:opacity-50 text-white font-semibold text-sm py-3 px-5 rounded-md transition-colors cursor-pointer flex items-center justify-center gap-2.5"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#EF5A3F]" />
+                <span>{isSigningIn ? 'Signing in...' : 'Continue with Google'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleGoogleRedirectSignIn}
+                disabled={isSigningIn}
+                className="w-full text-[11px] font-medium text-[#4A5A70] hover:text-[#0B2545] py-1 cursor-pointer transition-colors"
+              >
+                Popup blocked (Brave / Safari)? Sign in via full-page redirect
+              </button>
+            </div>
 
             <div className="relative flex items-center">
               <div className="flex-grow border-t border-[#E4DDD1]" />
