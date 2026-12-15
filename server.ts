@@ -45,7 +45,9 @@ app.use('/api', (req: Request, res: Response, next: NextFunction) => {
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     ok: true,
-    mailConfigured: Boolean(process.env.ZOHO_SMTP_USER && process.env.ZOHO_SMTP_PASS)
+    status: 'healthy',
+    mailConfigured: Boolean(process.env.ZOHO_SMTP_USER && process.env.ZOHO_SMTP_PASS),
+    timestamp: new Date().toISOString()
   });
 });
 
@@ -62,7 +64,7 @@ app.use((_req: Request, res: Response, next: NextFunction) => {
       "style-src 'self' 'unsafe-inline'",
       "font-src 'self' data:",
       "img-src 'self' data: https:",
-      "connect-src 'self' https://generativelanguage.googleapis.com https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com",
+      "connect-src 'self' https://firestore.googleapis.com https://generativelanguage.googleapis.com https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com",
       "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com https://apis.google.com",
       "object-src 'none'",
       "base-uri 'self'",
@@ -470,17 +472,6 @@ app.post('/api/enquiries/notify', enquiryEmailRateLimiter.middleware, async (req
     console.error('Enquiry notification error:', err?.message || 'Unknown error');
     return res.status(500).json({ error: 'Unable to send notification emails right now.' });
   }
-});
-
-// ============================================================================
-// Health Check Endpoint
-// ============================================================================
-app.get('/api/health', (_req: Request, res: Response) => {
-  res.json({
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime()
-  });
 });
 
 // ============================================================================
